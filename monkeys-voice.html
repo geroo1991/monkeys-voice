@@ -151,60 +151,113 @@
   .wake-save:hover { background: rgba(251,191,36,0.32); }
 
   .status-row {
-    display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
-    border-top: 1px solid rgba(45,106,163,0.35); padding-top: 8px;
+    display: flex; align-items: stretch; gap: 7px; flex-wrap: nowrap;
+    border-top: 1px solid rgba(45,106,163,0.35); padding-top: 7px;
   }
   .ship-pill-box {
-    flex: 0 0 148px; min-width: 120px;
-    background: linear-gradient(135deg, rgba(14,32,68,0.88), rgba(7,16,32,0.88));
+    flex: 0 0 162px; min-width: 138px;
+    background: linear-gradient(135deg, rgba(14,32,68,0.9), rgba(7,16,32,0.9));
     border: 1px solid rgba(56,189,248,0.55); border-radius: 10px;
-    padding: 7px 10px; display: flex; flex-direction: column; justify-content: center; gap: 3px;
+    padding: 6px 9px; display: flex; flex-direction: column; justify-content: center; gap: 3px;
     box-shadow: 0 0 12px rgba(34,211,238,0.16);
+    transition: border-color .25s, box-shadow .25s;
   }
+  .ship-pill-box.ctx-turret  { border-color: rgba(244,63,94,0.75); box-shadow: 0 0 14px rgba(244,63,94,0.22); }
+  .ship-pill-box.ctx-mining  { border-color: rgba(251,191,36,0.8); box-shadow: 0 0 14px rgba(245,158,11,0.22); }
+  .ship-pill-box.ctx-salvage { border-color: rgba(249,115,22,0.8); box-shadow: 0 0 14px rgba(249,115,22,0.22); }
+  .ship-pill-box.ctx-quantum { border-color: rgba(192,132,252,0.8); box-shadow: 0 0 14px rgba(168,85,247,0.22); }
+  .ship-pill-box.ctx-eva     { border-color: rgba(56,189,248,0.8); box-shadow: 0 0 14px rgba(56,189,248,0.22); }
+  .ctx-hdr { display: flex; align-items: center; gap: 5px; }
+  .ctx-icon { width: 17px; height: 17px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #38bdf8; }
+  .ctx-icon svg { width: 17px; height: 17px; display: block; }
   .stat-k { font-size: 9px; color: var(--muted); text-transform: uppercase; font-weight: 800; letter-spacing: 0.7px; }
-  .stat-v { font-size: 13px; font-weight: 900; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat-v { font-size: 12.5px; font-weight: 900; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mode-chip {
-    display: inline-block; align-self: flex-start; margin-top: 2px;
-    font-size: 10px; font-weight: 900; letter-spacing: 0.8px; padding: 1px 7px; border-radius: 99px;
+    display: inline-block; align-self: flex-start;
+    font-size: 9px; font-weight: 900; letter-spacing: 0.7px; padding: 1px 6px; border-radius: 99px;
     background: rgba(34,211,238,0.18); color: #67e8f9; border: 1px solid rgba(34,211,238,0.55);
   }
   .mode-chip.nav { background: rgba(168,85,247,0.25); color: #e9d5ff; border-color: rgba(192,132,252,0.7); }
   .mode-chip.scm { background: rgba(34,197,94,0.22); color: #86efac; border-color: rgba(74,222,128,0.65); }
   .mode-chip.stl { background: rgba(251,191,36,0.22); color: #fde68a; border-color: rgba(251,191,36,0.65); }
-  .chip-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+  .chip-row { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; margin-top: 2px; }
   .role-chip {
-    display: inline-block; font-size: 9px; font-weight: 900; letter-spacing: 0.6px; padding: 1px 6px; border-radius: 99px;
+    display: inline-block; font-size: 9px; font-weight: 900; letter-spacing: 0.5px; padding: 1px 5px; border-radius: 99px;
     background: rgba(148,163,184,0.16); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.45);
   }
   .role-chip.pilot   { background: rgba(34,211,238,0.18); color: #67e8f9; border-color: rgba(34,211,238,0.6); }
   .role-chip.gunner  { background: rgba(244,63,94,0.22);  color: #fda4af; border-color: rgba(244,63,94,0.7); }
   .role-chip.copilot { background: rgba(251,191,36,0.20); color: #fde68a; border-color: rgba(251,191,36,0.65); }
+  .act-chip {
+    display: none; font-size: 8.5px; font-weight: 900; letter-spacing: 0.5px; padding: 1px 5px; border-radius: 99px;
+    background: rgba(56,189,248,0.18); color: #bae6fd; border: 1px solid rgba(56,189,248,0.55);
+  }
+  .act-chip.show { display: inline-block; }
+  .act-chip.mining  { background: rgba(251,191,36,0.22); color: #fde68a; border-color: rgba(251,191,36,0.75); }
+  .act-chip.salvage { background: rgba(249,115,22,0.24); color: #fed7aa; border-color: rgba(249,115,22,0.75); }
+  .act-chip.turret  { background: rgba(244,63,94,0.24);  color: #fda4af; border-color: rgba(244,63,94,0.75); }
+  .act-chip.missile { background: rgba(239,68,68,0.24);  color: #fca5a5; border-color: rgba(239,68,68,0.75); }
+  .act-chip.scan    { background: rgba(168,85,247,0.24); color: #e9d5ff; border-color: rgba(192,132,252,0.75); }
+  .act-chip.refuel  { background: rgba(34,197,94,0.22);  color: #86efac; border-color: rgba(74,222,128,0.7); }
+  .act-chip.eva     { background: rgba(14,165,233,0.24); color: #bae6fd; border-color: rgba(56,189,248,0.75); }
+  .act-chip.ground  { background: rgba(234,179,8,0.22);  color: #fef08a; border-color: rgba(234,179,8,0.7); }
 
   .gauges-strip {
-    flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: center;
+    flex: 1; display: grid; grid-template-columns: 1.95fr repeat(5, minmax(0, 1fr)); gap: 6px; align-items: stretch;
   }
   @keyframes vividHue {
-    0%   { filter: drop-shadow(0 0 6px var(--g-glow, rgba(34,211,238,0.75))) hue-rotate(0deg); }
-    50%  { filter: drop-shadow(0 0 10px var(--g-glow, rgba(34,211,238,0.95))) hue-rotate(28deg); }
-    100% { filter: drop-shadow(0 0 6px var(--g-glow, rgba(34,211,238,0.75))) hue-rotate(0deg); }
+    0%   { filter: drop-shadow(0 0 5px var(--g-glow, rgba(34,211,238,0.7))) hue-rotate(0deg); }
+    50%  { filter: drop-shadow(0 0 9px var(--g-glow, rgba(34,211,238,0.9))) hue-rotate(20deg); }
+    100% { filter: drop-shadow(0 0 5px var(--g-glow, rgba(34,211,238,0.7))) hue-rotate(0deg); }
   }
   @keyframes critPulse {
     0%, 100% { filter: drop-shadow(0 0 5px rgba(239,68,68,0.75)); transform: scale(1); }
     50%      { filter: drop-shadow(0 0 13px rgba(244,63,94,1)); transform: scale(1.04); }
   }
+  @keyframes shieldHitFlash {
+    0%   { stroke: #ffffff; filter: drop-shadow(0 0 9px #f43f5e); stroke-width: 7.5; }
+    40%  { stroke: #fb7185; filter: drop-shadow(0 0 7px #ef4444); stroke-width: 6.8; }
+    100% { stroke-width: 5.5; }
+  }
+  .mfd-card {
+    background: radial-gradient(circle at 38% 50%, rgba(16,40,80,0.88), rgba(5,12,26,0.92));
+    border: 1px solid rgba(56,189,248,0.45); border-radius: 10px;
+    padding: 4px 7px; display: flex; align-items: center; gap: 6px;
+    transition: border-color .25s, box-shadow .25s;
+    position: relative; overflow: hidden;
+  }
+  .mfd-card.warn { border-color: rgba(251,191,36,0.78); box-shadow: 0 0 12px rgba(245,158,11,0.22); }
+  .mfd-card.crit { border-color: rgba(244,63,94,0.95); box-shadow: 0 0 16px rgba(239,68,68,0.38); }
+  .mfd-svg-wrap { position: relative; width: 72px; height: 68px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .mfd-svg { width: 72px; height: 68px; overflow: visible; }
+  .mfd-arc { fill: none; stroke-width: 5.5; stroke-linecap: round; transition: stroke .22s ease, opacity .22s ease; }
+  .mfd-arc.hit { animation: shieldHitFlash 0.65s ease-out; }
+  .mfd-ftxt { font-size: 9px; font-weight: 900; font-family: Consolas, monospace; fill: #cbd5e1; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .mfd-readouts { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+  .mfd-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 10px; }
+  .mfd-k { display: inline-flex; align-items: center; gap: 3px; color: #94a3b8; font-weight: 800; font-size: 9px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .mfd-k svg { width: 11px; height: 11px; flex-shrink: 0; }
+  .mfd-v { font-family: Consolas, monospace; font-size: 11.5px; font-weight: 900; color: #f8fafc; }
+  .mfd-tag {
+    margin-top: 1px; font-size: 8px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;
+    color: #7dd3fc; background: rgba(14,165,233,0.14); border: 1px solid rgba(56,189,248,0.35);
+    border-radius: 4px; padding: 1px 4px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .mfd-tag.danger { color: #fda4af; background: rgba(244,63,94,0.2); border-color: rgba(244,63,94,0.65); }
+
   .g-card {
     background: radial-gradient(circle at 50% 42%, rgba(16,36,74,0.82), rgba(6,13,28,0.88));
     border: 1px solid rgba(56,189,248,0.34); border-radius: 10px;
-    padding: 4px 3px 5px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 4px 3px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center;
     transition: border-color .25s, box-shadow .25s;
   }
   .g-card.warn { border-color: rgba(251,191,36,0.72); box-shadow: 0 0 10px rgba(245,158,11,0.2); }
   .g-card.crit { border-color: rgba(244,63,94,0.9); box-shadow: 0 0 14px rgba(239,68,68,0.32); }
   .g-ring-wrap { position: relative; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; }
   .g-svg { width: 52px; height: 52px; transform: rotate(-90deg); overflow: visible; }
-  .g-track { fill: none; stroke: rgba(148,163,184,0.18); stroke-width: 5.5; }
+  .g-track { fill: none; stroke: rgba(148,163,184,0.18); stroke-width: 5; }
   .g-arc {
-    fill: none; stroke-width: 5.5; stroke-linecap: round;
+    fill: none; stroke-width: 5; stroke-linecap: round;
     stroke-dasharray: 125.66; stroke-dashoffset: 125.66;
     transition: stroke-dashoffset .25s ease, stroke .3s ease;
     animation: vividHue 4.6s ease-in-out infinite;
@@ -212,10 +265,34 @@
   .g-card.crit .g-arc { animation: critPulse 1s ease-in-out infinite; }
   .g-val {
     position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font-size: 11px; font-weight: 900; color: #f8fafc; line-height: 1.05; text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+    font-size: 10.5px; font-weight: 900; color: #f8fafc; line-height: 1.05; text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+    padding-top: 8px;
   }
-  .g-sub { font-size: 8px; font-weight: 800; color: #94a3b8; letter-spacing: 0.3px; }
-  .g-lbl { font-size: 9px; font-weight: 800; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; white-space: nowrap; }
+  .g-ico {
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    width: 12px; height: 12px; opacity: 0.9; pointer-events: none;
+  }
+  .g-ico svg { width: 12px; height: 12px; display: block; }
+  .g-sub { font-size: 7.5px; font-weight: 800; color: #94a3b8; letter-spacing: 0.2px; }
+  .g-lbl { font-size: 8.5px; font-weight: 800; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.45px; margin-top: 2px; white-space: nowrap; }
+
+  .tactical-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    padding: 4px 8px; margin-top: 1px;
+    background: rgba(5,12,26,0.72); border: 1px solid rgba(45,106,163,0.35); border-radius: 7px;
+    font-size: 10px; font-family: Consolas, monospace;
+  }
+  .tb-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .tb-pill {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 1px 6px; border-radius: 5px; font-weight: 800; font-size: 9.5px;
+    background: rgba(15,23,42,0.85); color: #64748b; border: 1px solid rgba(71,85,105,0.45);
+    transition: all .2s;
+  }
+  .tb-pill.on   { background: rgba(34,211,238,0.16); color: #7dd3fc; border-color: rgba(56,189,248,0.55); }
+  .tb-pill.ok   { background: rgba(34,197,94,0.16);  color: #86efac; border-color: rgba(74,222,128,0.55); }
+  .tb-pill.warn { background: rgba(251,191,36,0.2);  color: #fde68a; border-color: rgba(251,191,36,0.7); }
+  .tb-pill.crit { background: rgba(244,63,94,0.26);  color: #fda4af; border-color: rgba(244,63,94,0.85); animation: critPulse 1s infinite; }
 
   /* Two-Column Body: Live Log + Commands */
   .main-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 10px; min-height: 0; }
@@ -361,6 +438,7 @@
         <span id="mic-txt">ACTIVAR MONKEYS VOICE</span>
         <div class="eq" id="eq"><span></span><span></span><span></span><span></span><span></span></div>
       </button>
+      <div id="mic-live-heard" style="font-size:11px;color:#7dd3fc;min-height:15px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0.9;"></div>
       <div class="toggles">
         <div class="wake-box" title="Escribe el nombre que quieras para llamar a tu asistente (ej: Monkeys, Lola, Jarvis)">
           <label><input type="checkbox" id="chk-wake" checked onchange="savePrefs()" /> <span id="ui-wake-lbl">Nombre asistente:</span></label>
@@ -378,65 +456,123 @@
       </div>
     </div>
     <div class="status-row">
-      <div class="ship-pill-box">
-        <div class="stat-k" id="k-ship">Nave</div>
+      <div class="ship-pill-box" id="ship-pill-box">
+        <div class="ctx-hdr">
+          <span class="ctx-icon" id="ctx-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L15 9l6 3-6 2-3 8-3-8-6-2 6-3z"/></svg>
+          </span>
+          <div class="stat-k" id="k-ship">Nave</div>
+        </div>
         <div class="stat-v" id="s-ship">—</div>
         <div class="chip-row">
           <span class="mode-chip" id="s-mode">MODO —</span>
           <span class="role-chip" id="s-role" title="Puesto detectado por telemetría">A PIE</span>
+          <span class="act-chip" id="s-act" title="Actividad / Modo operador en vivo"></span>
         </div>
       </div>
       <div class="gauges-strip">
-        <div class="g-card" id="gc-hull">
-          <div class="g-ring-wrap">
-            <svg class="g-svg" viewBox="0 0 48 48"><defs><linearGradient id="gr-hull" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#34d399"/><stop offset="50%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs><circle class="g-track" cx="24" cy="24" r="20"/><circle class="g-arc" id="ga-hull" cx="24" cy="24" r="20" stroke="url(#gr-hull)" style="--g-glow:rgba(52,211,153,0.85)"/></svg>
-            <div class="g-val" id="gv-hull">—</div>
+        <!-- Star Citizen Directional Shield & Hull Hologram MFD -->
+        <div class="mfd-card" id="gc-mfd" title="Holograma táctico de Casco y Escudos por cuadrante (Frente / Atrás / Izquierda / Derecha)">
+          <div class="mfd-svg-wrap">
+            <svg class="mfd-svg" id="mfd-svg" viewBox="0 0 108 96">
+              <!-- Guide rings -->
+              <circle cx="54" cy="48" r="34" fill="none" stroke="rgba(56,189,248,0.12)" stroke-width="1" stroke-dasharray="3 3"/>
+              <!-- Bubble Shield (1-face fighters) -->
+              <circle id="mfd-arc-bubble" class="mfd-arc" cx="54" cy="48" r="33" stroke="#38bdf8" opacity="0"/>
+              <!-- 4 Quadrant Shield Arcs: Front (top), Back (bottom), Left, Right -->
+              <path id="mfd-arc-f" class="mfd-arc" d="M 33 22 A 33 33 0 0 1 75 22" stroke="#38bdf8" opacity="0.22"/>
+              <path id="mfd-arc-r" class="mfd-arc" d="M 80 27 A 33 33 0 0 1 80 69" stroke="#38bdf8" opacity="0.22"/>
+              <path id="mfd-arc-b" class="mfd-arc" d="M 75 74 A 33 33 0 0 1 33 74" stroke="#38bdf8" opacity="0.22"/>
+              <path id="mfd-arc-l" class="mfd-arc" d="M 28 69 A 33 33 0 0 1 28 27" stroke="#38bdf8" opacity="0.22"/>
+              <!-- Quadrant % labels -->
+              <text id="mfd-txt-f" class="mfd-ftxt" x="54" y="8"></text>
+              <text id="mfd-txt-b" class="mfd-ftxt" x="54" y="89"></text>
+              <text id="mfd-txt-l" class="mfd-ftxt" x="9" y="48"></text>
+              <text id="mfd-txt-r" class="mfd-ftxt" x="99" y="48"></text>
+              <!-- Ship Top-Down Silhouette (colored by Hull integrity) -->
+              <g id="mfd-ship-sil" fill="#34d399" stroke="#a7f3d0" stroke-width="1" opacity="0.92">
+                <path d="M54 23 L59 35 L73 49 L71 55 L60 51 L58 65 L63 69 L61 71 L54 68 L47 71 L45 69 L50 65 L48 51 L37 55 L35 49 L49 35 Z"/>
+                <path d="M54 29 L56 38 L52 38 Z" fill="#061224" stroke="none"/>
+              </g>
+              <!-- On-Foot / EVA Suit Silhouette (shown when not in ship) -->
+              <g id="mfd-foot-sil" fill="#38bdf8" stroke="#bae6fd" stroke-width="1" opacity="0" style="display:none">
+                <circle cx="54" cy="32" r="7"/>
+                <path d="M45 43 C45 40 63 40 63 43 L65 56 L60 57 L59 70 L55 70 L54 59 L53 70 L49 70 L48 57 L43 56 Z"/>
+                <rect x="50" y="30" width="8" height="4" rx="2" fill="#061224" stroke="none"/>
+              </g>
+            </svg>
           </div>
-          <div class="g-lbl" id="gl-hull">Casco</div>
-        </div>
-        <div class="g-card" id="gc-shld">
-          <div class="g-ring-wrap">
-            <svg class="g-svg" viewBox="0 0 48 48"><defs><linearGradient id="gr-shld" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#818cf8"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs><circle class="g-track" cx="24" cy="24" r="20"/><circle class="g-arc" id="ga-shld" cx="24" cy="24" r="20" stroke="url(#gr-shld)" style="--g-glow:rgba(56,189,248,0.9)"/></svg>
-            <div class="g-val" id="gv-shld">—</div>
+          <div class="mfd-readouts">
+            <div class="mfd-row">
+              <span class="mfd-k" id="gl-hull">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2"><path d="M12 2L16 10l5 3-5 2-4 7-4-7-5-2 5-3z"/></svg>
+                Casco
+              </span>
+              <span class="mfd-v" id="gv-hull">—</span>
+            </div>
+            <div class="mfd-row">
+              <span class="mfd-k" id="gl-shld">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2"><path d="M12 2l8 4v6c0 5.5-3.8 9.7-8 11-4.2-1.3-8-5.5-8-11V6l8-4z"/></svg>
+                Escudo
+              </span>
+              <span class="mfd-v" id="gv-shld">—</span>
+            </div>
+            <div class="mfd-tag" id="mfd-face-tag">ESPERANDO</div>
           </div>
-          <div class="g-lbl" id="gl-shld">Escudo</div>
         </div>
-        <div class="g-card" id="gc-h2">
+        <!-- H2 Hydrogen Fuel -->
+        <div class="g-card" id="gc-h2" title="Combustible de Hidrógeno (H₂)">
           <div class="g-ring-wrap">
             <svg class="g-svg" viewBox="0 0 48 48"><defs><linearGradient id="gr-h2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#facc15"/><stop offset="50%" stop-color="#4ade80"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient></defs><circle class="g-track" cx="24" cy="24" r="20"/><circle class="g-arc" id="ga-h2" cx="24" cy="24" r="20" stroke="url(#gr-h2)" style="--g-glow:rgba(74,222,128,0.85)"/></svg>
+            <span class="g-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c2.5 4 6 6.5 6 11a6 6 0 1 1-12 0c0-4.5 3.5-7 6-11z"/></svg></span>
             <div class="g-val" id="gv-h2">—</div>
           </div>
           <div class="g-lbl" id="gl-h2">H₂</div>
         </div>
-        <div class="g-card" id="gc-qt">
+        <!-- Quantum Fuel & Spool -->
+        <div class="g-card" id="gc-qt" title="Combustible y Estado del Motor Quantum">
           <div class="g-ring-wrap">
             <svg class="g-svg" viewBox="0 0 48 48"><defs><linearGradient id="gr-qt" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#c084fc"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><circle class="g-track" cx="24" cy="24" r="20"/><circle class="g-arc" id="ga-qt" cx="24" cy="24" r="20" stroke="url(#gr-qt)" style="--g-glow:rgba(192,132,252,0.9)"/></svg>
+            <span class="g-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2.2"><polygon points="12 2 22 12 12 22 2 12 12 2"/><circle cx="12" cy="12" r="3" fill="#c084fc"/></svg></span>
             <div class="g-val" id="gv-qt">—</div>
           </div>
           <div class="g-lbl" id="gl-qt">Quantum</div>
         </div>
-        <div class="g-card" id="gc-spd">
+        <!-- Speed / Flight Vector -->
+        <div class="g-card" id="gc-spd" title="Velocidad de vuelo actual (m/s)">
           <div class="g-ring-wrap">
             <svg class="g-svg" viewBox="0 0 48 48"><defs><linearGradient id="gr-spd" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fbbf24"/><stop offset="50%" stop-color="#f97316"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs><circle class="g-track" cx="24" cy="24" r="20"/><circle class="g-arc" id="ga-spd" cx="24" cy="24" r="20" stroke="url(#gr-spd)" style="--g-glow:rgba(251,191,36,0.9)"/></svg>
+            <span class="g-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 15 12 9 18 15"/><polyline points="6 9 12 3 18 9"/></svg></span>
             <div class="g-val" id="gv-spd">—</div>
           </div>
           <div class="g-lbl" id="gl-spd">Velocidad</div>
         </div>
-        <div class="g-card" id="gc-o2">
+        <!-- Oxygen / Suit Air -->
+        <div class="g-card" id="gc-o2" title="Oxígeno del traje y respiración">
           <div class="g-ring-wrap">
             <svg class="g-svg" viewBox="0 0 48 48"><defs><linearGradient id="gr-o2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#67e8f9"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#2dd4bf"/></linearGradient></defs><circle class="g-track" cx="24" cy="24" r="20"/><circle class="g-arc" id="ga-o2" cx="24" cy="24" r="20" stroke="url(#gr-o2)" style="--g-glow:rgba(103,232,249,0.9)"/></svg>
+            <span class="g-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="2.1" stroke-linecap="round"><circle cx="9" cy="12" r="5"/><path d="M16 14h3a1.5 1.5 0 0 1 0 3h-3v-3zm0 0v-2a1.5 1.5 0 0 1 3 0"/></svg></span>
             <div class="g-val" id="gv-o2">—</div>
           </div>
           <div class="g-lbl" id="gl-o2">Aire O₂</div>
         </div>
-        <div class="g-card" id="gc-life">
+        <!-- Pilot Health / Med -->
+        <div class="g-card" id="gc-life" title="Salud vital del piloto">
           <div class="g-ring-wrap">
             <svg class="g-svg" viewBox="0 0 48 48"><defs><linearGradient id="gr-life" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4ade80"/><stop offset="50%" stop-color="#2dd4bf"/><stop offset="100%" stop-color="#f43f5e"/></linearGradient></defs><circle class="g-track" cx="24" cy="24" r="20"/><circle class="g-arc" id="ga-life" cx="24" cy="24" r="20" stroke="url(#gr-life)" style="--g-glow:rgba(74,222,128,0.9)"/></svg>
+            <span class="g-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
             <div class="g-val" id="gv-life">—</div>
           </div>
           <div class="g-lbl" id="gl-life">Vida</div>
         </div>
       </div>
+    </div>
+    <!-- Context-aware Tactical Micro-Bar (Countermeasures H/J, Ship Systems, Alerts OR On-Foot Vitals/Environment) -->
+    <div class="tactical-bar" id="tactical-bar">
+      <div class="tb-group" id="tb-left">
+        <span class="tb-pill">Esperando telemetría de Star Citizen...</span>
+      </div>
+      <div class="tb-group" id="tb-right"></div>
     </div>
   </section>
 
@@ -526,6 +662,37 @@
         <button type="button" class="btn" style="border-color:var(--cyan);color:#bae6fd;padding:4px 10px;font-size:11px;" onclick="testSpeak()" id="m-test-voice">🔊 Probar Voz Ahora</button>
       </div>
     </div>
+    <div class="cfg-sec">
+      <div class="cfg-sec-title">⌨ Modo de Activación / Atajo Global (Push-to-Talk)</div>
+      <div class="slider-row">
+        <span>Modo Micrófono</span>
+        <select id="sel-ptt-mode" onchange="onPttUiChange()" style="flex:1;background:#071020;color:#eef6ff;border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:12px;">
+          <option value="continuous">🎙 Voz continua (Wake Word / Charla libre)</option>
+          <option value="ptt_hold">⌨ Mantener tecla para hablar (Push-to-Talk)</option>
+          <option value="ptt_toggle">🔘 Pulsar tecla para activar / silenciar (Toggle)</option>
+        </select>
+      </div>
+      <div class="slider-row" id="ptt-key-row" style="flex-wrap:wrap;gap:6px;">
+        <span>Tecla Atajo (cualquiera)</span>
+        <div style="flex:1;display:flex;align-items:center;gap:6px;min-width:210px;">
+          <span id="ptt-key-badge" style="flex:1;background:#071020;color:#7dd3fc;border:1px solid #38bdf8;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;text-align:center;letter-spacing:0.4px;">F9</span>
+          <button type="button" id="btn-ptt-record" class="btn" onclick="startPttCapture()" style="border-color:var(--cyan);color:#bae6fd;padding:5px 10px;font-size:11px;white-space:nowrap;">🎯 Grabar tecla / ratón</button>
+        </div>
+      </div>
+      <div id="ptt-presets-row" class="preset-row" style="margin-top:-2px;">
+        <button type="button" class="preset-btn" onclick="pickPttPreset('F9','F9')">F9</button>
+        <button type="button" class="preset-btn" onclick="pickPttPreset('XBUTTON1','Ratón Lateral 1')">Ratón Lat. 1</button>
+        <button type="button" class="preset-btn" onclick="pickPttPreset('XBUTTON2','Ratón Lateral 2')">Ratón Lat. 2</button>
+        <button type="button" class="preset-btn" onclick="pickPttPreset('CAPS','Caps Lock')">Caps Lock</button>
+        <button type="button" class="preset-btn" onclick="pickPttPreset('RCTRL','Ctrl Der')">Ctrl Der.</button>
+        <button type="button" class="preset-btn" onclick="pickPttPreset('RALT','Alt Der')">Alt Der.</button>
+      </div>
+      <div id="ptt-capture-hint" style="font-size:11px;color:var(--muted);">Pulsa <b>Grabar tecla / ratón</b> y presiona cualquier tecla, combinación (ej. Ctrl+V, Alt+Espacio) o botón del ratón. Funciona dentro de Star Citizen.</div>
+    </div>
+    <div class="cfg-sec">
+      <div class="cfg-sec-title">🌤 Ubicación para Clima (Dinámica)</div>
+      <input id="inp-weather-city" type="text" placeholder="Vacío = detección automática por tu ubicación real (ej. Monterrey, Quito, Madrid)" autocomplete="off" style="width:100%;background:#071020;color:#eef6ff;border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:12px;" />
+    </div>
     <div style="display:flex;justify-content:flex-end;gap:8px;">
       <button class="btn" onclick="closeVoiceCfg()" id="vm-cancel">Cerrar</button>
       <button class="btn" style="border-color:var(--green);color:#86efac" onclick="saveVoiceCfgModal()" id="vm-save">Guardar Ajustes</button>
@@ -591,6 +758,8 @@ const I18N = {
 };
 
 const COMMANDS = [
+  { id: 'countermeasures', es: 'Contramedidas (H / J)', en: 'Countermeasures (H / J)', keyEs: 'H · J', keyEn: 'H · J', tipEs: 'Teclas H (Señuelos/Bengalas/Decoy) y J (Chaff/Ruido/Noise). Di "señuelos", "tira bengalas", "suelta 3 flares", "chaff", "ruido" o "contramedidas" (lanza ambos).', tipEn: 'Keys H (Decoy/Flares) and J (Noise/Chaff). Say "flares", "deploy decoys", "chaff", "noise" or "countermeasures".', descEs: 'Señuelos (H), Chaff (J) o ambos', descEn: 'Decoys (H), Noise (J) or both' },
+  { id: 'fpsgear',  es: 'Casco / Visor / MobiGlas', en: 'Helmet / Visor / MobiGlas', keyEs: 'FPS gRPC', keyEn: 'FPS gRPC', tipEs: 'Acciones nativas a pie: "ponte/quítate el casco", "limpia el visor", "abre mobiglas", "linterna" o "centra headtrack".', tipEn: 'Native on-foot actions: "toggle helmet", "wipe visor", "open mobiglas", "flashlight" or "recenter headtrack".', descEs: 'Casco, linterna, visor y MobiGlas', descEn: 'Helmet, flashlight, visor & MobiGlas' },
   { id: 'status',   es: 'Estado de la nave',  en: 'Ship status',       keyEs: 'HUD / Voz', keyEn: 'HUD / Voice', tipEs: 'Lectura en vivo por telemetría', tipEn: 'Live telemetry readout', descEs: 'Lee casco, escudos y combustible', descEn: 'Reads hull, shields & fuel' },
   { id: 'speed',    es: 'Velocidad',          en: 'Speed report',      keyEs: 'HUD / Voz', keyEn: 'HUD / Voice', tipEs: 'Lectura en vivo por telemetría', tipEn: 'Live telemetry readout', descEs: 'Velocidad actual y rumbo',         descEn: 'Current speed & heading' },
   { id: 'atc',      es: 'Pedir hangar',       en: 'Request landing',   keyEs: 'Alt + N',   keyEn: 'Alt + N',     tipEs: 'Tecla: Alt Izq + N · Di "pide hangar", "pedir hangar", "pídeme un hangar", "solicito un hangar" o "quiero un hangar"', tipEn: 'Star Citizen key: Left Alt + N · Say "request landing" or "open hangar"', descEs: 'Llama al control aéreo (ATC)',     descEn: 'Calls ATC for hangar' },
@@ -647,7 +816,7 @@ const COMMANDS = [
   { id: 'dmusic',   es: 'Música Discord',     en: 'Discord Music',     keyEs: '🎧 Bot',    keyEn: '🎧 Bot',      tipEs: 'Di "pon música de Bad Bunny", "pon Ricardo Arjona", "pausa música", "siguiente canción", "quita música" (suena para todo tu canal de voz en Discord)', tipEn: 'Say "play music by ...", "pause music", "next song", "stop music" in your Discord voice channel', descEs: 'Pon cualquier artista en tu canal', descEn: 'Play any artist in Discord voice' },
   { id: 'dstream',  es: 'Compartir Pantalla (Discord)', en: 'Discord Screen Share', keyEs: 'Alt+F11', keyEn: 'Alt+F11', tipEs: 'En Discord asigna Alt Izq + F11 a "Activar/desactivar transmisión". Luego di "comparte pantalla", "inicia directo", "apaga pantalla" o "deja de compartir".', tipEn: 'Bind Left Alt + F11 to "Toggle Stream" in Discord Keybinds, then say "share screen", "start stream" or "stop sharing".', descEs: 'Inicia o detiene transmisión (Alt+F11)', descEn: 'Toggle Discord stream (Alt+F11)' },
   { id: 'missions', es: 'Guía de Misiones',   en: 'Mission Guides',    keyEs: '🎯 Guías',  keyEn: '🎯 Guides',   tipEs: 'Pregunta cómo hacer cualquier misión: "cómo hago un búnker", "cómo hago hauling", "cómo hago bounty", "cómo hago comm array", "cómo hago Wikelo", "cómo hago Hathor" o "cómo hago mi misión actual"', tipEn: 'Ask how to complete missions: bunkers, hauling, bounties, comm arrays, Wikelo, Hathor or your active contract', descEs: 'Pasos claros para cada misión',     descEn: 'Step-by-step mission help' },
-  { id: 'weatherdate', es: 'Hora / Fecha / Clima', en: 'Time / Date / Weather', keyEs: '🌤 Local', keyEn: '🌤 Local', tipEs: 'Responde por separado: "¿qué hora es?", "¿qué día estamos?" o "¿cuántos grados hace en Santo Domingo?"', tipEn: 'Answers separately: "what time is it?", "what day is today?" or "what is the temperature in Santo Domingo?"', descEs: 'Hora, fecha y °C en Santo Domingo', descEn: 'Time, date & °C in Santo Domingo' },
+  { id: 'weatherdate', es: 'Hora / Fecha / Clima', en: 'Time / Date / Weather', keyEs: '🌤 Auto', keyEn: '🌤 Auto', tipEs: 'Detección automática de tu ciudad (o pregúntame cualquier ciudad): "¿qué hora es?", "¿qué día estamos?" o "¿cómo está el clima?"', tipEn: 'Auto-detects your local city (or ask any city): "what time is it?", "what day is today?" or "what is the weather?"', descEs: 'Hora, fecha y clima en tu ciudad', descEn: 'Time, date & local weather' },
   { id: 'standby',  es: 'Silenciar / Activar', en: 'Mute / Wake up',   keyEs: 'Voz',       keyEn: 'Voice',       tipEs: 'Silencia: "mutéate", "mutea", "silénciate", "cállate", "desactívate", "ponte muda", "duérmete", "en silencio", "no hables". Activa: "actívate", "desmutéate", "desilénciate", "despierta", "ya puedes hablar", "vuelve a escuchar".', tipEn: 'Mute: "mute", "be quiet", "silence", "standby", "go to sleep". Wake: "wake up", "unmute", "listen again", "come back".', descEs: 'Muchos sinónimos para callar/activar', descEn: 'Rich phrases to mute/wake up' },
   { id: 'partymode', es: 'Modo Abordaje / Party', en: 'Boarding / Party Filter', keyEs: 'Auto + Voz', keyEn: 'Auto + Voice', tipEs: 'Di "desactiva modo de abordaje" / "modo party" / "sube un amigo" (45s) para tu grupo, o "activa modo de abordaje" / "modo solo" para vigilancia total.', tipEn: 'Say "disable boarding mode" / "party mode" / "friend boarding" (45s), or "enable boarding mode" / "solo mode".', descEs: 'Activa o desactiva alerta de abordaje', descEn: 'Toggle boarding alert / party mode' },
   { id: 'shiprepair', es: 'Reparar por Monitoreo', en: 'MFD Emergency Repair', keyEs: 'Alt+F12', keyEn: 'Alt+F12', tipEs: 'Di "repara la nave", "repara por monitoreo" o "repair all" (envía Alt Izq + F12 y revisa daños en casco y componentes en vivo).', tipEn: 'Say "repair ship" or "repair all" (sends Left Alt + F12 and checks live hull & component damage).', descEs: 'Reparación rápida MFD + diagnóstico', descEn: 'MFD repair trigger + damage check' }
@@ -693,6 +862,163 @@ let latestFrame = null;
 let lastCmdTs = 0;
 let wakeArmedUntil = 0;
 let lastSyncCount = 0;
+let liveHoldableSet = new Set(['v_invoke_ping', 'v_scanning_trigger_scan', 'v_ifcs_speed_limiter_up', 'v_ifcs_speed_limiter_down']);
+let pttMode = localStorage.getItem('mv_ptt_mode') || 'continuous'; // 'continuous' | 'ptt_hold' | 'ptt_toggle'
+let pttKey = localStorage.getItem('mv_ptt_key') || 'F9';
+let pttKeyLabel = localStorage.getItem('mv_ptt_key_label') || pttKey;
+let pendingPttKey = pttKey;
+let pendingPttKeyLabel = pttKeyLabel;
+let pttCapturing = false;
+let pttPressed = false;
+let pttTailUntil = 0;
+let weatherCityCfg = '';
+let liveHeardClearTimer = null;
+
+function setLiveHeard(text, isErr = false) {
+  const el = document.getElementById('mic-live-heard');
+  if (!el) return;
+  el.textContent = text || '';
+  el.style.color = isErr ? '#fca5a5' : '#7dd3fc';
+  if (liveHeardClearTimer) { clearTimeout(liveHeardClearTimer); liveHeardClearTimer = null; }
+  if (text) {
+    liveHeardClearTimer = setTimeout(() => {
+      if (el.textContent === text) el.textContent = '';
+    }, isErr ? 6000 : 3500);
+  }
+}
+
+function getUserLocale() {
+  if (lang === 'en') return 'en-US';
+  const nav = (navigator.language || 'es-MX').trim();
+  return /^es/i.test(nav) ? nav : 'es-MX';
+}
+
+function playPttBeep(active) {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!ttsAudioCtx) ttsAudioCtx = new AudioCtx();
+    const fire = () => {
+      try {
+        const now = ttsAudioCtx.currentTime;
+        const osc = ttsAudioCtx.createOscillator();
+        const gain = ttsAudioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(active ? 880 : 520, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.055, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        osc.connect(gain);
+        gain.connect(ttsAudioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      } catch (_) {}
+    };
+    if (ttsAudioCtx.state === 'suspended') {
+      ttsAudioCtx.resume().then(fire).catch(() => {});
+    } else {
+      fire();
+    }
+  } catch (_) {}
+}
+
+function isPttGateOpen() {
+  if (pttMode !== 'ptt_hold') return true;
+  return pttPressed || Date.now() <= pttTailUntil;
+}
+
+function updatePttKeyBadge() {
+  const badge = document.getElementById('ptt-key-badge');
+  if (badge) badge.textContent = pendingPttKeyLabel || pendingPttKey || 'F9';
+}
+
+function onPttUiChange() {
+  const mEl = document.getElementById('sel-ptt-mode');
+  const kRow = document.getElementById('ptt-key-row');
+  const pRow = document.getElementById('ptt-presets-row');
+  const dim = mEl && mEl.value === 'continuous';
+  if (kRow) kRow.style.opacity = dim ? '0.45' : '1';
+  if (pRow) pRow.style.opacity = dim ? '0.45' : '1';
+  updatePttKeyBadge();
+}
+
+function pickPttPreset(spec, label) {
+  if (pttCapturing) cancelPttCapture();
+  pendingPttKey = spec;
+  pendingPttKeyLabel = label || spec;
+  const mEl = document.getElementById('sel-ptt-mode');
+  if (mEl && mEl.value === 'continuous') mEl.value = 'ptt_hold';
+  onPttUiChange();
+}
+
+function _blockDuringCapture(e) {
+  if (!pttCapturing) return;
+  if (e.type === 'mousedown' && e.button === 0) return;
+  e.preventDefault();
+  e.stopPropagation();
+}
+
+function stopPttCaptureUi() {
+  pttCapturing = false;
+  window.removeEventListener('keydown', _blockDuringCapture, true);
+  window.removeEventListener('mousedown', _blockDuringCapture, true);
+  window.removeEventListener('auxclick', _blockDuringCapture, true);
+  window.removeEventListener('contextmenu', _blockDuringCapture, true);
+  const btn = document.getElementById('btn-ptt-record');
+  if (btn) {
+    btn.textContent = '🎯 Grabar tecla / ratón';
+    btn.style.borderColor = 'var(--cyan)';
+    btn.style.color = '#bae6fd';
+  }
+  const badge = document.getElementById('ptt-key-badge');
+  if (badge) badge.style.borderColor = '#38bdf8';
+  updatePttKeyBadge();
+}
+
+function cancelPttCapture() {
+  if (!pttCapturing) return;
+  stopPttCaptureUi();
+  fetch('/api/ptt/cancel-capture', { method: 'POST' }).catch(() => {});
+}
+
+async function startPttCapture() {
+  if (pttCapturing) { cancelPttCapture(); return; }
+  const mEl = document.getElementById('sel-ptt-mode');
+  if (mEl && mEl.value === 'continuous') {
+    mEl.value = 'ptt_hold';
+    onPttUiChange();
+  }
+  pttCapturing = true;
+  const btn = document.getElementById('btn-ptt-record');
+  const badge = document.getElementById('ptt-key-badge');
+  if (btn) {
+    btn.textContent = '⏹ Cancelar (Esc)';
+    btn.style.borderColor = '#f59e0b';
+    btn.style.color = '#fde68a';
+  }
+  if (badge) {
+    badge.textContent = '⏺ Presiona cualquier tecla o botón del ratón...';
+    badge.style.borderColor = '#f59e0b';
+  }
+  window.addEventListener('keydown', _blockDuringCapture, true);
+  window.addEventListener('mousedown', _blockDuringCapture, true);
+  window.addEventListener('auxclick', _blockDuringCapture, true);
+  window.addEventListener('contextmenu', _blockDuringCapture, true);
+  try {
+    const r = await fetch('/api/ptt/capture', { method: 'POST' }).then(x => x.json());
+    if (r && r.ok && r.spec) {
+      pendingPttKey = r.spec;
+      pendingPttKeyLabel = r.label || r.spec;
+      addLog(`⌨ Atajo capturado: ${pendingPttKeyLabel} (${pendingPttKey}) — pulsa Guardar Ajustes.`, 'ok');
+    } else if (r && r.status === 'TIMEOUT') {
+      addLog('⏱ Tiempo de captura agotado. Vuelve a intentar.', 'err');
+    }
+  } catch (_) {
+    addLog('⚠ Error capturando tecla.', 'err');
+  } finally {
+    stopPttCaptureUi();
+  }
+}
 
 function getDisplayWake() {
   const first = (customWake || 'Monkeys').split(',')[0].trim();
@@ -869,11 +1195,21 @@ function ensureVoicesReady(timeoutMs = 1800) {
 function warmUpAudioSink(durationMs = 200) {
   return new Promise((resolve) => {
     if (!durationMs || durationMs <= 0) return resolve();
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(hardCap);
+      resolve();
+    };
+    // Hard cap guarantees speak() NEVER hangs if Chrome suspends AudioContext.resume()
+    const hardCap = setTimeout(done, Math.min(420, durationMs + 180));
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return setTimeout(resolve, durationMs);
+      if (!AC) return;
       if (!ttsAudioCtx) ttsAudioCtx = new AC();
       const playSilent = () => {
+        if (settled) return;
         try {
           const sampleRate = ttsAudioCtx.sampleRate || 44100;
           const frames = Math.max(1, Math.floor(sampleRate * (durationMs / 1000)));
@@ -884,28 +1220,33 @@ function warmUpAudioSink(durationMs = 200) {
           src.onended = () => {
             ttsWarmedUp = true;
             lastAudioActiveTs = Date.now();
-            resolve();
+            done();
           };
           src.start(0);
-          setTimeout(() => {
-            ttsWarmedUp = true;
-            lastAudioActiveTs = Date.now();
-            resolve();
-          }, durationMs + 60);
         } catch (_) {
-          setTimeout(resolve, durationMs);
+          done();
         }
       };
       if (ttsAudioCtx.state === 'suspended') {
-        ttsAudioCtx.resume().then(playSilent).catch(() => setTimeout(resolve, durationMs));
+        ttsAudioCtx.resume().then(playSilent).catch(done);
       } else {
         playSilent();
       }
     } catch (_) {
-      setTimeout(resolve, durationMs);
+      done();
     }
   });
 }
+
+// Unlock WebAudio & speechSynthesis cleanly on first user interaction
+function _unlockAudioOnce() {
+  try {
+    if (ttsAudioCtx && ttsAudioCtx.state === 'suspended') ttsAudioCtx.resume().catch(() => {});
+    if ('speechSynthesis' in window && window.speechSynthesis.paused) window.speechSynthesis.resume();
+  } catch (_) {}
+}
+window.addEventListener('pointerdown', _unlockAudioOnce, { passive: true });
+window.addEventListener('keydown', _unlockAudioOnce, { passive: true });
 
 function stopSpeakingNow() {
   speakSeq++;
@@ -1090,12 +1431,15 @@ function speak(text, forceLocal = false, opts = {}) {
       u.volume = voiceVol;
       u.onstart = () => {
         if (mySeq !== speakSeq) return;
+        clearTimeout(startWatchdog);
         utteranceStarted = true;
         speakStartTs = Date.now();
         lastAudioActiveTs = Date.now();
         ttsWarmedUp = true;
       };
       u.onend = () => {
+        clearTimeout(startWatchdog);
+        clearInterval(keepAliveTimer);
         lastAudioActiveTs = Date.now();
         if (activeUtterance === u) {
           activeUtterance = null;
@@ -1105,6 +1449,8 @@ function speak(text, forceLocal = false, opts = {}) {
         }
       };
       u.onerror = (ev) => {
+        clearTimeout(startWatchdog);
+        clearInterval(keepAliveTimer);
         if (activeUtterance === u) {
           activeUtterance = null;
           currentSpokenNorm = '';
@@ -1115,6 +1461,31 @@ function speak(text, forceLocal = false, opts = {}) {
           speak(text, true, opts);
         }
       };
+      // Chromium online voices can stall silently without firing onstart/onerror; auto-fallback to local Windows SAPI voice!
+      const startWatchdog = setTimeout(() => {
+        if (mySeq !== speakSeq || utteranceStarted) return;
+        clearInterval(keepAliveTimer);
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+        if (!forceLocal) {
+          speak(text, true, opts);
+        } else if (activeUtterance === u) {
+          activeUtterance = null;
+          currentSpokenNorm = '';
+          utteranceStarted = false;
+          greetingSpeaking = false;
+        }
+      }, 1600);
+      // Prevent Chromium 15s speechSynthesis pause bug on long answers
+      const keepAliveTimer = setInterval(() => {
+        if (mySeq !== speakSeq || !activeUtterance) { clearInterval(keepAliveTimer); return; }
+        try {
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+          if (utteranceStarted && (Date.now() - speakStartTs > 25000)) {
+            window.speechSynthesis.cancel();
+            clearInterval(keepAliveTimer);
+          }
+        } catch (_) { clearInterval(keepAliveTimer); }
+      }, 8000);
       if (window.speechSynthesis.paused) window.speechSynthesis.resume();
       window.speechSynthesis.speak(u);
     };
@@ -1141,12 +1512,16 @@ function applyLangUI() {
   document.getElementById('ui-auto-lbl').textContent = tr.autoLbl;
   const ks = document.getElementById('k-ship'); if (ks) ks.textContent = tr.kShip;
   const gLbls = lang === 'en'
-    ? { hull:'Hull', shld:'Shields', h2:'H₂', qt:'Quantum', spd:'Speed', o2:'Air O₂', life:'Life' }
-    : { hull:'Casco', shld:'Escudo', h2:'H₂', qt:'Quantum', spd:'Velocidad', o2:'Aire O₂', life:'Vida' };
+    ? { h2:'H₂', qt:'Quantum', spd:'Speed', o2:'Air O₂', life:'Life' }
+    : { h2:'H₂', qt:'Quantum', spd:'Velocidad', o2:'Aire O₂', life:'Vida' };
   for (const [k, v] of Object.entries(gLbls)) {
     const el = document.getElementById('gl-' + k);
     if (el) el.textContent = v;
   }
+  const glHull = document.getElementById('gl-hull');
+  if (glHull) glHull.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2"><path d="M12 2L16 10l5 3-5 2-4 7-4-7-5-2 5-3z"/></svg>${lang === 'en' ? 'Hull' : 'Casco'}`;
+  const glShld = document.getElementById('gl-shld');
+  if (glShld) glShld.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2"><path d="M12 2l8 4v6c0 5.5-3.8 9.7-8 11-4.2-1.3-8-5.5-8-11V6l8-4z"/></svg>${lang === 'en' ? 'Shield' : 'Escudo'}`;
   document.getElementById('ui-log-title').textContent = tr.logTitle;
   document.getElementById('ui-test-btn').textContent = tr.testBtn;
   document.getElementById('ui-cmd-title').textContent = tr.cmdTitle;
@@ -1470,7 +1845,7 @@ function findMineralInText(t) {
     if (min.re.test(t)) return min;
   }
   // Fuzzy fallback for phonetic Spanish STT typos (e.g. "agrisium", "besalita", "estilieron", "jadanita")
-  const skipWords = new Set(['minar','mineral','mineria','minerales','planeta','planetas','asteroide','asteroides','estacion','estaciones','punto','puntos','donde','cuando','cuanto','cuantos','quiero','necesito','buscar','vender','comprar','craftear','crafting','sistema','sistemas','stanton','mercado','demanda','mejor','precio','precios','cargo','carga','salvage','salvamento','persa','monkeys','dime','puede','puedo','hacer','tengo','viajar','lugar','sitio','favor','ahora','ahorita','sobre','acuerdo','repiteme','repetir','algun','solicito','solicita','solicitar','solicitud','hangar','hangares','permiso','aterrizaje','aterrizar','despegue','despegar','puerta','puertas','compuerta','compuertas','abran','abrir','abriendo','cierra','cerrar','control','torre','salida','entrada','escudo','escudos','motor','motores','armas','cuantico','quantum','salto','naves','freno','radar','escaner','torreta','piloto','servidor','server','energia','potencia','musica','cancion','volumen','silencio','silencia','silenciate','muteate','desactiva','desactivate','activate','callate','descansa','duerme','pausa','cargado','calibrado','cabezal','cabezales','comunicate','contacta']);
+  const skipWords = new Set(['minar','mineral','mineria','minerales','planeta','planetas','asteroide','asteroides','estacion','estaciones','punto','puntos','donde','cuando','cuanto','cuantos','cuatum','quatum','quiero','necesito','buscar','vender','comprar','craftear','crafting','sistema','sistemas','stanton','mercado','demanda','mejor','precio','precios','cargo','carga','salvage','salvamento','persa','monkeys','ciri','siri','dime','puede','puedo','hacer','tengo','viajar','lugar','sitio','favor','ahora','ahorita','sobre','acuerdo','repiteme','repetir','algun','solicito','solicita','solicitar','solicitud','hangar','hangares','permiso','aterrizaje','aterrizar','despegue','despegar','puerta','puertas','compuerta','compuertas','abran','abrir','abriendo','cierra','cerrar','control','torre','salida','entrada','estado','estados','estamos','estan','estar','estaba','estoy','reporte','casco','combustible','velocidad','rumbo','escudo','escudos','motor','motores','armas','cuantico','quantum','salto','naves','freno','radar','escaner','torreta','piloto','servidor','server','energia','potencia','musica','cancion','volumen','silencio','silencia','silenciate','muteate','desactiva','desactivate','activate','callate','descansa','duerme','pausa','cargado','calibrado','cabezal','cabezales','comunicate','contacta','contramedidas','bengalas','senuelos','visor','linterna','mobiglas','headtrack']);
   const words = String(t || '').split(/\s+/).filter(w => w.length >= 5 && !skipWords.has(w));
   let best = null, bestDist = 3;
   for (const w of words) {
@@ -2054,17 +2429,18 @@ function handleCopilotQuestions(t, v, a) {
     }
     addLog('🛸 ' + m, 'ok'); speak(m); return true;
   }
-  // Natural, separate Date / Time / Live Weather (Santo Domingo, Ecuador) — responds ONLY to what you ask!
+  // Natural, separate Date / Time / Dynamic Live Weather — responds ONLY to what you ask!
   const asksTime = /(que\s+hora|dime\s+la\s+hora|me\s+das\s+la\s+hora|hora\s+(?:es|actual|tenemos|marca)|what\s+time)/.test(t);
   const asksDate = /(que\s+dia\s+(?:es|estamos|tenemos|hoy)|en\s+que\s+dia\s+estamos|a\s+como\s+estamos|que\s+fecha|dime\s+(?:el\s+dia|la\s+fecha)|fecha\s+(?:es|de\s+hoy|actual)|hoy\s+que\s+dia|what\s+day\s+is|what(?:\s+is|\'s)?\s+(?:the\s+|today\'?s\s+)?date)/.test(t);
   const isPilotTempGuard = /(mi\s+temperatura|temperatura\s+(?:corporal|del\s+cuerpo|exterior|del\s+planeta|de\s+la\s+luna)|signos\s+vitales)/.test(t);
-  const asksWeather = !isPilotTempGuard && /(cuantos?\s+(?:grados?|centigrados?)|a\s+cuantos?\s+(?:grados?|centigrados?)|que\s+temperatura\s+(?:hace|hay|tenemos|estamos)|como\s+esta\s+el\s+(?:clima|tiempo)|dime\s+el\s+clima|clima\s+(?:en|de|actual|hoy)|temperatura\s+(?:en|de|actual|hoy)\s*(?:santo\s+domingo|mi\s+ciudad|ecuador)?|hace\s+(?:calor|frio)|va\s+a\s+llover|santo\s+domingo.*(?:grados?|centigrados?|clima|temperatura)|weather\s+in|temperature\s+in)/.test(t);
+  const asksWeather = !isPilotTempGuard && /(cuantos?\s+(?:grados?|centigrados?)|a\s+cuantos?\s+(?:grados?|centigrados?)|que\s+temperatura\s+(?:hace|hay|tenemos|estamos)|como\s+esta\s+el\s+(?:clima|tiempo)|dime\s+el\s+clima|clima\s+(?:en|de|actual|hoy)|temperatura\s+(?:en|de|actual|hoy)|hace\s+(?:calor|frio)|va\s+a\s+llover|weather(?:\s+in|\s+today)?|temperature\s+in)/.test(t);
 
   if (asksTime || asksDate || asksWeather) {
     const now = new Date();
+    const loc = getUserLocale();
     const parts = [];
     if (asksDate) {
-      const dateStr = now.toLocaleDateString(lang === 'en' ? 'en-US' : 'es-EC', {
+      const dateStr = now.toLocaleDateString(loc, {
         weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
       });
       parts.push(lang === 'en'
@@ -2083,19 +2459,18 @@ function handleCopilotQuestions(t, v, a) {
         : `${h12 === 1 ? 'Es la' : 'Son las'} ${timeNaturalEs}.`);
     }
     if (asksWeather) {
-      const cityM = t.match(/(?:clima|temperatura|grados?|centigrados?)\s+(?:en|de)\s+([a-z\s]{3,32})/);
+      const cityM = t.match(/(?:clima|temperatura|grados?|centigrados?|weather|temperature)\s+(?:en|de|in)\s+([a-z\s]{3,32})/);
       let cityParam = '';
-      if (cityM && cityM[1] && !/^(?:mi\s+ciudad|hoy|ahora|afuera|santo\s+domingo)/.test(cityM[1].trim())) {
-        cityParam = cityM[1].replace(/\b(?:por\s+favor|ahora|hoy|actualmente)\b/g, '').trim();
+      if (cityM && cityM[1] && !/^(?:mi\s+ciudad|aqui|aca|hoy|ahora|afuera|actual|actualmente|my\s+city|here|today)$/.test(cityM[1].trim())) {
+        cityParam = cityM[1].replace(/\b(?:por\s+favor|ahora|hoy|actualmente|please|now|today)\b/g, '').trim();
       }
       fetch(`/api/weather${cityParam ? `?city=${encodeURIComponent(cityParam)}` : ''}`)
         .then(r => r.json())
         .then(w => {
           if (w && w.ok) {
-            const cityShort = /santo\s+domingo/i.test(w.city) ? 'Santo Domingo' : w.city;
             const wMsg = lang === 'en'
-              ? `In ${cityShort} it is currently ${w.tempC} degrees Celsius, ${w.conditionEn}.`
-              : `En ${cityShort} estamos a ${w.tempC} grados centígrados, ${w.conditionEs}.`;
+              ? `In ${w.city} it is currently ${w.tempC} degrees Celsius, ${w.conditionEn}.`
+              : `En ${w.city} estamos a ${w.tempC} grados centígrados, ${w.conditionEs}.`;
             const full = parts.length ? `${parts.join(' ')} ${wMsg}` : wMsg;
             addLog('🌤 ' + full, 'ok'); speak(full);
           } else {
@@ -3007,6 +3382,61 @@ function executeById(id, rawT = '') {
     setStandby(!standbyMode, true);
     return;
   }
+  if (id === 'countermeasures') {
+    const t = norm(rawT || '');
+    const isNoise = /(chaff|chaf|ruido|noise|nube|humo|cortina|rompe\s+radar|\bj\b)/.test(t);
+    const isDecoy = /(senuel|bengal|flare|fler|decoy|dicoi|\bh\b)/.test(t);
+    const isBoth = (isNoise && isDecoy) || /(contramedid|defensas|todo|ambas|ambos|evade\s+misil|countermeasure)/.test(t);
+    const type = isBoth ? 'both' : (isNoise ? 'noise' : 'decoy');
+    let count = 1;
+    const dm = t.match(/\b([1-5])\b/);
+    if (dm) count = parseInt(dm[1], 10);
+    else if (/\b(?:dos|two|doble)\b/.test(t)) count = 2;
+    else if (/\b(?:tres|three|triple|rafaga|varias|varios|muchas|muchos|burst)\b/.test(t)) count = 3;
+    else if (/\b(?:cuatro|four)\b/.test(t)) count = 4;
+    else if (/\b(?:cinco|five)\b/.test(t)) count = 5;
+    fetch('/api/countermeasures', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type, count })
+    }).then(x => x.json()).then(r => {
+      if (r && r.ok) {
+        let lowEs = '', lowEn = '';
+        if (type !== 'noise' && r.decoyLeft !== null && r.decoyLeft <= 5) {
+          lowEs = ` Quedan ${Math.max(0, r.decoyLeft - count)} señuelos.`;
+          lowEn = ` ${Math.max(0, r.decoyLeft - count)} decoys left.`;
+        } else if (type === 'noise' && r.noiseLeft !== null && r.noiseLeft <= 3) {
+          lowEs = ` Quedan ${Math.max(0, r.noiseLeft - count)} cargas de ruido.`;
+          lowEn = ` ${Math.max(0, r.noiseLeft - count)} noise left.`;
+        }
+        const mEs = type === 'both' ? `Lanzando señuelos y chaff.${lowEs}` : (type === 'noise' ? `Soltando nube de ruido.${lowEs}` : `${count > 1 ? `Lanzando ${count} señuelos` : 'Lanzando señuelo'}.${lowEs}`);
+        const mEn = type === 'both' ? `Deploying decoys and noise.${lowEn}` : (type === 'noise' ? `Deploying noise chaff.${lowEn}` : `Deploying ${count > 1 ? count + ' flares' : 'flare'}.${lowEn}`);
+        const m = lang === 'en' ? mEn : mEs;
+        addLog(`🎇 ${m} (${r.keys})`, 'ok'); speak(m);
+      } else {
+        const e = lang === 'en' ? 'Could not deploy countermeasures.' : 'No pude lanzar las contramedidas.';
+        addLog('⚠ ' + e, 'err'); speak(e);
+      }
+    }).catch(() => { addLog('⚠ Error local de contramedidas', 'err'); });
+    return;
+  }
+  if (id === 'fpsgear') {
+    const t = norm(rawT || '');
+    if (/(visor|limpia\w*\s+(?:el\s+)?(?:visor|casco|lente|vidrio|pantalla)|wipe\s+visor)/.test(t)) {
+      return runAction('visor_wipe', 0, 'Limpiando visor.', 'Wiping visor.');
+    }
+    if (/(mobiglas|reloj)/.test(t)) {
+      return runAction('mobiglas', 0, 'Abriendo MobiGlas.', 'Toggling MobiGlas.');
+    }
+    if (/(headtrack|cabeza|seguimiento\s+de\s+cabeza)/.test(t)) {
+      if (/(centr|recentr|reset)/.test(t)) return runAction('headtrack_recenter_device', 0, 'Headtrack centrado.', 'Headtrack recentered.');
+      return runAction('headtrack_enabled', 0, 'Headtrack conmutado.', 'Headtrack toggled.');
+    }
+    if (/(linterna|flashlight)/.test(t)) {
+      if (!v) return runAction('toggle_flashlight', 0, 'Linterna conmutada.', 'Flashlight toggled.');
+      return runAction('v_lights', 0, 'Luces de la nave conmutadas.', 'Ship lights toggled.');
+    }
+    return runAction('toggleEquipHelmet', 0, 'Casco conmutado.', 'Helmet toggled.');
+  }
   if (id === 'targetlock') {
     const t = norm(rawT || '');
     const slotNum = /\b(?:1|uno|primero|primer)\b/.test(t) ? 1 : (/\b(?:2|dos|segundo)\b/.test(t) ? 2 : (/\b(?:3|tres|tercero|tercer)\b/.test(t) ? 3 : 0));
@@ -3208,15 +3638,16 @@ function executeById(id, rawT = '') {
   if (id === 'weatherdate') {
     fetch('/api/weather').then(r => r.json()).then(w => {
       const now = new Date();
-      const dateStr = now.toLocaleDateString(lang === 'en' ? 'en-US' : 'es-EC', { weekday: 'long', day: 'numeric', month: 'long' });
-      const timeStr = now.toLocaleTimeString(lang === 'en' ? 'en-US' : 'es-EC', { hour: 'numeric', minute: '2-digit' });
-      const wTxt = (w && w.ok) ? (lang === 'en' ? `In Santo Domingo it is ${w.tempC} degrees Celsius (${w.conditionEn}).` : `En Santo Domingo estamos a ${w.tempC} grados centígrados, ${w.conditionEs}.`) : '';
+      const loc = getUserLocale();
+      const dateStr = now.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' });
+      const timeStr = now.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' });
+      const wTxt = (w && w.ok) ? (lang === 'en' ? `In ${w.city} it is ${w.tempC} degrees Celsius (${w.conditionEn}).` : `En ${w.city} estamos a ${w.tempC} grados centígrados, ${w.conditionEs}.`) : '';
       const m = lang === 'en'
         ? `Ready! Ask me separately for the time (${timeStr}), the date (${dateStr}), or the weather. ${wTxt}`
         : `Listo. Pregúntame por separado la hora (${timeStr}), el día (${dateStr}) o el clima. ${wTxt}`;
       addLog('🌤 ' + m, 'ok'); speak(m);
     }).catch(() => {
-      const m = lang === 'en' ? 'Ask me for the time, date, or weather in Santo Domingo.' : 'Pregúntame la hora, qué día estamos o cuántos grados hace en Santo Domingo.';
+      const m = lang === 'en' ? 'Ask me for the time, date, or local weather.' : 'Pregúntame la hora, qué día estamos o cómo está el clima en tu ciudad.';
       addLog('🌤 ' + m, 'ok'); speak(m);
     });
     return;
@@ -3520,26 +3951,43 @@ function executeById(id, rawT = '') {
   if (id === 'stealth')  { lastPowerCmdTs = Date.now(); return runAction('v_master_mode_set_stealth', 0, 'Modo sigilo activado.', 'Stealth mode engaged.'); }
   if (id === 'nav') {
     lastPowerCmdTs = Date.now();
-    if (/desactiv|apag|quit|saca|salir|sal\s+d|corta|deja|cancel|off|disable|exit/.test(rawT)) {
-      // Switch Master Mode back to SCM AND exit Quantum operator mode into Guns mode cleanly
+    if (/desactiv|apag|quit|saca|salir|sal\s+d|corta|deja|cancel|abort|cierr|cerr|off|disable|exit/.test(rawT)) {
+      autoJumpOnce = false;
+      if (autoQtFireTimer) { clearTimeout(autoQtFireTimer); autoQtFireTimer = null; }
+      const qtNow = v && v.quantum_travel ? v.quantum_travel : null;
+      if (qtNow && (qtNow.state || 0) >= 4) {
+        runAction('v_toggle_qdrive_engagement', 0, 'Cancelando salto cuántico.', 'Aborting quantum jump.');
+        return;
+      }
       setTimeout(() => {
         fetch('/api/action', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action_name: 'v_set_guns_mode', hold_ms: 0, fallbacks: ['v_set_flight_mode'] })
         }).catch(() => {});
-      }, 180);
-      return runAction('v_master_mode_set_scm', 0, 'Modo quantum desactivado, regresando a modo S C M.', 'Quantum mode disabled, returning to S C M.');
+      }, 150);
+      return runAction('v_master_mode_set_scm', 0, 'Modo quantum desactivado, regresando a S C M.', 'Quantum mode disabled, returning to S C M.');
     }
     setTimeout(() => {
       fetch('/api/action', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action_name: 'v_set_quantum_mode', hold_ms: 0, fallbacks: [] })
       }).catch(() => {});
-    }, 180);
+    }, 150);
     return runAction('v_master_mode_set_nav', 0, 'Modo quantum y navegación activado.', 'Quantum navigation mode engaged.');
   }
   if (id === 'jump') {
-    if (/deten|parar|para\s|corta|frena|cancel|stop/.test(rawT)) return runAction('v_toggle_qdrive_engagement', 0, 'Deteniendo salto cuántico.', 'Disengaging quantum jump.');
+    const wantsCancel = /(deten|parar|para\s|parale|corta|frena|cancel|abort|deja\s+de\s+salt|stop|apag\w*\s+(?:el\s+)?(?:salto|quantum))/.test(rawT);
+    if (wantsCancel) {
+      autoJumpOnce = false;
+      if (autoQtFireTimer) { clearTimeout(autoQtFireTimer); autoQtFireTimer = null; }
+      const qtNow = v && v.quantum_travel ? v.quantum_travel : null;
+      if (qtNow && (qtNow.state || 0) >= 4) {
+        return runAction('v_toggle_qdrive_engagement', 0, 'Cancelando salto cuántico.', 'Aborting quantum jump.');
+      }
+      // If still spooling/calibrating (not yet in jump), exit NAV cleanly to SCM so we don't accidentally engage jump!
+      lastPowerCmdTs = Date.now();
+      return runAction('v_master_mode_set_scm', 0, 'Salto cancelado, regresando a modo S C M.', 'Jump cancelled, returning to S C M.');
+    }
     return triggerQuantumEngageSmart(false);
   }
   if (id === 'shields') {
@@ -3652,6 +4100,7 @@ function executeById(id, rawT = '') {
     return runAction('v_ifcs_throttle_swap_mode', 0, 'Control de crucero conmutado.', 'Cruise control toggled.');
   }
   if (id === 'lights') {
+    if (!v && /linterna|flashlight/.test(rawT)) return runAction('toggle_flashlight', 0, 'Linterna conmutada.', 'Flashlight toggled.');
     if (/apag|quit|desactiv|off/.test(rawT)) return runAction('v_lights_off', 0, 'Luces apagadas.', 'Lights off.');
     if (/encend|enciend|prend|pon|activ|on/.test(rawT)) return runAction('v_lights_on', 0, 'Luces encendidas.', 'Lights on.');
     return runAction('v_lights', 0, 'Luces exteriores conmutadas.', 'Ship lights toggled.');
@@ -4205,26 +4654,121 @@ function setStandby(next, announce = true) {
   }
 }
 
-function normalizeNaturalCommand(text) {
+function applyLatamPhonetics(text) {
   return String(text || '')
-    // Normalize Spanish enclitic pronouns on common hurried verbs ("pideme", "solicitame", "abreme", "prendeme", "quitale", "aterrizala", "botame", etc.)
-    .replace(/\b(pide|pid|pedir|solicita|solicitar|consigue|abre|cierra|prende|prenda|prender|apaga|apague|apagar|activa|active|activar|desactiva|desactive|desactivar|baja|sube|saca|guarda|mete|pon|quita|enciende|encienda|encender|arranca|arranque|arrancar|inicia|inicie|corta|corte|desconecta|desconecte|conecta|conecte|mata|cambia|bloquea|desbloquea|llama|tira|manda|da|salta|retrae|despliega|pliega|desacopla|acopla|escanea|haz|aterriza|prepara|alista|configura|bota|suelta|expulsa|eyecta|fractura|desintegra|rompe|parte|junta|separa|limpia|revisa|chequea|checa|muestra|enseña|dime|pasa|trae|echa|fija|marca|desmarca|desfija|tarjetea|targetea|pina|sal|levanta)(?:me|le|lo|la|nos|los|las|te)\b/g, '$1')
-    .replace(/\b(prende|prenda|apaga|apague|enciende|encienda|activa|active|desactiva|desactive|corta|desconecta|arranca|pide|saca|baja|sube|pon|quita|abre|cierra)\s+me\b/g, '$1')
-    .replace(/\bpid\b/g, 'pide')
-    // Common Spanish Chrome STT phonetic typos for Star Citizen terms
-    .replace(/\b(?:cuantanio|cuantanium|guantanio|cantanio)\b/g, 'quantanium')
-    .replace(/\b(?:salvaje|salbaje|salbage|salbamento)\b/g, 'salvamento')
-    .replace(/\b(?:yeticen|yetison|jetison)\b/g, 'jettison')
-    .replace(/\b(?:checa|chequea|fijate\s+en)\b/g, 'revisa')
-    // Strip casual urgency / polite fillers & conversational openers so the core intent always comes through cleanly
-    .replace(/\b(?:por\s+favor(?:cito)?|porfa|please|rapido|rapidito|al\s+apuro|de\s+una\s+vez|de\s+volada|en\s+caliente|ahora\s+mismo|ahorita|por\s+fis|oye|mira|a\s+ver|ay|eh|bueno|pues|entonces|o\s+sea|reina|amiga|amigo|compa|compadre|pana|bro|viejo|dale|venga|vamos|hazme\s+el\s+favor\s+de|hazme\s+un\s+favor|te\s+pido\s+que\s+(?:me\s+)?|me\s+ayudas\s+a\s+|dile\s+que\s+(?:me\s+)?|haz\s+que\s+(?:me\s+)?|quiero\s+que\s+(?:me\s+)?|necesito\s+que\s+(?:me\s+)?|puedes\s+|podrias\s+|me\s+puedes\s+|me\s+podrias\s+|haz\s+el\s+favor\s+de\s+|estaba\s+|estoy\s+)\b/g, ' ')
+    // 1. Contextual "cuanto(s)" -> "quantum" ONLY when paired with flight/jump/toggle verbs (never collides with "cuanto falta", "cuantos grados", "cuanto ping", "a cuanto vamos", "cuanto cuesta")
+    .replace(/\b(salto|salta|saltar|saltamos|brinca\w*|modo|motor|propulsor|prende\w*|prenden|encend\w*|enciend\w*|activ\w*|desactiv\w*|apag\w*|quit\w*|cancel\w*|abort\w*|deten\w*|fren\w*|cort\w*|par[aeo]\w*|pon\w*|sal\w*|inici\w*|arranc\w*|calibr\w*|viaj\w*|auto|al)\s+(?:el\s+|la\s+|al\s+|del\s+|de\s+|un\s+|mi\s+)?cuantos?\b/g, '$1 quantum')
+    .replace(/\bcuantos?\s+(on|off|activ\w*|desactiv\w*|prend\w*|apag\w*|listo|arriba|abajo|fuera|ya|ahora|cancel\w*|abort\w*|stop|mode|modo|drive|jump|salto)\b/g, 'quantum $1')
+    .replace(/^(?:el\s+)?cuanto$/, 'quantum')
+    // 2. Direct Spanish/LatAm Chrome STT phonetic mishearings for Star Citizen vocabulary
+    .replace(/\b(?:cuatum|quatum|cuantum|cuantun|quantun|guantum|guanto|wantum|cantico|quantico|cuantico|cuanticos|cuantica|cuanton|cuanto\s+drive|quantum\s+drive|motor\s+de\s+salto|hiperimpulsor|hiperespacio|\bwarp\b|\bguarp\b)\b/g, 'quantum')
+    .replace(/\b(?:senuelo|senuelos|cenuelo|cenuelos|sinuelo|sinyuelo|vengala|vengalas|flers|fler|dicoi|dikoi|dekoi|decoi)\b/g, 'senuelos')
+    .replace(/\b(?:chaf|chafs|shaf|shaff|nois|noiz)\b/g, 'chaff')
+    .replace(/\b(?:cuantanio|cuantanium|guantanio|cantanio|cuantaneo)\b/g, 'quantanium')
+    .replace(/\b(?:salvaje|salbaje|salbage|salbamento|salveich|salvach)\b/g, 'salvamento')
+    .replace(/\b(?:yeticen|yetison|jetison|yeti\s+son)\b/g, 'jettison')
+    .replace(/\b(?:hagar|agar|angar|engar|langar|tangar|bangar|jagar|jangar)\b/g, 'hangar')
+    .replace(/\b(?:guimbal|jimbal|jim\s*vile|jin\s*bal|yinbal|yin\s*bal|gimval|jim\s*val|jim\s*bal|gim\s*bal|simbal|timbal|kimbal)\b/g, 'gimbal')
+    .replace(/\b(?:vetol|bitol|vitol|vitul|bitul|be\s+tol|ve\s+tol|v\s+tol)\b/g, 'vtol')
+    .replace(/\b(?:ese\s+ce\s+eme|es\s+ci\s+em|s\s+c\s+m)\b/g, 'scm')
+    .replace(/\b(?:estelt|estelf|stelt)\b/g, 'stealth')
+    .replace(/\b(?:dicopol|decopol)\b/g, 'desacoplado')
+    .replace(/\b(?:moviglas|movi\s+glas|mobi\s+glas|moviglass|mobiglass)\b/g, 'mobiglas')
+    .replace(/\b(?:estarmap|estar\s+map)\b/g, 'starmap')
+    .replace(/\b(?:bunquer|bonker|bonquer|vunker)\b/g, 'bunker')
+    .replace(/\b(?:estanton)\b/g, 'stanton')
+    .replace(/\b(?:pairo)\b/g, 'pyro')
+    .replace(/\b(?:nics)\b/g, 'nyx')
+    .replace(/\b(?:prenden)\b/g, 'prende')
+    .replace(/\b(?:avienta|avientame|avientale|aventame|echa|echame|echale|lanza|lanzame|lanzale|arroja)\b/g, 'tira')
+    .replace(/\b(?:brinca|brincar|brincamos|brincale)\b/g, 'salta')
+    .replace(/\b(?:checa|chequea|checame|fijate\s+en)\b/g, 'revisa');
+}
+
+function normalizeNaturalCommand(text) {
+  return applyLatamPhonetics(String(text || '')
+    // Normalize Spanish/LatAm enclitic pronouns on common hurried verbs ("pideme", "prendele", "quitale", "echale", "tirame", "parale", "frenale", "cancelale", etc.)
+    .replace(/\b(pide|pid|pedir|solicita|solicitar|consigue|abre|cierra|prende|prenda|prender|apaga|apague|apagar|activa|active|activar|desactiva|desactive|desactivar|baja|sube|saca|guarda|mete|pon|quita|enciende|encienda|encender|arranca|arranque|arrancar|inicia|inicie|corta|corte|desconecta|desconecte|conecta|conecte|mata|cambia|bloquea|desbloquea|llama|tira|lanza|manda|da|salta|brinca|retrae|despliega|pliega|desacopla|acopla|escanea|haz|aterriza|prepara|alista|configura|bota|suelta|expulsa|eyecta|fractura|desintegra|rompe|parte|junta|separa|limpia|revisa|chequea|checa|muestra|ensena|dime|pasa|trae|echa|avienta|fija|marca|desmarca|desfija|tarjetea|targetea|pina|sal|levanta|para|frena|cancela|aborta|pica|arma)(?:me|le|lo|la|nos|los|las|te)\b/g, '$1')
+    .replace(/\b(prende|prenda|apaga|apague|enciende|encienda|activa|active|desactiva|desactive|corta|desconecta|arranca|pide|saca|baja|sube|pon|quita|abre|cierra|tira|lanza|suelta|cancela|aborta)\s+(?:me|le)\b/g, '$1')
+    .replace(/\bpid\b/g, 'pide'))
+    // Strip casual urgency / LatAm polite fillers & conversational openers so the core intent always comes through cleanly
+    .replace(/\b(?:por\s+favor(?:cito)?|porfa|porfis|please|rapido|rapidito|al\s+apuro|en\s+fa|de\s+una\s+vez|de\s+volada|en\s+caliente|ahora\s+mismo|ahorita|por\s+fis|oye|mira|a\s+ver|ay|eh|bueno|pues|entonces|o\s+sea|reina|amiga|amigo|compa|compadre|pana|wey|guey|vato|mano|carnal|parce|chamo|bro|viejo|dale|venga|vamos|hazme\s+el\s+favor\s+de|hazme\s+un\s+favor|te\s+pido\s+que\s+(?:me\s+)?|me\s+ayudas\s+a\s+|dile\s+que\s+(?:me\s+)?|haz\s+que\s+(?:me\s+)?|quiero\s+que\s+(?:me\s+)?|necesito\s+que\s+(?:me\s+)?|puedes\s+|podrias\s+|me\s+puedes\s+|me\s+podrias\s+|haz\s+el\s+favor\s+de\s+|estaba\s+|estoy\s+)\b/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
 
+// Pre-compiled static RegExps (compiled once at startup for lowest STT->Action latency)
+const WAKE_UP_RE = /\b(?:(?:re)?activ(?:a\w*|o\w*|e\w*)?(?:\s*te)?|activ(?:ar|ame|ate|ese|ote)|activ\w*\s+(?:la\s+|tu\s+|el\s+)?(?:voz|asistente|escucha|micro\w*)|habilit\w*(?:\s*te)?|habilit\w*\s+(?:la\s+|tu\s+)?(?:voz|asistente|micro\w*)|prend(?:e\w*|a\w*)?(?:\s*te)?|prender(?:te)?|prend\w*\s+(?:la\s+|tu\s+|el\s+)?(?:voz|asistente|escucha|micro\w*)|enciend\w*(?:\s*te)?|encend\w*(?:\s*te)?|encender(?:te)?|encend\w*\s+(?:la\s+|tu\s+|el\s+)?(?:voz|asistente|escucha|micro\w*)|despiert\w*(?:\s*te)?|despert\w*(?:\s*te)?|levant\w*\s*te|reanud\w*(?:\s*te)?|despaus\w*(?:\s*te)?|vuelve(?:\s+a\s+(?:escuchar\w*|hablar\w*))?|regresa(?:\s+a\s+(?:escuchar\w*|hablar\w*))?|escuch\w*\s*me|escucha(?:\s+de\s+nuevo)?|habla\s*me|habla(?:\s+(?:de\s+nuevo|ya|conmigo))?|atiende\s*me|responde\s*me|contesta\s*me|pon\w*\s+atencion|atenta|conect\w*\s*te|desmute\w*(?:\s*te)?|desmuti\w*(?:\s*te)?|desmote\w*(?:\s*te)?|desmoti\w*(?:\s*te)?|desmulte\w*(?:\s*te)?|des\s+mute\w*|desmuta\w*|desilenci\w*(?:\s*te)?|de\s+silenci\w*|quita\w*(?:\s*te)?\s+(?:la\s+|el\s+)?(?:pausa|silencio|mute\w*|mudo|muda)|sal(?:ir)?\s+de(?:l|\s+la|\s+el)?\s+(?:pausa|silencio|mute\w*|mudo|muda|standby|espera)|sin\s+(?:silencio|mute\w*|pausa)|deja\s+de\s+estar\s+(?:callad\w*|muda|mudo|en\s+silencio)|ya\s+no\s+(?:te\s+calles|estes\s+(?:callad\w*|muda|mudo))|puedes\s+(?:hablar|responder|escuchar)|ya\s+(?:habla|puedes\s+(?:hablar|responder|escuchar)|volvi|regrese|estoy|activa\w*)|en\s+linea|te\s+necesito|wake\s*up|unmute(?:\s+yourself)?|resume(?:\s+listening)?|start\s+listening|come\s*back|listen\s+again|turn\s+on\s+voice|activate(?:\s+yourself)?)\b/;
+const SLEEP_RE = /\b(?:desactiv\w*(?:\s*te)?|desactiv(?:ar|ame|ate|arte|ese)|desactiv\w*\s+(?:la\s+|tu\s+|el\s+)?(?:voz|asistente|escucha|micro\w*)|inactiv\w*(?:\s*te)?|apag\w*\s*te|apagarte|apag\w*\s+(?:la\s+|tu\s+|el\s+)?(?:voz|asistente|escucha|micro\w*)|desconect\w*\s*te|desconectarte|desconect\w*\s+(?:la\s+|tu\s+|el\s+)?(?:voz|asistente|escucha|micro\w*)|mutea\w*(?:\s*te)?|mutia\w*(?:\s*te)?|mute\s*ate|mu\s*teat\w*|mutet\w*|mutiat\w*|motea\w*(?:\s*te)?|motia\w*(?:\s*te)?|mote\s*ate|multea\w*(?:\s*te)?|moltea\w*(?:\s*te)?|butea\w*(?:\s*te)?|mutear\w*|motear\w*|mutat\w*|motete|muteo|mute|en\s+mute|pon\w*\s+(?:en\s+)?mute|entra\w*\s+(?:en\s+)?mute|mudo|muda|hazte\s+(?:muda|mudo|silencio)|vuelvete\s+(?:muda|mudo)|silenci\w*(?:\s*te)?|silenci(?:a|ar|ame|arte|ate|ese)|silencio|guarda\w*\s+silencio|haz\s+silencio|manten\w*\s+silencio|pon\w*\s+silencio|en\s+silencio|silenci\w*\s+(?:la\s+|tu\s+|el\s+)?(?:voz|asistente|escucha|micro\w*)|pausa\s*te|pausarte|paus\w*\s+(?:la\s+|tu\s+|el\s+)?(?:voz|asistente|escucha|micro\w*)|ponte\s+(?:en\s+)?(?:pausa|silencio|silencios\w*|mute\w*|mudo|muda|espera|standby)|quedate\s+(?:en\s+silencio|callad\w*|muda|mudo|quieta)|mantente\s+(?:en\s+silencio|callad\w*|muda|mudo)|modo\s+(?:pausa|silencio|mute\w*|espera|standby)|entra\w*\s+en\s+(?:pausa|silencio|espera|standby)|espera\w*\s+en\s+silencio|calla\s*te|callarte|callar|calla|callad\w*|cierra\s+el\s+pico|chito|descans\w*(?:\s+un\s+rato)?|vete\s+a\s+(?:descansar|dormir)|duerm\w*(?:\s*te)?|dormi\w*|a\s+dormir|no\s+hables(?:\s+mas)?|ya\s+no\s+hables|deja\s+de\s+hablar|basta\s+de\s+hablar|no\s+digas\s+nada|no\s+respondas|no\s+contestes|deja\s+de\s+escuchar\w*|dejame\s+hablar|no\s+me\s+(?:interrumpas|escuches|hables|respondas)|no\s+escuches|en\s+espera|stand\s*by|go\s+to\s+sleep|sleep|mute\s+yourself|pause\s+listening|stop\s+listening|turn\s+off\s+voice|deactivate|be\s+quiet|quiet|silence|shut\s+up)\b/;
+const MENTIONS_SHIP_SYS_RE = /(alertas?|nave|sistema|motor|escudo|arma|quantum|cuantum|cuatum|cuanto|crucero|luces|puerta|vtol|tren|gimbal|mapa|nocturna|limitador|alas|torreta|turret|giroscop\w*|gyro|relativ\w*|vjoy|vista\s+libre|freelook|party|pari|grupo|clan|abordaje|pantalla|directo|transmision|stream|repar\w*|monitoreo|senuel\w*|bengal\w*|flares?|decoy|chaff|ruido|noise|contramedid\w*|casco|visor|mobiglas|linterna|headtrack|\b(?:la\s+|el\s+)?(?:q|cu|ku|e|z|zeta)\b|operador|misiles?|asiento|puesto|inventario|mineria|salvage|salvamento|fractur\w*|desintegr\w*|cabezal\w*|escane\w*|radar|freno|pips?|musica|cancion|rolita|\brola\b|volumen|discord|bot|h?angar\w*|atraque|torre|\batc\b|aterriz\w*|despeg\w*|servidor|server|\bping\b|\bfps\b|estabilidad|gravedad|viento|volatil\w*|quantanium|g.?safe|\besp\b|proximidad|alternado|simultane\w*|mira|\bhud\b|puertos|sigilo|stealth|desacopl\w*|acopl\w*|(?:pon(?:e|le|lo|la|me)?|pongas?|dale)\s+(?:en\s+)?pausa\b|despaus\w*\s+(?:la\s+|el\s+)?(?:musica|cancion|tema|pista)|paus\w*\s+(?:eso|todo|el\s+tema|la\s+pista|la\s+musica|la\s+cancion))/;
+const FREE_CHAT_ON_RE = /(hablar\s+libre\w*|charla\s+libre|modo\s+libre|hablemos|conversemos|escuchame\s+sin\s+nombre|sin\s+palabra\s+clave|free\s+chat|open\s+mic)/;
+const FREE_CHAT_OFF_RE = /(sal\w*\s+de\s+(?:charla|modo)\s+libre|modo\s+normal|solo\s+con\s+tu\s+nombre|terminamos\s+de\s+hablar|deja\s+de\s+escuchar\s+libre)/;
+const FAST_COMBAT_IDS = new Set(['countermeasures', 'brake', 'jump', 'nav', 'targetlock']);
+const COMMAND_MATCHERS = [
+  ['countermeasures', /(\bsenuel\w*\b|\bbengal\w*\b|\bflares?\b|\bdecoy\w*\b|\bchaff\w*\b|\bcontramedid\w*\b|\bcountermeasures?\b|nube\s+de\s+ruido|cortina\s+de\s+humo|rompe\s+radar|evade\s+misil|(?:tira|suelta|despliega|mete|pon|activa|usa|manda|da|dispara)\w*\s+(?:unos?\s+|unas?\s+|\d+\s+|dos\s+|tres\s+|cuatro\s+|cinco\s+|rafaga\s+de\s+|la\s+|el\s+|las\s+|los\s+)?(?:senuel\w*|bengal\w*|flares?|decoy\w*|chaff\w*|ruido|noise|nube|humo|contramedid\w*|defensas)|(?:deploy|drop|pop|fire|launch)\s+(?:flares?|decoys?|chaff|noise|countermeasures?))/],
+  ['emergency',   /(eyecta\w*|eyeccion|autodestru\w*|explota\w*\s+(?:la\s+)?nave|destruye\w*\s+(?:la\s+)?nave|vuela\s+la\s+nave|confirmar\s+(?:eyeccion|autodestru\w*|eject|self.?destruct)|salida\s+(?:rapida|de\s+emergencia)|sal\w*\s+rapido(?:\s+del\s+asiento)?|bajame\s+rapido|salir\s+rapido\s+del\s+asiento|carga\s+volatil|carga\s+inestable|(?:bota\w*|tira\w*|suelta\w*|expulsa\w*|eyecta\w*)\s+(?:la\s+|el\s+)?(?:carga(?:\s+(?:volatil|inestable))?|cargo\s+volatil|quantanium)|haz\s+jettison|jettison|emergency\s+exit|quick\s+exit|eject|self.?destruct)/],
+  ['fpsgear',     /((?:pon\w*|quit\w*|sac\w*|equip\w*|desequip\w*|cambi\w*|toggle)\s+(?:el\s+|mi\s+)?(?:casco|helmet)|limpi\w*\s+(?:el\s+|mi\s+)?(?:visor|casco|lente|vidrio)|wipe\s+visor|\bmobiglas\b|(?:abre|cierra|pon|quita|muestra)\s+(?:el\s+|mi\s+)?(?:mobiglas|reloj)|(?:centr\w*|recentr\w*|activ\w*|desactiv\w*|prend\w*|apag\w*)\s+(?:el\s+)?headtrack|\bheadtrack\b|(?:prend\w*|apag\w*|encend\w*|enciend\w*|activ\w*|desactiv\w*|toggle)\s+(?:la\s+|mi\s+)?(?:linterna|flashlight)|\bflashlight\b)/],
+  ['dstream',     /((?:compart\w*|apag\w*|quit\w*|cierr\w*|deten\w*|para\w*|termin\w*|deja\w*\s+de\s+compartir)\s+(?:la\s+|mi\s+)?pantalla|(?:inicia\w*|empieza\w*|prend\w*|haz|apag\w*|cierr\w*|deten\w*|para\w*|termin\w*)\s+(?:el\s+|la\s+)?(?:directo|transmision|stream)|transmite\s+(?:en\s+discord|la\s+pantalla)|share\s+screen|stop\s+sharing|start\s+stream|stop\s+stream|go\s+live)/],
+  ['dmusic',      /(musica|music|cancion|rolita|\brola\b|volumen|volume|subele|bajale|mas\s+duro|mas\s+bajito|escuchar\s+|reproduc\w*\s+|pon(?:me|e|le)?\s+(?:algo\s+de\s+|una\s+rola\s+de\s+|a\s+)?(?:bad bunny|ricardo arjona|rock|salsa|reggaeton|electronica|synthwave|lofi|cumbia|bachata|merengue|pop|rap|trap|metal|vallenato|jazz|clasica|techno|chill|epica)|(?:pon(?:e|le|lo|la|me)?|pongas?|dale|mete\w*|haz)\s+(?:en\s+)?pausa\b|(?:haz|dale|pon)\s+(?:pause|skip|play|stop)(?:\s+(?:a\s+la\s+)?(?:music|musica|song|cancion))?|^(?:pausa|pausar|pausalo|pausala|pause|skip|despausa\w*|reanuda\w*|continu\w*|siguiente)$|paus\w*\s+(?:eso|todo|el\s+tema|la\s+pista|la\s+music\w*)|quita\w*\s+(?:la\s+)?pausa|despaus\w*|dale\s+play|pon\w*\s+play|siguiente\s+(?:cancion|tema|pista|rolita|rola|song)|otra\s+(?:cancion|rolita|rola|tema|song)|cambia\w*\s+(?:de\s+)?(?:cancion|tema|rolita|rola|song)|pasa\w*\s+(?:la\s+)?(?:cancion|rolita|rola|tema|song)|salta\w*\s+(?:la\s+)?(?:cancion|tema|rolita|rola|song)|sal\s+del\s+canal|desconecta.*bot|saca.*bot|play\s+music|stop\s+(?:a\s+la\s+)?music|pause\s+music|skip\s+song|volume\s+up|volume\s+down)/],
+  ['shiprepair',  /(repara\w*\s+(?:la\s+|mi\s+)?(?:nave|componentes?|sistemas?|por\s+monitoreo|por\s+monitor|de\s+emergencia)|reparacion\s+(?:por\s+monitoreo|por\s+monitor|de\s+emergencia|automatica)|repara\w*\s+todo|repair\s+(?:ship|all|components?)|mfd\s+repair)/],
+  ['partymode',   /(modo\s+(?:party|pari|grupo|clan|tripulacion|solo|solitario|de\s+abordaje|abordaje)|(?:activ\w*|desactiv\w*|quit\w*|apag\w*|prend\w*|enciend\w*|silenci\w*|pon\w*|sin|sal\w*\s+(?:de|del))\s+(?:el\s+|la\s+|las\s+)?(?:modo\s+(?:de\s+)?|alerta\w*\s+(?:de\s+)?)?(?:party|pari|grupo|(?:anti\s*)?abordaje)|estoy\s+(?:en\s+(?:party|pari|grupo)|con\s+mi\s+(?:party|pari|grupo|equipo|clan)|con\s+amigos|solo)|vamos\s+en\s+(?:party|pari|grupo|equipo)|con\s+mi\s+(?:party|pari|grupo)|tripulacion\s+a\s+bordo|nave\s+asegurada|vigila\w*\s+(?:las\s+)?(?:puertas|abordaje)|(?:sube|va\s+a\s+subir|entra|viene)\s+(?:un\s+|mi\s+|el\s+)?(?:amigo|aliado|companero|equipo|grupo)|es\s+mi\s+amigo|son\s+aliados|(?:es|son)\s+de\s+mi\s+(?:party|pari|grupo)|como\s+esta\s+el\s+modo\s+(?:party|pari|grupo|de\s+abordaje|abordaje)|esta\s+activo\s+el\s+modo\s+(?:party|pari|grupo|de\s+abordaje|abordaje)|party\s+mode(?:\s+(?:on|off|status))?|boarding\s+(?:mode|alert)\s+(?:on|off)|(?:enable|disable)\s+boarding(?:\s+(?:mode|alert))?|solo\s+mode|friend\s+boarding|ally\s+boarding)/],
+  ['alerts',      /((?:activ\w*|desactiv\w*|silenci\w*|apag\w*|encend\w*|enciend\w*|prend\w*|quit\w*|mute|enable|disable).*alertas?|alertas? (?:de combate|automaticas|on|off)|alerts?\s+(?:on|off))/],
+  ['serverhealth',/(como\s+(?:va|esta|anda)\s+el\s+(?:servidor|server|shard)|estado\s+del\s+(?:servidor|server|shard)|cuantos?\s+(?:fps|fotogramas|cuadros)\s+(?:tiene\s+el\s+(?:servidor|server)|tengo|vamos|llevo)|como\s+van\s+los\s+fps|server\s+fps|fps\s+del\s+(?:servidor|server)|(?:hay|tenemos|mucho)\s+(?:lag|desync|tirones|30\s*k|packet\s+loss)|riesgo\s+de\s+30\s*k|se\s+va\s+a\s+caer\s+el\s+(?:servidor|server)|cuanto\s+ping|mi\s+ping|check\s+(?:el\s+)?ping|latencia|perdida\s+de\s+paquetes|packet\s+loss|rendimiento\s+del\s+(?:juego|servidor|server)|memoria\s+de\s+video|\bvram\b|how\s+is\s+the\s+server|server\s+(?:health|status|performance)|check\s+ping)/],
+  ['autojump',    /((?:activ\w*|desactiv\w*|apag\w*|encend\w*|enciend\w*|prend\w*|pon\w*|quit\w*|modo|haz\w*|dame|bota\w*|usa\w*|quiero(?:\s+que\s+me\s+bote)?)\s+(?:el\s+)?(?:auto\s*salto|salto\s+automatico|auto\s*jump|quantum\s+automatico)|\b(?:auto\s*salto|salto\s+automatico|auto\s*jump)\b|(?:cuando|apenas|en\s+cuanto)\s+(?:termine\s+de\s+)?calibr\w*.*salt\w*|salt\w*\s+(?:sola|solo|automaticamente|en\s+cuanto\s+calibre|al\s+calibrar)|auto\s*quantum\s*jump|enable\s+auto\s*jump|disable\s+auto\s*jump)/],
+  ['qtdest',      /((?:(?:quiero\s+|vamos\s+a\s+|voy\s+a\s+)?salt\w*|viaj\w*|salto(?:\s+quantum)?|activ\w*\s+(?:el\s+)?quantum|ir\s+en\s+quantum|para\s+saltar|marc\w*\s+para\s+saltar)\s+(?:para|hacia|a|al|a\s+la|en)\s+(?!el\s+salto\b|jump\b|ya\b|ahora\b)[a-z0-9][a-z0-9\s\-']{2,44}|(?:llevame|buscame|busca\s+ruta|pon\w*\s+(?:ruta|rumbo|destino|salto)|fija\w*\s+(?:ruta|rumbo|destino)|traza\w*\s+(?:ruta|rumbo)|marc\w*\s+(?:ruta|rumbo|destino))\s+(?:para\s+|hacia\s+|a\s+|al\s+|a\s+la\s+|en\s+)?[a-z0-9][a-z0-9\s\-']{2,44}|(?:jump\s+to|set\s+route\s+to|route\s+to|fly\s+to|plot\s+course\s+to)\s+[a-z0-9][a-z0-9\s\-']{2,44})/],
+  ['quantuminfo', /(cuanto\s+(?:falta|queda|nos\s+falta|tiempo\s+(?:falta|queda|lleva))(?:\s+(?:para\s+llegar|de\s+(?:salto|viaje|quantum|jump)|del\s+jump|al\s+destino))?|a\s+(?:que\s+distancia|cuantos?\s+(?:kilometros?|metros?|millones))\s+(?:estamos|falta\w*|queda\w*)|distancia\s+(?:restante|del\s+salto|al\s+destino)|tiempo\s+(?:restante|estimado|de\s+salto|de\s+llegada)|(?:dime\s+el\s+)?\beta\b(?:\s+(?:del\s+)?(?:salto|viaje|quantum|jump))?|(?:ya\s+)?(?:cargo|calibr\w*|esta\s+listo)\s+(?:el\s+)?(?:quantum|salto|jump|motor\s+quantum)|quantum\s+listo|como\s+(?:va|esta)\s+(?:el\s+salto|la\s+calibracion|el\s+quantum)|a\s+donde\s+(?:vamos|salta\w*)\s+(?:en\s+)?quantum|destino\s+del\s+salto|quantum\s+(?:eta|status|progress|distance)|how\s+(?:far|long)\s+(?:left|until|to\s+destination))/],
+  ['landingprep', /((?:prepara\w*|alista\w*|configura\w*|inicia\w*|ejecuta\w*|haz)\s+(?:la\s+nave\s+(?:para\s+)?)?(?:el\s+)?(?:aterrizaje|aterrizar|landing|descenso|bajar|tocar\s+tierra)|(?:secuencia|protocolo|procedimiento|modo)\s+de\s+(?:aterrizaje|landing)|modo\s+(?:aterrizaje|landing)|pon\s+landing\s+mode|vamos\s+a\s+aterrizar|listos?\s+para\s+aterrizar|voy\s+a\s+aterrizar|baja\w*\s+todo\s+para\s+aterrizar|prepare\s+(?:for\s+)?landing|landing\s+(?:sequence|prep|mode))/],
+  ['takeoffprep', /((?:secuencia|protocolo|procedimiento|modo)\s+de\s+(?:despegue|takeoff)|despegue\s+completo|(?:prepara\w*|alista\w*|configura\w*|inicia\w*)\s+(?:el\s+)?(?:despegue|takeoff)|vamos\s+a\s+salir\s+del\s+hangar|saca\w*\s+del\s+hangar|salimos\s+del\s+hangar|alista\w*\s+para\s+salir|takeoff\s+(?:sequence|prep)|launch\s+(?:sequence|prep))/],
+  ['pvp',         /(consejo.*pvp|configuracion.*pvp|pips.*pvp|modo.*pvp|como.*pongo.*energia|como.*reparto.*energia|cuantos pips|pvp setup|pvp advice|power tips)/],
+  ['starmap',     /(mapa\s+estelar|mapa\s+galactico|mapa\s+del\s+sistema|modo\s+estelar|(?:abri\w*|abre|cerr\w*|cierr\w*|pon\w*|quit\w*|muestr\w*|ensen\w*|ver|saca\w*)\s+(?:el\s+)?(?:mapa|starmap|map)|\bmapa\b|\bf\s*2\b|efe\s+dos|starmap|star\s+map|open\s+map|close\s+map)/],
+  ['nvg',         /(vision\s+nocturna|mira\s+nocturna|luz\s+nocturna|lentes\s+nocturnos|modo\s+nocturno|nocturna|no\s+veo\s+nada|esta\s+(?:muy\s+)?oscuro|oscuro\s+aqui|amplificacion\s+de\s+luz|ver\s+en\s+la\s+oscuridad|(?:prende\w*|pon\w*|apag\w*|activ\w*|desactiv\w*)\s+(?:el\s+|la\s+)?(?:night\s+vision|nvg)|night\s+vision|\bnvg\b)/],
+  ['advhud',      /(hud\s+avanzado|hud\s+de\s+vuelo|hud\s+completo|pantalla\s+avanzada|interfaz\s+avanzada|datos\s+avanzados|telemetria\s+en\s+pantalla|modo\s+avanzado\s+del\s+hud|(?:pon\w*|quit\w*|activ\w*|desactiv\w*)\s+(?:el\s+)?advanced\s+hud|advanced\s+hud)/],
+  ['limiter',     /(limitador|limite\s+de\s+velocidad|tope\s+de\s+velocidad|velocidad\s+maxima|velocidad\s+libre|deslimita\w*|limita\w*\s+(?:la\s+)?velocidad|(?:sube|subi\w*|baja\w*|quita\w*|pon\w*|activ\w*|desactiv\w*)\s+(?:el\s+)?(?:tope|speed\s+limiter|limiter)|speed\s+limiter|\blimiter\b)/],
+  ['gsafe',       /(g.?safe|seguro\s+de\s+(?:fuerzas?\s+)?g|proteccion\s+(?:de\s+)?(?:fuerzas?\s+)?g|fuerzas?\s+g|medidor\s+g|g\s*meter|asistente\s+de\s+proximidad|asistencia\s+de\s+proximidad|antichoque|proximidad|\besp\b|control\s+de\s+estabilidad|estabilizador|estabilidad\s+de\s+vuelo|compensacion\s+de\s+(?:gravedad|viento)|(?:activ\w*|desactiv\w*|apag\w*|encend\w*|enciend\w*|prend\w*|pon\w*|quit\w*)\s+(?:la\s+|el\s+)?(?:estabilidad|gravedad|viento|g.?safe)|proximity\s+assist|flight\s+stability|gravity\s+comp\w*|wind\s+comp\w*)/],
+  ['wings',       /(alas|wings|transforma\w*\s+(?:la\s+)?nave|cambia\w*\s+(?:la\s+)?(?:configuracion|postura|geometria)|plega\w*|plieg\w*|despliega\s+(?:las?\s+)?(?:alas|wings)|recoge\w*\s+(?:las?\s+)?(?:alas|wings|estructura)|extiende\w*\s+(?:las?\s+)?(?:alas|wings)|abre\s+(?:las?\s+)?(?:alas|wings)|cierra\s+(?:las?\s+)?(?:alas|wings)|transform\s+ship)/],
+  ['docking',     /(acoplamiento|acoplar\w*|desacoplar\w*\s+del\s+(?:puerto|muelle)|muelle\s+de\s+(?:acoplamiento|carga)|tubo\s+de\s+atraque|pedir\s+muelle|pide\s+docking|docking|zona\s+de\s+carga|area\s+de\s+carga|bahia\s+de\s+carga|solicitar\s+carga|loading\s+area)/],
+  ['turretctrl',  /((?:activ\w*|desactiv\w*|apag\w*|prend\w*|enciend\w*|pon\w*|quit\w*|cambia\w*|presiona\w*|dale\s+a|tecla|toggle)\s+(?:la\s+|el\s+)?(?:q|cu|ku|e|z|zeta|seta)\b|(?:centr\w*|alinea\w*)\s+(?:la\s+)?(?:torreta|turret)|(?:torreta|turret)\s+al\s+(?:centro|frente)|recenter\s+turret|center\s+turret|giroscop\w*|estabilizacion\s+de\s+(?:la\s+)?torreta|estabiliza\w*\s+(?:la\s+)?torreta|\bgyro\b|modo\s+relativo|modo\s+v\s*joy|\bvjoy\b|modo\s+raton|raton\s+libre|modo\s+fps\s+de\s+torreta|movimiento\s+de\s+torreta|relative\s+mode|turret\s+mouse|vista\s+libre|camara\s+libre|mirar\s+alrededor|free\s*look|cambia\w*\s+posicion\s+de\s+(?:la\s+)?torreta|mueve\s+(?:la\s+)?torreta\s+de\s+posicion|turret\s+position)/],
+  ['turret',      /((?:entra\w*|sube|subi\w*|usa\w*|pon\w*|cambia\w*|ir\s+a|ve\s+a|pasa\w*\s+a|mete\w*\s+a|sal\w*|saca\w*|quita\w*|cierra\w*|deja\w*|baja\w*|exit|leave)?\s*(?:a\s+|en\s+|de\s+|del\s+|la\s+)?(?:torreta|turret)(?:\s+remota)?(?:\s+(?:[123]|uno|dos|tres|primera|segunda|tercera))?|(?:vuelve|regresa)\s+(?:al\s+asiento|a\s+cabina)|(?:sal\w*|levant\w*|baja\w*|para\w*)\s+del\s+asiento|remote\s+turret|exit\s+(?:turret|seat)|leave\s+(?:turret|seat)|stand\s+up|get\s+up|\bturret\b)/],
+  ['missiles',    /((?:aument\w*|sube|subi\w*|pon\w*|arma\w*|carga\w*|selecciona\w*|deja\w*|baja\w*|reduc\w*|minimiz\w*|resetea\w*|reinicia\w*|max\w*|min\w*|full|set|reset)\s+(?:a\s+|en\s+|los\s+|las\s+|la\s+|al\s+|el\s+)?(?:(?:[1234]|un|uno|dos|tres|cuatro|one|two|three|four|maximo|minimo|salva\s+(?:de\s+)?(?:[1234]|uno|dos|tres|cuatro)?)\s+)?(?:misil\w*|missil\w*|salva\w*|torped\w*)|(?:misil\w*|missil\w*|salva\w*)\s+(?:al\s+(?:maxim\w*|minim\w*|tope|full)|en\s+(?:[1234]|uno|dos|tres|cuatro)|a\s+(?:[1234]|uno|dos|tres|cuatro)|max|min|full|reset)|(?:salva\s+de\s+(?:[1234]|uno|dos|tres|cuatro)|(?:[1234]|un|uno|dos|tres|cuatro|one|two|three|four)\s+(?:misil\w*|missil\w*))|^(?:aumenta\w*|minimiza\w*)(?:\s+(?:a\s+|en\s+)?(?:[1234]|uno|dos|tres|cuatro|al\s+maximo|al\s+minimo))?$)/],
+  ['opmode',      /(modo\s+(?:de\s+)?operador|modo\s+misil\w*|modo\s+armas|modo\s+canones|modo\s+vuelo|(?:activ\w*|enciend\w*|prend\w*|entra\w*\s+(?:en|a))\s+(?:los\s+)?(?:misil\w*|missil\w*)|siguiente\s+modo(?:\s+de\s+operador)?|modo\s+anterior|cambia\w*\s+(?:el\s+)?modo\s+de\s+operador|(?:pasa\w*|cambia\w*)\s+a\s+(?:misiles|armas|canones|missile\s+mode|guns\s+mode)|operator\s+mode|missile\s+mode|guns\s+mode|next\s+mode|previous\s+mode)/],
+  ['seatrole',    /(en\s+que\s+(?:asiento|puesto|rol|silla)\s+estoy|cual\s+es\s+mi\s+(?:asiento|puesto|rol)|que\s+(?:asiento|puesto|rol)\s+tengo|mi\s+puesto|mi\s+asiento|estado\s+de\s+(?:mi\s+puesto|las\s+armas|armas)|cuantas\s+(?:armas|contramedidas|bengalas|senuelos)|what\s+is\s+my\s+(?:role|seat)|weapons?\s+status)/],
+  ['hail',        /(llama\w*\s+(?:al\s+|a\s+ese\s+|a\s+esa\s+|a\s+la\s+)?(?:objetivo|nave|piloto)|llamale|contacta\w*\s+(?:al\s+|con\s+(?:el\s+|la\s+|esa\s+)?)?(?:objetivo|nave|piloto)|contactalo|saluda\w*(?:\s+a)?\s+(?:esa\s+|la\s+)?nave|manda\w*\s+saludo|habla\w*\s+con\s+(?:esa\s+|la\s+)?nave|comunica\w*.*(?:objetivo|nave)|abre\s+(?:canal|radio)\s+con|pide\s+comunicacion|haz\s+hail|hail\s+(?:a\s+esa\s+|target|ship|nave))/],
+  ['ports',       /(puertos(?:\s+de\s+(?:la\s+)?nave)?|seguro\s+de\s+(?:componentes|puertos|armas\s+externas)|(?:bloquea\w*|desbloquea\w*|traba\w*|destraba\w*|lock|unlock)\s+(?:a\s+)?(?:los\s+)?(?:componentes|puertos|ports|armas\s+externas)|port\s+locks|ship\s+ports)/],
+  ['profmode',    /(modo\s+(?:de\s+)?(?:mineria|mining|salvage|salvamento|reciclaje|chatarra|desguace|repostaje|refuel|escaneo)|(?:activar|poner|pon|cambiar\s+a|cambia\s+a|entrar\s+(?:en|a)|vamos\s+a)\s+(?:modo\s+)?(?:mineria|minar|mining|picar|salvage|salvamento|reciclaje|reciclar|desguazar|desguace|chatarrear|raspar\s+casco|comer\s+naves|repostar|repostaje|refuel|fracture|disintegrate)|a\s+(?:minar|picar(?:\s+piedra)?|reciclar|desguazar|chatarrear)|cargar\s+gasolina|echar\s+combustible|(?:consumible|modulo\s+de\s+mineria|inyeccion|aditivo|modificador\s+permanente|surge|stampede|optima|brandt|torpid)|(?:cambia\w*\s+(?:el\s+)?laser|tipo\s+de\s+laser|modo\s+extraccion|extraer\s+mineral)|(?:desintegr\w*|pulveriz\w*|tritur\w*|fractur\w*\s+(?:el\s+)?(?:casco|nave|estructura|salvage|salvamento)?|romp\w*\s+(?:el\s+)?casco|part\w*\s+(?:la\s+)?nave|cabezal\w*\s+(?:izquierd\w*|derech\w*|ambos|todos)|(?:izquierd\w*|derech\w*|ambos|todos\s+los)\s+cabezal\w*|focus\s+(?:left|right|all|both)|(?:junt\w*|separ\w*|acerc\w*|alej\w*|abr\w*|cerr\w*)\s+(?:los\s+)?(?:haces|rayos|brazos|espaciado)|eje\s+de\s+(?:haces|espaciado)|gimbal\s+de\s+(?:salvage|salvamento|reciclaje)|(?:cambia\w*|cicla\w*|siguiente)\s+(?:el\s+)?(?:modificador|boquilla)\s+(?:de\s+)?(?:salvage|salvamento|reciclaje))|mining\s+mode|salvage\s+mode|refuel\s+mode|scan\s+mode|\bfracture\b|\bdisintegrate\b|salvage\s+gimbal|beam\s+spacing|mining\s+laser)/],
+  ['inventory',   /(inventario|inventory|mi\s+(?:mochila|bolso|morral|equipo|backpack|carga\s+personal)|(?:abre|abrir|cierra|cerrar|ver|muestra\w*)\s+(?:la\s+|el\s+|mi\s+)?(?:mochila|bolso|morral|armario|equipo|inventory|backpack)|mis\s+cosas|equipamiento|que\s+llevo\s+puesto)/],
+  ['status',      /(estado(?:\s+de\s+la\s+nave)?|situacion(?:\s+de\s+(?:la\s+nave|los\s+escudos?|escudos?))?|reporte(?:\s+de\s+la\s+nave|\s+completo|\s+de\s+danos?)?|diagnostico|chequeo|revisa\w*\s+(?:la\s+)?nave|como\s+(?:esta|anda|va)\s+(?:la\s+nave|mi\s+nave|el\s+casco|los\s+escudos?|el\s+escudo|todo)|como\s+(?:estamos|andamos)|estamos\s+(?:enteros|bien\s+de\s+casco)|porcentaje\s+(?:de\s+)?(?:vida|casco|escudos?|escudo|combustible|quantum)|cuant[oa]\s+(?:porcentaje|vida|casco|escudos?|escudo)\s+(?:tiene|tienen|queda|lleva|hay)|integridad\s+del\s+casco|que\s+dano\s+tengo|ship\s+status|status\s+report|damage\s+report|shield\s+status|hull\s+status)/],
+  ['speed',       /^(?!.*(?:fija|constante|crucero|libre|manten\w*|tope|limit\w*|maxima)).*(velocidad|a\s+cuanto\s+(?:vamos|voy|volamos)|a\s+que\s+velocidad|cual\s+es\s+(?:mi|nuestro)\s+rumbo|que\s+rumbo\s+llevo|speed\s+report|current\s+speed|how\s+fast)/],
+  ['autoland',    /(aterriz\w*\s+automatic\w*|auto\s*aterriz\w*|aterriza\w*\s+(?:solo|sola|la\s+nave)|baja\s+la\s+nave\s+sola|posa\w*\s+(?:la\s+)?nave|aterrizaje\s+asistido|piloto\s+automatico\s+de\s+aterrizaje|haz\s+auto\s*land|auto\s*land|autoland)/],
+  ['atc',         /^(?!.*(?:escane\w*|quantum|radar|charla|modo\s+)).*(\bh?angar\w*\b|atraque|control\s+aereo|controlador\s+aereo|torre\s+de\s+control|\btorre\b|\batc\b|pide\s+(?:el\s+)?(?:clearance|landing|takeoff|pista)|haz\s+request\s+de\s+hangar|(?:que\s+me\s+(?:abran|den\s+abriendo)|diles\s+que\s+abran|pide\s+que\s+abran|comunica\w*\s+con|contacta\w*\s+(?:al|con\s+el))\s+(?:la\s+puerta\s+del\s+|las\s+compuertas\s+del\s+|las\s+puertas\s+del\s+|el\s+|la\s+)?(?:h?angar\w*|torre|control|atc|pista)|(?:pedi\w*|pid\w*|solicit\w*|abri\w*|abre\w*|llama\w*|consigu\w*|manda\w*|da|dame|quiero|necesito|voy\s+a|vamos\s+a)\s+(?:me\s+|mi\s+)?(?:el\s+|un\s+|una\s+|mi\s+|al\s+|la\s+|las\s+|los\s+|a\s+)?(?:h?angar\w*|hogar|andar|\bgar\b|lugar|pista|atraque|control|torre|salida|entrada|despeg\w*|aterriz\w*|salir|entrar|clearance)\b|permiso.*(?:salir|salida|entrar|entrada|aterriz\w*|despeg\w*|atraque|pista|h?angar\w*|hogar|lugar)|(?:solicit\w*|pedi\w*|pid\w*|quiero|necesito|dame).*(?:permiso|aterriz\w*|salid\w*|despeg\w*|entrad\w*|atraque|pista|h?angar\w*|hogar|clearance)|request\s+(?:landing|takeoff|departure|hangar)|call\s+(?:atc|tower|control)|open\s+(?:the\s+)?hangar(?:\s+door)?)/],
+  ['flightready', /^(?!.*(?:apag|desactiv|corta|desconect|quit|mata|\bpara\b|deten|\boff\b|shutdown|shut\s+down)).*((?:(?:sistema|sistemas).*(?:motor|motores)|(?:motor|motores).*(?:sistema|sistemas))|listo para (?:despegar|volar)|vamos a (?:despegar|volar)|prepara.*nave|alista.*nave|arranca.*todo|encend\w*.*todo|enciend\w*.*todo|prend\w*.*todo|todo encendido|pon\s+todo\s+en\s+linea|(?:pon\w*|modo|activ\w*)\s+flight\s+ready|flight\s+ready|all\s+systems\s+on|all\s+power\s+on)/],
+  ['gear',        /(tren(?:\s+de)?\s+aterrizaje|\btren\b|(?:sube|subi\w*|baja\w*|levant\w*|saca\w*|guarda\w*|escond\w*|mete\w*|pon\w*|despleg\w*|desplieg\w*|retra\w*|recog\w*|quita\w*|abr\w*|cerr\w*|cierr\w*|deploy|retract)\s+(?:el\s+|las?\s+|los\s+)?(?:tren|aterrizaje|patas|ruedas|patines|llantas|soportes|landing\s+gear|\bgear\b)|(?:tren|patas|ruedas|patines|llantas|\bgear\b)\s+(?:abajo|arriba|fuera|adentro|afuera|up|down)|landing\s+gear|gear\s+up|gear\s+down|deploy\s+gear|retract\s+gear)/],
+  ['scm',         /(modo\s+combate|modo\s+pelea|modo\s+batalla|modo\s+guerra|modo\s+ataque|modo\s+tiros|a\s+pelear|a\s+combatir|vamos\s+a\s+pelear|hora\s+de\s+pelear|alerta\s+roja|zafarrancho|entrar\s+en\s+combate|vuelve\s+a\s+combate|regresa\s+a\s+combate|(?:pon\w*|cambia\w*\s+a|modo)\s+(?:combate|combat|scm)|\bscm\b|combat\s+mode|scm\s+mode)/],
+  ['stealth',     /(modo\s+sigilo|sigilo|modo\s+silencioso|silencio\s+tactico|baja\s+firma|ocultar\s+firma|pasa\w*\s+desapercibid\w*|escondernos|modo\s+oculto|invisible|(?:pon\w*|modo|activ\w*)\s+stealth|stealth(?:\s+mode)?)/],
+  ['jump',        /(inici\w*\s+(?:el\s+)?(?:salto|quantum)|haz\s+(?:el\s+)?(?:salto|jump)|hacer\s+(?:el\s+)?salto|arranca\w*\s+(?:el\s+)?salto|dale\s+(?:al\s+)?(?:salto|jump|quantum)|ejecuta\w*\s+(?:el\s+)?salto|salto\s+quantum|salto\s+ya|salta\s+ya|\bsalta\b|\bsaltar\b|\bsaltamos\b|vamonos\s+de\s+aqui|(?:deten\w*|par[aeo]\w*|cort\w*|fren\w*|cancel\w*|abort\w*|deja\s+de)\s+(?:el\s+|al\s+|la\s+)?(?:salto|viaje|jump|quantum)|stop\s+(?:al\s+)?(?:jump|quantum)|engage\s+quantum|quantum\s+jump|jump\s+now|stop\s+jump|cancel\s+jump|abort\s+jump)/],
+  ['nav',         /((?:modo\s+|activ\w*\s+|desactiv\w*\s+|apag\w*\s+|pon\w*\s+|quit\w*\s+|saca\w*\s+|corta\w*\s+|cambia\w*\s+a\s+|salir\s+(?:de\s+|del\s+)?)?(?:navegacion|\bnav\b)|nav\s+mode|navigation\s+mode|(?:modo\s+|activ\w*\s+|desactiv\w*\s+|apag\w*\s+|encend\w*\s+|enciend\w*\s+|prend\w*\s+|pon\w*\s+|mete\w*\s+|quit\w*\s+|saca\w*\s+|corta\w*\s+|deja\w*\s+|cierr\w*\s+|salir\s+(?:de\s+|del\s+)?(?:modo\s+)?|sal\s+(?:de|del)\s+|cancel\w*\s+|abort\w*\s+|vamonos\s+en\s+|prepara\w*\s+(?:el\s+)?|enable\s+|disable\s+|exit\s+)?(?:el\s+|la\s+)?\bquantum\b(?:\s+(?:activ\w*|desactiv\w*|apag\w*|encend\w*|on|off|mode))?)/],
+  ['targetlock',  /((?:marca\w*|fija\w*|tarjet\w*|targete\w*|selecciona\w*|cambia\w*|apunta\w*|haz\s+lock\s+al?|lock|target)\s+(?:a\s+|al\s+|el\s+|la\s+|las\s+|los\s+|de\s+|todos\s+los\s+)?(?:esa|esta|la|el|las|los|un|una|otra|otro|siguiente|al\s+que\s+me\s+dispara)?\s*(?:naves?(?:\s+(?:enemig\w*|amig\w*|aliad\w*))?|enemig\w*|enemy|hostil\w*|pirata|malo|atacant\w*|attacker|amig\w*|aliad\w*|friendly|objetivos?(?:\s+[123]|uno|dos|tres)?|target|blancos?|marcador\w*\s*(?:[123]|uno|dos|tres)|pin\s*(?:[123]|uno|dos|tres))|(?:tarjet\w*|targete\w*)\s+(?:el\s+|al\s+|a\s+ese\s+|a\s+esa\s+)?(?:enemig\w*|hostil\w*|objetiv\w*|nave|atacant\w*|blanco|pirata|aliad\w*)|^(?:tarjetea\w*|targetea\w*|marca|marcalo|marcala|marcame|fija|fijalo|fijala|fijame|marca\w*\s+objetivo|fija\w*\s+objetivo)$|quien\s+me\s+dispara|enemigo\s+mas\s+cercano|(?:marcador|objetivo|pin)\s*(?:[123]|uno|dos|tres)|(?:siguiente|otra|otro)\s+(?:nave|enemigo|hostil|objetivo|target)|(?:marca\w*.*(?:cerca|lejos))|(?:desmarca\w*|desfija\w*|quita\w*\s+(?:todas\s+las\s+|la\s+|el\s+)?(?:marcas?|target|objetivo)|limpia\w*\s+(?:objetivos|marcas|marcadores|targets?)|suelta\w*\s+(?:el\s+)?(?:objetivos?|target)|libera\w*\s+(?:el\s+)?(?:objetivos?|target)|haz\s+clear\s+(?:a\s+los\s+)?targets?)(?:\s+(?:las?\s+|los?\s+|el\s+)?(?:naves?|objetivos?|blancos?|todo))?|lock\s+(?:target|enemy|hostile|attacker|friendly)|unlock\s+target|clear\s+(?:all\s+|a\s+los\s+)?targets?|mark\s+(?:ship|target|enemy|hostile|friendly)|cycle\s+target)/],
+  ['scanobj',     /((?:sub\w*|baj\w*|aument\w*|reduc\w*|abr\w*|cerr\w*|estrech\w*|ampli\w*|acerc\w*|alej\w*)\s+(?:el\s+)?(?:angulo|enfoque)\s+(?:del\s+)?(?:escaner|escaneo)|(?:escanea\w*|analiza\w*|revisa\w*|haz\s+scan\s+a)\s+(?:a\s+)?(?:esa|esta|la|el|un|una)?\s*(?:nave|ship|enemig\w*|objetivo|target|asteroide|asteroid|roca|rock|piedra|mineria|que\s+material|que\s+mineral|que\s+tiene|que\s+lleva)|(?:activ\w*|enciend\w*|pon\w*)\s+(?:el\s+)?(?:modo\s+)?escaner(?:\s+de\s+(?:la\s+)?(?:nave|mineria|asteroide|roca|piedra))?|(?:sal\w*|quita\w*|termina\w*|cierra\w*|cancel\w*|desactiv\w*|apag\w*|para\w*|deten\w*)\s+(?:de\s+|del\s+|el\s+|la\s+)?(?:modo\s+)?escane\w*(?:\s+de\s+(?:la\s+)?(?:nave|mineria))?|escaner\s+de\s+(?:la\s+)?(?:nave|mineria|asteroide|roca|piedra|objetivo)|scan\s+(?:that\s+|this\s+)?(?:ship|target|asteroid|rock)|(?:increase|decrease|widen|narrow)\s+scan|exit\s+scan|stop\s+scan)/],
+  ['brake',       /(freno\s+de\s+emergencia|freno\s+emergencia|freno\s+espacial|freno\s+a\s+fondo|frenon|frenazo|clava\w*\s+(?:los\s+)?frenos?|alto\s+total|\bfreno\b|frena\w*(?:\s+(?:la\s+nave|ya|todo|duro|de\s+una|emergencia|de\s+golpe|frena))?|me\s+voy\s+a\s+chocar|voy\s+a\s+chocar|nos\s+estrellamos|deten\w*\s+(?:la\s+nave|ya)|para\w*\s+(?:la\s+nave|ya)|(?:suelta|quita|libera|desactiv\w*|mete|pon|activ\w*|full)\s+(?:el\s+)?(?:freno|space\s*brake|brake)|space\s*brake|emergency\s*brake|full\s*stop)/],
+  ['powerpips',   /((?:\bsube|\bsubi\w*|\bbaja\w*|\bmas\b|\bmenos\b|\bfull\b|\bmaxim\w*|\bminim\w*|\baument\w*|\breduc\w*|\bquita\w*\s+(?:energia|potencia|pips?)|\bpon\w*\s+(?:energia|potencia|al\s+maximo|al\s+minimo)|\bup\b|\bdown\b|\bmax\b|\bmin\b|\bincrease\b|\bdecrease\b).*(?:armas?|motores?|motor|escudos?|weapons?|engines?|shields?)|(?:armas?|motores?|motor|escudos?|weapons?|engines?|shields?).*(?:al\s+maxim\w*|al\s+minim\w*|al\s+max\b|al\s+cien|\bfull\b|\barriba\b|\babajo\b|\bmas\s+energia|\bmenos\s+energia|\bup\b|\bdown\b|\bmax\b|\bmin\b)|(?:resetea\w*|reinicia\w*|equilibra\w*|balancea\w*|restaura\w*|haz\s+reset\s+de)\s+(?:la\s+|los\s+)?(?:energia|potencia|power|pips?|todo|armas?|motores?|escudos?)|^(?:resetea\w*|reset|reseteo|equilibra\w*|balancea\w*)$|energia\s+(?:balanceada|equilibrada|original|por\s+defecto)|todo\s+original|\bf\s*[5678]\b|reset\s+power)/],
+  ['shields',     /(?:(?:encend|enciend|prend|apag|activ|desactiv|pon|quit|corta|conmut|altern|sube|baja|levanta|toggle|enable|disable)\w*\s+(?:los\s+|las\s+)?(?:escudos?|shields?)|(?:escudos?|shields?)\s+(?:on|off|arriba|abajo|encendid\w*|apagad\w*|activ\w*|desactiv\w*)|sin\s+escudos?|^(?:escudos?|shields?)$)/],
+  ['weapons',     /(?:(?:encend|enciend|prend|apag|activ|desactiv|pon|quit|corta|conmut|altern|arm|desarm|toggle|enable|disable)\w*\s+(?:las\s+|los\s+)?(?:armas?|armamento|canones?|weapons?)|(?:armas?|armamento|canones?|weapons?)\s+(?:on|off|arriba|abajo|encendid\w*|apagad\w*|activ\w*|desactiv\w*)|sin\s+armas?|^(?:armas?|armamento|weapons?)$)/],
+  ['engines',     /^(?!.*(?:sistema|sistemas|all\s+systems|\btodo\b|vertical\w*|gira\w*|rota\w*|voltea\w*|inclina\w*)).*(motor|motores|propulsor|propulsores|turbinas?|arranca|engine|engines|thruster)/],
+  ['power',       /^(?!.*(?:escane\w*|radar|freno|brake|crucero|cruise|limitador|limiter|luces|\bluz\b|lights|faros|focos?|linterna|puerta|compuerta|rampa|doors|quantum|vtol|nocturna|night\s+vision|nvg|alerta|musica|music|cancion|desacopl|acopl|decoupled|coupled|gimbal|mira|estabilidad|gravedad|viento|g.?safe|wings|ports|stealth|sigilo|pantalla|directo|transmision|stream|torreta|turret|giroscop\w*|gyro|vista\s+libre|freelook|party|pari|grupo|senuel\w*|bengal\w*|chaff|contramedid\w*|casco|visor|mobiglas)).*((?:encend|enciend|prend|apag|activ|inici|desactiv|cort|desconect|conect|deshabilit|habilit|inactiv|quit|mata|pon|deten|\bpar[aeo]\w*)\w*.*(?:nave|sistema|sistemas|energia|corriente|electric\w*|reactor|pantallas?|tableros?|power|todo)|(?:sistema|sistemas|energia|corriente|electric\w*|reactor|nave|power)\b.*(?:\bon\b|\boff\b|encend\w*|enciend\w*|prend\w*|apag\w*|activ\w*|desactiv\w*|conect\w*|desconect\w*|habilit\w*|deshabilit\w*|cort\w*|inactiv\w*|arriba|abajo|fuera|en\s+linea|listos?|muert\w*)|ship\s+power|systems?\s+(?:on|off)|turn\s+(?:on|off)\s+(?:ship\s+)?systems?|power\s+(?:on|off|down|up)|shut\s*down)/],
+  ['vtol',        /(vtol|despegue\s+vertical|aterrizaje\s+vertical|modo\s+vertical|empuje\s+vertical|(?:propulsores?|motores?|turbinas?)\s+vertical\w*|(?:gira\w*|rota\w*|voltea\w*|inclina\w*)\s+(?:los\s+)?(?:motores?|propulsores?|turbinas?))/],
+  ['decoupled',   /(desacoplado|desacoplar|desacopla|acoplado|acopla|vuelo\s+libre|inercia\s+libre|modo\s+inercia|derrape\s+espacial|sin\s+freno\s+inercial|vuelo\s+normal|fija\w*\s+trayectoria|decoupled|coupled)/],
+  ['stagger',     /(alternado|fuego\s+alterno|intercalado|dispar\w*\s+(?:uno\s+por\s+uno|intercalado|alterno|todo\s+junto|junto)|simultane\w*|fuego\s+sincronizado|todas\s+las\s+armas\s+a\s+la\s+vez|stagger|staggered)/],
+  ['gimbal',      /(gimbal|modo\s*fijo|armas?\s*fijas?|fijar\s*armas?|modo\s*movil|armas?\s*movil|mira\s+asistida|gimbal\s*fijo|gimbal\s*movil|gimbal\s*locked|gimbal\s*free)/],
+  ['pip',         /(mira\s*(?:lead|lid|lag|combinad\w*|separad\w*|individual\w*)?|pips?\s+(?:combinad\w*|separad\w*|individual\w*)|lineas?\s+de\s+precision|zoom\s+de\s+mira|escala\s+de\s+mira|agrand\w*\s+mira|\blead\b|\blag\b|precision\s+lines?|pip\s+scale)/],
+  ['cruise',      /(crucero|velocidad\s+(?:fija|constante)|manten\w*\s+(?:la\s+)?velocidad|acelerador\s+fijo|bloquea\w*\s+acelerador|suelta\w*\s+acelerador|deja\w*\s+acelerando|manten\w*\s+el\s+gas|aceleracion\s+automatica|cruise)/],
+  ['lights',      /(luces|\bluz\b|faros|focos?|linterna|reflectores|alumbra\w*|iluminacion|enciende\s+afuera|lights|headlights)/],
+  ['doors',       /(puerta|puertas|compuerta|compuertas|rampa|rampas|escotilla|escotillas|bodega|abre\s+(?:la\s+nave|atras|todo|las\s+doors)|cierra\s+(?:la\s+nave|atras|todo|las\s+doors)|(?:echa|pon|quita|saca|sin)\w*\s+(?:el\s+|la\s+)?(?:seguro|llave)|traba\w*|destraba\w*|doors|lock\s+(?:a\s+las\s+)?doors|unlock\s+(?:a\s+las\s+)?doors)/],
+  ['ping',        /(escanear|escanea|escaneo|escaner|pulso|radar|tira\s+un\s+ping|ping|scan)/]
+];
+
 function handleHeard(raw, alternatives = []) {
   const now = Date.now();
-  if (now - lastCmdTs < 450) return;
+  if (pttMode === 'ptt_hold' && !isPttGateOpen()) return;
+  if (now - lastCmdTs < 240) return;
   let t = norm(raw);
   if (!t) return;
 
@@ -4240,6 +4784,7 @@ function handleHeard(raw, alternatives = []) {
       const escaped = escRe(p).replace(/\s+/g, '\\s+');
       wakeTerms.push(escaped + '(?:\\s*s)?');
       if (/^monkeys?$/.test(p)) wakeTerms.push('monkeys?(?:\\s+s)?(?:\\s+(?:voice|boy|boys|ball|vois|boiz))?', 'monkis?', 'monkies', 'monky', 'mankis?', 'monquis?', 'monchis?', 'moki');
+      if (/^[csz]ir[iy]$/i.test(p)) wakeTerms.push('ciri', 'siri', 'siry', 'ciry', 'syri', 'ziri', 'shiri', 'serie', 'seri', 'sire', 'city', 'citi', 'ciria', 'siria');
       if (/^persa$/.test(p)) wakeTerms.push('bersa', 'versa', 'persia', 'perza', 'fersa', 'pesa', 'pensa', 'perez', 'perseus', 'persona', 'pieza', 'perche');
       if (/^so(?:f|ph)(?:i[ae]?|y|e)$/.test(p)) wakeTerms.push('sofi', 'sophie', 'sophi', 'sophy', 'sofie', 'sofia', 'sofy', 'sofe', 'sofis', 'sofica', 'zofi', 'sufi', 'sofa');
     }
@@ -4278,22 +4823,17 @@ function handleHeard(raw, alternatives = []) {
     return { matched: false, rest: ct };
   }
 
-  // Standby / Wake-up regexes (rich Spanish & English vocabulary + tolerant of Chrome STT splits & phonetic variants)
-  const wakeUpRe = /\b(?:(?:re)?activ(?:a\w*|o\w*|e\w*)?(?:\s*te)?|activ(?:ar|ame|ate|ese|ote)|activ\w*\s+(?:la\s+|tu\s+|el\s+)?(?:voz|asistente|escucha|micro\w*)|habilit\w*(?:\s*te)?|habilit\w*\s+(?:la\s+|tu\s+)?(?:voz|asistente|micro\w*)|prend(?:e\w*|a\w*)?(?:\s*te)?|prender(?:te)?|prend\w*\s+(?:la\s+|tu\s+|el\s+)?(?:voz|asistente|escucha|micro\w*)|enciend\w*(?:\s*te)?|encend\w*(?:\s*te)?|encender(?:te)?|encend\w*\s+(?:la\s+|tu\s+|el\s+)?(?:voz|asistente|escucha|micro\w*)|despiert\w*(?:\s*te)?|despert\w*(?:\s*te)?|levant\w*\s*te|reanud\w*(?:\s*te)?|despaus\w*(?:\s*te)?|vuelve(?:\s+a\s+(?:escuchar\w*|hablar\w*))?|regresa(?:\s+a\s+(?:escuchar\w*|hablar\w*))?|escuch\w*\s*me|escucha(?:\s+de\s+nuevo)?|habla\s*me|habla(?:\s+(?:de\s+nuevo|ya|conmigo))?|atiende\s*me|responde\s*me|contesta\s*me|pon\w*\s+atencion|atenta|conect\w*\s*te|desmute\w*(?:\s*te)?|desmuti\w*(?:\s*te)?|desmote\w*(?:\s*te)?|desmoti\w*(?:\s*te)?|desmulte\w*(?:\s*te)?|des\s+mute\w*|desmuta\w*|desilenci\w*(?:\s*te)?|de\s+silenci\w*|quita\w*(?:\s*te)?\s+(?:la\s+|el\s+)?(?:pausa|silencio|mute\w*|mudo|muda)|sal(?:ir)?\s+de(?:l|\s+la|\s+el)?\s+(?:pausa|silencio|mute\w*|mudo|muda|standby|espera)|sin\s+(?:silencio|mute\w*|pausa)|deja\s+de\s+estar\s+(?:callad\w*|muda|mudo|en\s+silencio)|ya\s+no\s+(?:te\s+calles|estes\s+(?:callad\w*|muda|mudo))|puedes\s+(?:hablar|responder|escuchar)|ya\s+(?:habla|puedes\s+(?:hablar|responder|escuchar)|volvi|regrese|estoy|activa\w*)|en\s+linea|te\s+necesito|wake\s*up|unmute(?:\s+yourself)?|resume(?:\s+listening)?|start\s+listening|come\s*back|listen\s+again|turn\s+on\s+voice|activate(?:\s+yourself)?)\b/;
-  const sleepRe = /\b(?:desactiv\w*(?:\s*te)?|desactiv(?:ar|ame|ate|arte|ese)|desactiv\w*\s+(?:la\s+|tu\s+|el\s+)?(?:voz|asistente|escucha|micro\w*)|inactiv\w*(?:\s*te)?|apag\w*\s*te|apagarte|apag\w*\s+(?:la\s+|tu\s+|el\s+)?(?:voz|asistente|escucha|micro\w*)|desconect\w*\s*te|desconectarte|desconect\w*\s+(?:la\s+|tu\s+|el\s+)?(?:voz|asistente|micro\w*)|mutea\w*(?:\s*te)?|mutia\w*(?:\s*te)?|mute\s*ate|mu\s*teat\w*|mutet\w*|mutiat\w*|motea\w*(?:\s*te)?|motia\w*(?:\s*te)?|mote\s*ate|multea\w*(?:\s*te)?|moltea\w*(?:\s*te)?|butea\w*(?:\s*te)?|mutear\w*|motear\w*|mutat\w*|motete|muteo|mute|en\s+mute|pon\w*\s+(?:en\s+)?mute|entra\w*\s+(?:en\s+)?mute|mudo|muda|hazte\s+(?:muda|mudo|silencio)|vuelvete\s+(?:muda|mudo)|silenci\w*(?:\s*te)?|silenci(?:a|ar|ame|arte|ate|ese)|silencio|guarda\w*\s+silencio|haz\s+silencio|manten\w*\s+silencio|pon\w*\s+silencio|en\s+silencio|silenci\w*\s+(?:la\s+|tu\s+|el\s+)?(?:voz|asistente|escucha|micro\w*)|pausa\s*te|pausarte|paus\w*\s+(?:la\s+|tu\s+|el\s+)?(?:voz|asistente|escucha|micro\w*)|ponte\s+(?:en\s+)?(?:pausa|silencio|silencios\w*|mute\w*|mudo|muda|espera|standby)|quedate\s+(?:en\s+silencio|callad\w*|muda|mudo|quieta)|mantente\s+(?:en\s+silencio|callad\w*|muda|mudo)|modo\s+(?:pausa|silencio|mute\w*|espera|standby)|entra\w*\s+en\s+(?:pausa|silencio|espera|standby)|espera\w*\s+en\s+silencio|calla\s*te|callarte|callar|calla|callad\w*|cierra\s+el\s+pico|chito|descans\w*(?:\s+un\s+rato)?|vete\s+a\s+(?:descansar|dormir)|duerm\w*(?:\s*te)?|dormi\w*|a\s+dormir|no\s+hables(?:\s+mas)?|ya\s+no\s+hables|deja\s+de\s+hablar|basta\s+de\s+hablar|no\s+digas\s+nada|no\s+respondas|no\s+contestes|deja\s+de\s+escuchar\w*|dejame\s+hablar|no\s+me\s+(?:interrumpas|escuches|hables|respondas)|no\s+escuches|en\s+espera|stand\s*by|go\s+to\s+sleep|sleep|mute\s+yourself|pause\s+listening|stop\s+listening|turn\s+off\s+voice|deactivate|be\s+quiet|quiet|silence|shut\s+up)\b/;
-  const mentionsShipSys = /(alertas?|nave|sistema|motor|escudo|arma|quantum|cuantum|crucero|luces|puerta|vtol|tren|gimbal|mapa|nocturna|limitador|alas|torreta|turret|giroscop\w*|gyro|relativ\w*|vjoy|vista\s+libre|freelook|party|pari|grupo|clan|abordaje|pantalla|directo|transmision|stream|repar\w*|monitoreo|\b(?:la\s+|el\s+)?(?:q|cu|ku|e|z|zeta)\b|operador|misiles?|asiento|puesto|inventario|mineria|salvage|salvamento|fractur\w*|desintegr\w*|cabezal\w*|escane\w*|radar|freno|pips?|musica|cancion|rolita|\brola\b|volumen|discord|bot|h?angar\w*|atraque|torre|\batc\b|aterriz\w*|despeg\w*|servidor|server|\bping\b|\bfps\b|estabilidad|gravedad|viento|volatil\w*|quantanium|g.?safe|\besp\b|proximidad|alternado|simultane\w*|mira|\bhud\b|puertos|sigilo|stealth|desacopl\w*|acopl\w*|(?:pon(?:e|le|lo|la|me)?|pongas?|dale)\s+(?:en\s+)?pausa\b|despaus\w*\s+(?:la\s+|el\s+)?(?:musica|cancion|tema|pista)|paus\w*\s+(?:eso|todo|el\s+tema|la\s+pista|la\s+musica|la\s+cancion))/;
-
   const allCandidates = [raw, ...(Array.isArray(alternatives) ? alternatives : [])].filter(Boolean);
 
-  // While in standby mode: STRICT wake-word requirement — stay 100% silent until user says "<WakeName> + <wakeUp>" (in any order, across all STT alternatives, with shout-tolerant fuzzy wake matching)
-  if (standbyMode) {
+  // While in standby mode (continuous / toggle modes): stay silent until "<WakeName> + <wakeUp>"
+  if (standbyMode && pttMode !== 'ptt_hold') {
     for (const cand of allCandidates) {
       const ct = norm(cand);
       if (!ct) continue;
       const wm = matchWakeInText(ct);
       if (wm.matched) {
         const cmd = wm.rest;
-        if (cmd && wakeUpRe.test(cmd) && !mentionsShipSys.test(cmd)) {
+        if (cmd && WAKE_UP_RE.test(cmd) && !MENTIONS_SHIP_SYS_RE.test(cmd)) {
           lastCmdTs = now;
           wakeArmedUntil = 0;
           addLog(`🎙 "${cand}"`);
@@ -4304,7 +4844,7 @@ function handleHeard(raw, alternatives = []) {
           wakeArmedUntil = now + 15000;
           return;
         }
-      } else if (now <= wakeArmedUntil && wakeUpRe.test(ct) && !mentionsShipSys.test(ct)) {
+      } else if (now <= wakeArmedUntil && WAKE_UP_RE.test(ct) && !MENTIONS_SHIP_SYS_RE.test(ct)) {
         lastCmdTs = now;
         wakeArmedUntil = 0;
         addLog(`🎙 "${cand}"`);
@@ -4315,7 +4855,7 @@ function handleHeard(raw, alternatives = []) {
     return;
   }
 
-  // Direct "radar" shortcut (even without wake word when not muted) -> 5-pulse burst (or custom count / stop)
+  // Direct "radar" shortcut -> 5-pulse burst (or custom count / stop)
   const strippedQuick = t.replace(new RegExp('^' + wakePrefix + '\\s+'), '').trim();
   if (/^radar(?:\s+(?:por\s+)?(?:\d+|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|varias)(?:\s*(?:veces|pulsos))?)?$/.test(strippedQuick) ||
       (radarMode && /(?:parar|deten|cancel|desactiv|apag|stop)\w*.*radar|^radar\s+(?:off|stop|parar|cancelar)$/.test(strippedQuick))) {
@@ -4325,19 +4865,20 @@ function handleHeard(raw, alternatives = []) {
     return;
   }
 
-  const freeChatOnRe = /(hablar\s+libre\w*|charla\s+libre|modo\s+libre|hablemos|conversemos|escuchame\s+sin\s+nombre|sin\s+palabra\s+clave|free\s+chat|open\s+mic)/;
-  const freeChatOffRe = /(sal\w*\s+de\s+(?:charla|modo)\s+libre|modo\s+normal|solo\s+con\s+tu\s+nombre|terminamos\s+de\s+hablar|deja\s+de\s+escuchar\s+libre)/;
-
   let explicitWake = false;
   let namedWake = false;
   const wakeMatch = matchWakeInText(t);
-  if (requireWake && !freeChatMode) {
+  // In PTT Hold mode, the hotkey itself IS the wake trigger — never require repeating assistant's name!
+  if (pttMode === 'ptt_hold') {
+    if (wakeMatch.matched && wakeMatch.rest) t = wakeMatch.rest;
+    explicitWake = true;
+    namedWake = true;
+  } else if (requireWake && !freeChatMode) {
     if (wakeMatch.matched && wakeMatch.rest) {
       t = wakeMatch.rest;
       wakeArmedUntil = 0;
       explicitWake = true;
       namedWake = true;
-      // Addressing assistant by name once immediately keeps continuous conversation open until "desactívate"!
       freeChatMode = true;
       localStorage.setItem('mv_free_chat', '1');
       updateMicUI();
@@ -4367,8 +4908,8 @@ function handleHeard(raw, alternatives = []) {
   if (!t) return;
   addLog(`🎙 "${raw}"`);
 
-  // Toggle Free Conversation Mode ("Persa, quiero hablar libremente" / "Persa, cállate")
-  if (freeChatOnRe.test(t) && !mentionsShipSys.test(t)) {
+  // Toggle Free Conversation Mode
+  if (FREE_CHAT_ON_RE.test(t) && !MENTIONS_SHIP_SYS_RE.test(t)) {
     lastCmdTs = now;
     freeChatMode = true;
     updateMicUI();
@@ -4378,7 +4919,7 @@ function handleHeard(raw, alternatives = []) {
     addLog('💬 ' + m, 'ok'); speak(m);
     return;
   }
-  if (freeChatOffRe.test(t) && !mentionsShipSys.test(t)) {
+  if (FREE_CHAT_OFF_RE.test(t) && !MENTIONS_SHIP_SYS_RE.test(t)) {
     lastCmdTs = now;
     freeChatMode = false;
     updateMicUI();
@@ -4389,30 +4930,32 @@ function handleHeard(raw, alternatives = []) {
     return;
   }
 
-  // Check voice sleep / wake-up — STRICTLY requires configured wake name (e.g. "<Nombre>, desactívate" or "desactívate <Nombre>") across all STT alternatives (including shout-tolerant fuzzy wake match)
-  const sleepMatchedCand = allCandidates.find(c => {
-    const wm = matchWakeInText(norm(c));
-    return wm.matched && wm.rest && sleepRe.test(wm.rest) && !mentionsShipSys.test(wm.rest);
-  });
-  if (sleepMatchedCand) {
-    lastCmdTs = now;
-    setStandby(true, true);
-    return;
-  }
-  const wakeMatchedCand = allCandidates.find(c => {
-    const wm = matchWakeInText(norm(c));
-    return wm.matched && wm.rest && wakeUpRe.test(wm.rest) && !mentionsShipSys.test(wm.rest);
-  });
-  if (wakeMatchedCand) {
-    lastCmdTs = now;
-    freeChatMode = true;
-    localStorage.setItem('mv_free_chat', '1');
-    updateMicUI();
-    const m = lang === 'en'
-      ? `Active and listening freely, commander. Say "${getDisplayWake()}, deactivate" whenever you want me quiet.`
-      : `Activa y escuchándote libremente, capitán. Cuando quieras silenciarme dime "${getDisplayWake()}, desactívate".`;
-    addLog('💬 ' + m, 'ok'); speak(m);
-    return;
+  // Voice sleep / wake-up (skipped in ptt_hold since hotkey governs mic)
+  if (pttMode !== 'ptt_hold') {
+    const sleepMatchedCand = allCandidates.find(c => {
+      const wm = matchWakeInText(norm(c));
+      return wm.matched && wm.rest && SLEEP_RE.test(wm.rest) && !MENTIONS_SHIP_SYS_RE.test(wm.rest);
+    });
+    if (sleepMatchedCand) {
+      lastCmdTs = now;
+      setStandby(true, true);
+      return;
+    }
+    const wakeMatchedCand = allCandidates.find(c => {
+      const wm = matchWakeInText(norm(c));
+      return wm.matched && wm.rest && WAKE_UP_RE.test(wm.rest) && !MENTIONS_SHIP_SYS_RE.test(wm.rest);
+    });
+    if (wakeMatchedCand) {
+      lastCmdTs = now;
+      freeChatMode = true;
+      localStorage.setItem('mv_free_chat', '1');
+      updateMicUI();
+      const m = lang === 'en'
+        ? `Active and listening freely, commander. Say "${getDisplayWake()}, deactivate" whenever you want me quiet.`
+        : `Activa y escuchándote libremente, capitán. Cuando quieras silenciarme dime "${getDisplayWake()}, desactívate".`;
+      addLog('💬 ' + m, 'ok'); speak(m);
+      return;
+    }
   }
 
   const vNow = latestFrame && latestFrame.vehicle && latestFrame.vehicle.state ? latestFrame.vehicle.state : null;
@@ -4420,66 +4963,9 @@ function handleHeard(raw, alternatives = []) {
   if (handleCopilotQuestions(t, vNow, aNow)) { lastCmdTs = now; return; }
 
   const nt = normalizeNaturalCommand(t) || t;
+  const pt = applyLatamPhonetics(t) || t;
 
-  const matchers = [
-    ['emergency',   /(eyecta\w*|eyeccion|autodestru\w*|explota\w*\s+(?:la\s+)?nave|destruye\w*\s+(?:la\s+)?nave|vuela\s+la\s+nave|confirmar\s+(?:eyeccion|autodestru\w*|eject|self.?destruct)|salida\s+(?:rapida|de\s+emergencia)|sal\w*\s+rapido(?:\s+del\s+asiento)?|bajame\s+rapido|salir\s+rapido\s+del\s+asiento|carga\s+volatil|carga\s+inestable|(?:bota\w*|tira\w*|suelta\w*|expulsa\w*|eyecta\w*)\s+(?:la\s+|el\s+)?(?:carga(?:\s+(?:volatil|inestable))?|cargo\s+volatil|quantanium|cuantanio)|haz\s+jettison|jettison|emergency\s+exit|quick\s+exit|eject|self.?destruct)/],
-    ['dstream',     /((?:compart\w*|apag\w*|quit\w*|cierr\w*|deten\w*|para\w*|termin\w*|deja\w*\s+de\s+compartir)\s+(?:la\s+|mi\s+)?pantalla|(?:inicia\w*|empieza\w*|prend\w*|haz|apag\w*|cierr\w*|deten\w*|para\w*|termin\w*)\s+(?:el\s+|la\s+)?(?:directo|transmision|stream)|transmite\s+(?:en\s+discord|la\s+pantalla)|share\s+screen|stop\s+sharing|start\s+stream|stop\s+stream|go\s+live)/],
-    ['dmusic',      /(musica|music|cancion|rolita|\brola\b|volumen|volume|subele|bajale|mas\s+duro|mas\s+bajito|escuchar\s+|reproduc\w*\s+|pon(?:me|e|le)?\s+(?:algo\s+de\s+|una\s+rola\s+de\s+|a\s+)?(?:bad bunny|ricardo arjona|rock|salsa|reggaeton|electronica|synthwave|lofi|cumbia|bachata|merengue|pop|rap|trap|metal|vallenato|jazz|clasica|techno|chill|epica)|(?:pon(?:e|le|lo|la|me)?|pongas?|dale|mete\w*|haz)\s+(?:en\s+)?pausa\b|(?:haz|dale|pon)\s+(?:pause|skip|play|stop)(?:\s+(?:a\s+la\s+)?(?:music|musica|song|cancion))?|^(?:pausa|pausar|pausalo|pausala|pause|skip|despausa\w*|reanuda\w*|continu\w*|siguiente)$|paus\w*\s+(?:eso|todo|el\s+tema|la\s+pista|la\s+music\w*)|quita\w*\s+(?:la\s+)?pausa|despaus\w*|dale\s+play|pon\w*\s+play|siguiente\s+(?:cancion|tema|pista|rolita|rola|song)|otra\s+(?:cancion|rolita|rola|tema|song)|cambia\w*\s+(?:de\s+)?(?:cancion|tema|rolita|rola|song)|pasa\w*\s+(?:la\s+)?(?:cancion|rolita|rola|tema|song)|salta\w*\s+(?:la\s+)?(?:cancion|tema|rola|song)|sal\s+del\s+canal|desconecta.*bot|saca.*bot|play\s+music|stop\s+(?:a\s+la\s+)?music|pause\s+music|skip\s+song|volume\s+up|volume\s+down)/],
-    ['shiprepair',  /(repara\w*\s+(?:la\s+|mi\s+)?(?:nave|componentes?|sistemas?|por\s+monitoreo|por\s+monitor|de\s+emergencia)|reparacion\s+(?:por\s+monitoreo|por\s+monitor|de\s+emergencia|automatica)|repara\w*\s+todo|repair\s+(?:ship|all|components?)|mfd\s+repair)/],
-    ['partymode',   /(modo\s+(?:party|pari|grupo|clan|tripulacion|solo|solitario|de\s+abordaje|abordaje)|(?:activ\w*|desactiv\w*|quit\w*|apag\w*|prend\w*|enciend\w*|silenci\w*|pon\w*|sin|sal\w*\s+(?:de|del))\s+(?:el\s+|la\s+|las\s+)?(?:modo\s+(?:de\s+)?|alerta\w*\s+(?:de\s+)?)?(?:party|pari|grupo|(?:anti\s*)?abordaje)|estoy\s+(?:en\s+(?:party|pari|grupo)|con\s+mi\s+(?:party|pari|grupo|equipo|clan)|con\s+amigos|solo)|vamos\s+en\s+(?:party|pari|grupo|equipo)|con\s+mi\s+(?:party|pari|grupo)|tripulacion\s+a\s+bordo|nave\s+asegurada|vigila\w*\s+(?:las\s+)?(?:puertas|abordaje)|(?:sube|va\s+a\s+subir|entra|viene)\s+(?:un\s+|mi\s+|el\s+)?(?:amigo|aliado|companero|equipo|grupo)|es\s+mi\s+amigo|son\s+aliados|(?:es|son)\s+de\s+mi\s+(?:party|pari|grupo)|como\s+esta\s+el\s+modo\s+(?:party|pari|grupo|de\s+abordaje|abordaje)|esta\s+activo\s+el\s+modo\s+(?:party|pari|grupo|de\s+abordaje|abordaje)|party\s+mode(?:\s+(?:on|off|status))?|boarding\s+(?:mode|alert)\s+(?:on|off)|(?:enable|disable)\s+boarding(?:\s+(?:mode|alert))?|solo\s+mode|friend\s+boarding|ally\s+boarding)/],
-    ['alerts',      /((?:activ\w*|desactiv\w*|silenci\w*|apag\w*|encend\w*|enciend\w*|prend\w*|quit\w*|mute|enable|disable).*alertas?|alertas? (?:de combate|automaticas|on|off)|alerts?\s+(?:on|off))/],
-    ['serverhealth',/(como\s+(?:va|esta|anda)\s+el\s+(?:servidor|server|shard)|estado\s+del\s+(?:servidor|server|shard)|cuantos?\s+(?:fps|fotogramas|cuadros)\s+(?:tiene\s+el\s+(?:servidor|server)|tengo|vamos|llevo)|como\s+van\s+los\s+fps|server\s+fps|fps\s+del\s+(?:servidor|server)|(?:hay|tenemos|mucho)\s+(?:lag|desync|tirones|30\s*k|packet\s+loss)|riesgo\s+de\s+30\s*k|se\s+va\s+a\s+caer\s+el\s+(?:servidor|server)|cuanto\s+ping|mi\s+ping|check\s+(?:el\s+)?ping|latencia|perdida\s+de\s+paquetes|packet\s+loss|rendimiento\s+del\s+(?:juego|servidor|server)|memoria\s+de\s+video|\bvram\b|how\s+is\s+the\s+server|server\s+(?:health|status|performance)|check\s+ping)/],
-    ['autojump',    /((?:activ\w*|desactiv\w*|apag\w*|encend\w*|enciend\w*|prend\w*|pon\w*|quit\w*|modo|haz\w*|dame|bota\w*|usa\w*|quiero(?:\s+que\s+me\s+bote)?)\s+(?:el\s+)?(?:auto\s*salto|salto\s+automatico|auto\s*jump|quantum\s+automatico)|\b(?:auto\s*salto|salto\s+automatico|auto\s*jump)\b|(?:cuando|apenas|en\s+cuanto)\s+(?:termine\s+de\s+)?calibr\w*.*salt\w*|salt\w*\s+(?:sola|solo|automaticamente|en\s+cuanto\s+calibre|al\s+calibrar)|auto\s*quantum\s*jump|enable\s+auto\s*jump|disable\s+auto\s*jump)/],
-    ['qtdest',      /((?:(?:quiero\s+|vamos\s+a\s+|voy\s+a\s+)?salt\w*|viaj\w*|salto(?:\s+cuantico)?|activ\w*\s+(?:el\s+)?(?:quantum|cuantum)|ir\s+en\s+(?:quantum|cuantum)|para\s+saltar|marc\w*\s+para\s+saltar)\s+(?:para|hacia|a|al|a\s+la|en)\s+(?!el\s+salto\b|jump\b|ya\b|ahora\b)[a-z0-9][a-z0-9\s\-']{2,44}|(?:llevame|buscame|busca\s+ruta|pon\w*\s+(?:ruta|rumbo|destino|salto)|fija\w*\s+(?:ruta|rumbo|destino)|traza\w*\s+(?:ruta|rumbo)|marc\w*\s+(?:ruta|rumbo|destino))\s+(?:para\s+|hacia\s+|a\s+|al\s+|a\s+la\s+|en\s+)?[a-z0-9][a-z0-9\s\-']{2,44}|(?:jump\s+to|set\s+route\s+to|route\s+to|fly\s+to|plot\s+course\s+to)\s+[a-z0-9][a-z0-9\s\-']{2,44})/],
-    ['quantuminfo', /(cuanto\s+(?:falta|queda|nos\s+falta|tiempo\s+(?:falta|queda|lleva))(?:\s+(?:para\s+llegar|de\s+(?:salto|viaje|quantum|cuantico|jump)|del\s+jump|al\s+destino))?|a\s+(?:que\s+distancia|cuantos?\s+(?:kilometros?|metros?|millones))\s+(?:estamos|falta\w*|queda\w*)|distancia\s+(?:restante|del\s+salto|al\s+destino)|tiempo\s+(?:restante|estimado|de\s+salto|de\s+llegada)|(?:dime\s+el\s+)?\beta\b(?:\s+(?:del\s+)?(?:salto|viaje|quantum|jump))?|(?:ya\s+)?(?:cargo|calibr\w*|esta\s+listo)\s+(?:el\s+)?(?:quantum|cuantico|salto|jump|motor\s+cuantico)|quantum\s+listo|como\s+(?:va|esta)\s+(?:el\s+salto|la\s+calibracion|el\s+quantum)|a\s+donde\s+(?:vamos|salta\w*)\s+(?:en\s+)?(?:quantum|cuantico)|destino\s+del\s+salto|quantum\s+(?:eta|status|progress|distance)|how\s+(?:far|long)\s+(?:left|until|to\s+destination))/],
-    ['landingprep', /((?:prepara\w*|alista\w*|configura\w*|inicia\w*|ejecuta\w*|haz)\s+(?:la\s+nave\s+(?:para\s+)?)?(?:el\s+)?(?:aterrizaje|aterrizar|landing|descenso|bajar|tocar\s+tierra)|(?:secuencia|protocolo|procedimiento|modo)\s+de\s+(?:aterrizaje|landing)|modo\s+(?:aterrizaje|landing)|pon\s+landing\s+mode|vamos\s+a\s+aterrizar|listos?\s+para\s+aterrizar|voy\s+a\s+aterrizar|baja\w*\s+todo\s+para\s+aterrizar|prepare\s+(?:for\s+)?landing|landing\s+(?:sequence|prep|mode))/],
-    ['takeoffprep', /((?:secuencia|protocolo|procedimiento|modo)\s+de\s+(?:despegue|takeoff)|despegue\s+completo|(?:prepara\w*|alista\w*|configura\w*|inicia\w*)\s+(?:el\s+)?(?:despegue|takeoff)|vamos\s+a\s+salir\s+del\s+hangar|saca\w*\s+del\s+hangar|salimos\s+del\s+hangar|alista\w*\s+para\s+salir|takeoff\s+(?:sequence|prep)|launch\s+(?:sequence|prep))/],
-    ['pvp',         /(consejo.*pvp|configuracion.*pvp|pips.*pvp|modo.*pvp|como.*pongo.*energia|como.*reparto.*energia|cuantos pips|pvp setup|pvp advice|power tips)/],
-    ['starmap',     /(mapa\s+estelar|mapa\s+galactico|mapa\s+del\s+sistema|modo\s+estelar|(?:abri\w*|abre|cerr\w*|cierr\w*|pon\w*|quit\w*|muestr\w*|enseñ\w*|ver|saca\w*)\s+(?:el\s+)?(?:mapa|starmap|map)|\bmapa\b|\bf\s*2\b|efe\s+dos|starmap|star\s+map|open\s+map|close\s+map)/],
-    ['nvg',         /(vision\s+nocturna|mira\s+nocturna|luz\s+nocturna|lentes\s+nocturnos|modo\s+nocturno|nocturna|no\s+veo\s+nada|esta\s+(?:muy\s+)?oscuro|oscuro\s+aqui|amplificacion\s+de\s+luz|ver\s+en\s+la\s+oscuridad|(?:prende\w*|pon\w*|apag\w*|activ\w*|desactiv\w*)\s+(?:el\s+|la\s+)?(?:night\s+vision|nvg)|night\s+vision|\bnvg\b)/],
-    ['advhud',      /(hud\s+avanzado|hud\s+de\s+vuelo|hud\s+completo|pantalla\s+avanzada|interfaz\s+avanzada|datos\s+avanzados|telemetria\s+en\s+pantalla|modo\s+avanzado\s+del\s+hud|(?:pon\w*|quit\w*|activ\w*|desactiv\w*)\s+(?:el\s+)?advanced\s+hud|advanced\s+hud)/],
-    ['limiter',     /(limitador|limite\s+de\s+velocidad|tope\s+de\s+velocidad|velocidad\s+maxima|velocidad\s+libre|deslimita\w*|limita\w*\s+(?:la\s+)?velocidad|(?:sube|subi\w*|baja\w*|quita\w*|pon\w*|activ\w*|desactiv\w*)\s+(?:el\s+)?(?:tope|speed\s+limiter|limiter)|speed\s+limiter|\blimiter\b)/],
-    ['gsafe',       /(g.?safe|seguro\s+de\s+(?:fuerzas?\s+)?g|proteccion\s+(?:de\s+)?(?:fuerzas?\s+)?g|fuerzas?\s+g|medidor\s+g|g\s*meter|asistente\s+de\s+proximidad|asistencia\s+de\s+proximidad|antichoque|proximidad|\besp\b|control\s+de\s+estabilidad|estabilizador|estabilidad\s+de\s+vuelo|compensacion\s+de\s+(?:gravedad|viento)|(?:activ\w*|desactiv\w*|apag\w*|encend\w*|enciend\w*|prend\w*|pon\w*|quit\w*)\s+(?:la\s+|el\s+)?(?:estabilidad|gravedad|viento|g.?safe)|proximity\s+assist|flight\s+stability|gravity\s+comp\w*|wind\s+comp\w*)/],
-    ['wings',       /(alas|wings|transforma\w*\s+(?:la\s+)?nave|cambia\w*\s+(?:la\s+)?(?:configuracion|postura|geometria)|plega\w*|plieg\w*|despliega\s+(?:las?\s+)?(?:alas|wings)|recoge\w*\s+(?:las?\s+)?(?:alas|wings|estructura)|extiende\w*\s+(?:las?\s+)?(?:alas|wings)|abre\s+(?:las?\s+)?(?:alas|wings)|cierra\s+(?:las?\s+)?(?:alas|wings)|transform\s+ship)/],
-    ['docking',     /(acoplamiento|acoplar\w*|desacoplar\w*\s+del\s+(?:puerto|muelle)|muelle\s+de\s+(?:acoplamiento|carga)|tubo\s+de\s+atraque|pedir\s+muelle|pide\s+docking|docking|zona\s+de\s+carga|area\s+de\s+carga|bahia\s+de\s+carga|solicitar\s+carga|loading\s+area)/],
-    ['turretctrl',  /((?:activ\w*|desactiv\w*|apag\w*|prend\w*|enciend\w*|pon\w*|quit\w*|cambia\w*|presiona\w*|dale\s+a|tecla|toggle)\s+(?:la\s+|el\s+)?(?:q|cu|ku|e|z|zeta|seta)\b|(?:centr\w*|alinea\w*)\s+(?:la\s+)?(?:torreta|turret)|(?:torreta|turret)\s+al\s+(?:centro|frente)|recenter\s+turret|center\s+turret|giroscop\w*|estabilizacion\s+de\s+(?:la\s+)?torreta|estabiliza\w*\s+(?:la\s+)?torreta|\bgyro\b|modo\s+relativo|modo\s+v\s*joy|\bvjoy\b|modo\s+raton|raton\s+libre|modo\s+fps\s+de\s+torreta|movimiento\s+de\s+torreta|relative\s+mode|turret\s+mouse|vista\s+libre|camara\s+libre|mirar\s+alrededor|free\s*look|cambia\w*\s+posicion\s+de\s+(?:la\s+)?torreta|mueve\s+(?:la\s+)?torreta\s+de\s+posicion|turret\s+position)/],
-    ['turret',      /((?:entra\w*|sube|subi\w*|usa\w*|pon\w*|cambia\w*|ir\s+a|ve\s+a|pasa\w*\s+a|mete\w*\s+a|sal\w*|saca\w*|quita\w*|cierra\w*|deja\w*|baja\w*|exit|leave)?\s*(?:a\s+|en\s+|de\s+|del\s+|la\s+)?(?:torreta|turret)(?:\s+remota)?(?:\s+(?:[123]|uno|dos|tres|primera|segunda|tercera))?|(?:vuelve|regresa)\s+(?:al\s+asiento|a\s+cabina)|(?:sal\w*|levant\w*|baja\w*|para\w*)\s+del\s+asiento|remote\s+turret|exit\s+(?:turret|seat)|leave\s+(?:turret|seat)|stand\s+up|get\s+up|\bturret\b)/],
-    ['missiles',    /((?:aument\w*|sube|subi\w*|pon\w*|arma\w*|carga\w*|selecciona\w*|deja\w*|baja\w*|reduc\w*|minimiz\w*|resetea\w*|reinicia\w*|max\w*|min\w*|full|set|reset)\s+(?:a\s+|en\s+|los\s+|las\s+|la\s+|al\s+|el\s+)?(?:(?:[1234]|un|uno|dos|tres|cuatro|one|two|three|four|maximo|minimo|salva\s+(?:de\s+)?(?:[1234]|uno|dos|tres|cuatro)?)\s+)?(?:misil\w*|missil\w*|salva\w*|torped\w*)|(?:misil\w*|missil\w*|salva\w*)\s+(?:al\s+(?:maxim\w*|minim\w*|tope|full)|en\s+(?:[1234]|uno|dos|tres|cuatro)|a\s+(?:[1234]|uno|dos|tres|cuatro)|max|min|full|reset)|(?:salva\s+de\s+(?:[1234]|uno|dos|tres|cuatro)|(?:[1234]|un|uno|dos|tres|cuatro|one|two|three|four)\s+(?:misil\w*|missil\w*))|^(?:aumenta\w*|minimiza\w*)(?:\s+(?:a\s+|en\s+)?(?:[1234]|uno|dos|tres|cuatro|al\s+maximo|al\s+minimo))?$)/],
-    ['opmode',      /(modo\s+(?:de\s+)?operador|modo\s+misil\w*|modo\s+armas|modo\s+canones|modo\s+vuelo|(?:activ\w*|enciend\w*|prend\w*|entra\w*\s+(?:en|a))\s+(?:los\s+)?(?:misil\w*|missil\w*)|siguiente\s+modo(?:\s+de\s+operador)?|modo\s+anterior|cambia\w*\s+(?:el\s+)?modo\s+de\s+operador|(?:pasa\w*|cambia\w*)\s+a\s+(?:misiles|armas|cañones|missile\s+mode|guns\s+mode)|operator\s+mode|missile\s+mode|guns\s+mode|next\s+mode|previous\s+mode)/],
-    ['seatrole',    /(en\s+que\s+(?:asiento|puesto|rol|silla)\s+estoy|cual\s+es\s+mi\s+(?:asiento|puesto|rol)|que\s+(?:asiento|puesto|rol)\s+tengo|mi\s+puesto|mi\s+asiento|estado\s+de\s+(?:mi\s+puesto|las\s+armas|armas)|cuantas\s+(?:armas|contramedidas|bengalas|señuelos)|what\s+is\s+my\s+(?:role|seat)|weapons?\s+status)/],
-    ['hail',        /(llama\w*\s+(?:al\s+|a\s+ese\s+|a\s+esa\s+|a\s+la\s+)?(?:objetivo|nave|piloto)|llamale|contacta\w*\s+(?:al\s+|con\s+(?:el\s+|la\s+|esa\s+)?)?(?:objetivo|nave|piloto)|contactalo|saluda\w*(?:\s+a)?\s+(?:esa\s+|la\s+)?nave|manda\w*\s+saludo|habla\w*\s+con\s+(?:esa\s+|la\s+)?nave|comunica\w*.*(?:objetivo|nave)|abre\s+(?:canal|radio)\s+con|pide\s+comunicacion|haz\s+hail|hail\s+(?:a\s+esa\s+|target|ship|nave))/],
-    ['ports',       /(puertos(?:\s+de\s+(?:la\s+)?nave)?|seguro\s+de\s+(?:componentes|puertos|armas\s+externas)|(?:bloquea\w*|desbloquea\w*|traba\w*|destraba\w*|lock|unlock)\s+(?:a\s+)?(?:los\s+)?(?:componentes|puertos|ports|armas\s+externas)|port\s+locks|ship\s+ports)/],
-    ['profmode',    /(modo\s+(?:de\s+)?(?:mineria|mining|salvage|salvamento|reciclaje|chatarra|desguace|repostaje|refuel|escaneo)|(?:activar|poner|pon|cambiar\s+a|cambia\s+a|entrar\s+(?:en|a)|vamos\s+a)\s+(?:modo\s+)?(?:mineria|minar|mining|picar|salvage|salvamento|reciclaje|reciclar|desguazar|desguace|chatarrear|raspar\s+casco|comer\s+naves|repostar|repostaje|refuel|fracture|disintegrate)|a\s+(?:minar|picar(?:\s+piedra)?|reciclar|desguazar|chatarrear)|cargar\s+gasolina|echar\s+combustible|(?:consumible|modulo\s+de\s+mineria|inyeccion|aditivo|modificador\s+permanente|surge|stampede|optima|brandt|torpid)|(?:cambia\w*\s+(?:el\s+)?laser|tipo\s+de\s+laser|modo\s+extraccion|extraer\s+mineral)|(?:desintegr\w*|pulveriz\w*|tritur\w*|fractur\w*\s+(?:el\s+)?(?:casco|nave|estructura|salvage|salvamento)?|romp\w*\s+(?:el\s+)?casco|part\w*\s+(?:la\s+)?nave|cabezal\w*\s+(?:izquierd\w*|derech\w*|ambos|todos)|(?:izquierd\w*|derech\w*|ambos|todos\s+los)\s+cabezal\w*|focus\s+(?:left|right|all|both)|(?:junt\w*|separ\w*|acerc\w*|alej\w*|abr\w*|cerr\w*)\s+(?:los\s+)?(?:haces|rayos|brazos|espaciado)|eje\s+de\s+(?:haces|espaciado)|gimbal\s+de\s+(?:salvage|salvamento|reciclaje)|(?:cambia\w*|cicla\w*|siguiente)\s+(?:el\s+)?(?:modificador|boquilla)\s+(?:de\s+)?(?:salvage|salvamento|reciclaje))|mining\s+mode|salvage\s+mode|refuel\s+mode|scan\s+mode|\bfracture\b|\bdisintegrate\b|salvage\s+gimbal|beam\s+spacing|mining\s+laser)/],
-    ['inventory',   /(inventario|inventory|mi\s+(?:mochila|bolso|morral|equipo|backpack|carga\s+personal)|(?:abre|abrir|cierra|cerrar|ver|muestra\w*)\s+(?:la\s+|el\s+|mi\s+)?(?:mochila|bolso|morral|armario|equipo|inventory|backpack)|mis\s+cosas|equipamiento|que\s+llevo\s+puesto)/],
-    ['status',      /(estado(?:\s+de\s+la\s+nave)?|situacion(?:\s+de\s+(?:la\s+nave|los\s+escudos?|escudos?))?|reporte(?:\s+de\s+la\s+nave|\s+completo|\s+de\s+daños?)?|diagnostico|chequeo|revisa\w*\s+(?:la\s+)?nave|como\s+(?:esta|anda|va)\s+(?:la\s+nave|mi\s+nave|el\s+casco|los\s+escudos?|el\s+escudo|todo)|como\s+(?:estamos|andamos)|estamos\s+(?:enteros|bien\s+de\s+casco)|porcentaje\s+(?:de\s+)?(?:vida|casco|escudos?|escudo|combustible|quantum)|cuant[oa]\s+(?:porcentaje|vida|casco|escudos?|escudo)\s+(?:tiene|tienen|queda|lleva|hay)|integridad\s+del\s+casco|que\s+daño\s+tengo|ship\s+status|status\s+report|damage\s+report|shield\s+status|hull\s+status)/],
-    ['speed',       /^(?!.*(?:fija|constante|crucero|libre|manten\w*|tope|limit\w*|maxima)).*(velocidad|a\s+cuanto\s+(?:vamos|voy|volamos)|a\s+que\s+velocidad|cual\s+es\s+(?:mi|nuestro)\s+rumbo|que\s+rumbo\s+llevo|speed\s+report|current\s+speed|how\s+fast)/],
-    ['autoland',    /(aterriz\w*\s+automatic\w*|auto\s*aterriz\w*|aterriza\w*\s+(?:solo|sola|la\s+nave)|baja\s+la\s+nave\s+sola|posa\w*\s+(?:la\s+)?nave|aterrizaje\s+asistido|piloto\s+automatico\s+de\s+aterrizaje|haz\s+auto\s*land|auto\s*land|autoland)/],
-    ['atc',         /^(?!.*(?:escane\w*|quantum|cuantum|radar|charla|modo\s+)).*(\bh?angar\w*\b|\bengar\w*\b|\blangar\w*\b|\btangar\w*\b|\bangar\w*\b|atraque|control\s+aereo|controlador\s+aereo|torre\s+de\s+control|\btorre\b|\batc\b|pide\s+(?:el\s+)?(?:clearance|landing|takeoff)|haz\s+request\s+de\s+hangar|(?:que\s+me\s+(?:abran|den\s+abriendo)|diles\s+que\s+abran|pide\s+que\s+abran|comunica\w*\s+con|contacta\w*\s+(?:al|con\s+el))\s+(?:la\s+puerta\s+del\s+|las\s+compuertas\s+del\s+|las\s+puertas\s+del\s+|el\s+|la\s+)?(?:h?angar\w*|torre|control|atc|pista)|(?:pedi\w*|pid\w*|solicit\w*|abri\w*|abre\w*|llama\w*|consigu\w*|manda\w*|da|dame|quiero|necesito|voy\s+a|vamos\s+a)\s+(?:me\s+|mi\s+)?(?:el\s+|un\s+|una\s+|mi\s+|al\s+|la\s+|las\s+|los\s+|a\s+)?(?:h?angar\w*|engar\w*|langar\w*|tangar\w*|bangar\w*|hagar|agar|anga|enga|anger|\bgar\b|hogar|andar|\bbar\b|\bpar\b|lugar|pista|atraque|control|torre|salida|entrada|despeg\w*|aterriz\w*|salir|entrar|clearance)\b|permiso.*(?:salir|salida|entrar|entrada|aterriz\w*|despeg\w*|atraque|pista|h?angar\w*|engar\w*|hogar|lugar)|(?:solicit\w*|pedi\w*|pid\w*|quiero|necesito|dame).*(?:permiso|aterriz\w*|salid\w*|despeg\w*|entrad\w*|atraque|pista|h?angar\w*|engar\w*|langar\w*|hagar|agar|\bgar\b|hogar|andar|clearance)|request\s+(?:landing|takeoff|departure|hangar)|call\s+(?:atc|tower|control)|open\s+(?:the\s+)?hangar(?:\s+door)?)/],
-    ['flightready', /^(?!.*(?:apag|desactiv|corta|desconect|quit|mata|\bpara\b|deten|\boff\b|shutdown|shut\s+down)).*((?:(?:sistema|sistemas).*(?:motor|motores)|(?:motor|motores).*(?:sistema|sistemas))|listo para (?:despegar|volar)|vamos a (?:despegar|volar)|prepara.*nave|alista.*nave|arranca.*todo|encend\w*.*todo|enciend\w*.*todo|prend\w*.*todo|todo encendido|pon\s+todo\s+en\s+linea|(?:pon\w*|modo|activ\w*)\s+flight\s+ready|flight\s+ready|all\s+systems\s+on|all\s+power\s+on)/],
-    ['gear',        /(tren(?:\s+de)?\s+aterrizaje|\btren\b|(?:sube|subi\w*|baja\w*|levant\w*|saca\w*|guarda\w*|escond\w*|mete\w*|pon\w*|despleg\w*|desplieg\w*|retra\w*|recog\w*|quita\w*|abr\w*|cerr\w*|cierr\w*|deploy|retract)\s+(?:el\s+|las?\s+|los\s+)?(?:tren|aterrizaje|patas|ruedas|patines|soportes|landing\s+gear|\bgear\b)|(?:tren|patas|ruedas|patines|\bgear\b)\s+(?:abajo|arriba|fuera|adentro|afuera|up|down)|landing\s+gear|gear\s+up|gear\s+down|deploy\s+gear|retract\s+gear)/],
-    ['scm',         /(modo\s+combate|modo\s+pelea|modo\s+batalla|modo\s+guerra|modo\s+ataque|a\s+pelear|a\s+combatir|vamos\s+a\s+pelear|hora\s+de\s+pelear|alerta\s+roja|zafarrancho|entrar\s+en\s+combate|vuelve\s+a\s+combate|regresa\s+a\s+combate|(?:pon\w*|cambia\w*\s+a|modo)\s+(?:combate|combat|scm)|\bscm\b|combat\s+mode|scm\s+mode)/],
-    ['stealth',     /(modo\s+sigilo|sigilo|modo\s+silencioso|silencio\s+tactico|baja\s+firma|ocultar\s+firma|pasa\w*\s+desapercibid\w*|escondernos|modo\s+oculto|invisible|(?:pon\w*|modo|activ\w*)\s+stealth|stealth(?:\s+mode)?)/],
-    ['jump',        /(iniciar\s+salto|hacer\s+salto|haz\s+(?:el\s+)?(?:salto|jump)|arranca\w*\s+(?:el\s+)?salto|dale\s+al\s+(?:salto|jump)|ejecuta\w*\s+(?:el\s+)?salto|salto\s+cuantico|salto\s+quantum|salta\s+ya|\bsalta\b|saltar|vamonos\s+de\s+aqui|deten\w*.*(?:salto|jump)|para\w*.*(?:salto|jump)|corta\w*.*(?:salto|jump)|frena\w*.*(?:salto|jump)|cancel\w*.*(?:salto|viaje|jump)|stop\s+(?:al\s+)?jump|aborta\w*.*salto|engage\s+quantum|quantum\s+jump|jump\s+now|stop\s+jump|cancel\s+jump)/],
-    ['nav',         /((?:modo\s+|activ\w*\s+|desactiv\w*\s+|apag\w*\s+|pon\w*\s+|quit\w*\s+|saca\w*\s+|corta\w*\s+|cambia\w*\s+a\s+|salir\s+(?:de\s+|del\s+)?)?(?:navegacion|\bnav\b)|nav\s+mode|navigation\s+mode|(?:modo\s+|activ\w*\s+|desactiv\w*\s+|apag\w*\s+|encend\w*\s+|enciend\w*\s+|prend\w*\s+|pon\w*\s+|mete\w*\s+|quit\w*\s+|saca\w*\s+|corta\w*\s+|deja\w*\s+|salir\s+(?:de\s+|del\s+)?(?:modo\s+)?|sal\s+del\s+|cancel\w*\s+|vamonos\s+en\s+|prepara\w*\s+(?:el\s+)?|enable\s+|disable\s+|exit\s+)?(?:quantum|cuantum|cuantico|quantun|cuantun)(?:\s+(?:activ\w*|desactiv\w*|apag\w*|encend\w*|on|off|mode))?)/],
-    ['targetlock',  /((?:marca\w*|fija\w*|tarjet\w*|targete\w*|selecciona\w*|cambia\w*|apunta\w*|haz\s+lock\s+al?|lock|target)\s+(?:a\s+|al\s+|el\s+|la\s+|las\s+|los\s+|de\s+|todos\s+los\s+)?(?:esa|esta|la|el|las|los|un|una|otra|otro|siguiente|al\s+que\s+me\s+dispara)?\s*(?:naves?(?:\s+(?:enemig\w*|amig\w*|aliad\w*))?|enemig\w*|enemy|hostil\w*|pirata|malo|atacant\w*|attacker|amig\w*|aliad\w*|friendly|objetivos?(?:\s+[123]|uno|dos|tres)?|target|blancos?|marcador\w*\s*(?:[123]|uno|dos|tres)|pin\s*(?:[123]|uno|dos|tres))|(?:tarjet\w*|targete\w*)\s+(?:el\s+|al\s+|a\s+ese\s+|a\s+esa\s+)?(?:enemig\w*|hostil\w*|objetiv\w*|nave|atacant\w*|blanco|pirata|aliad\w*)|^(?:tarjetea\w*|targetea\w*|marca|marcalo|marcala|marcame|fija|fijalo|fijala|fijame|marca\w*\s+objetivo|fija\w*\s+objetivo)$|quien\s+me\s+dispara|enemigo\s+mas\s+cercano|(?:marcador|objetivo|pin)\s*(?:[123]|uno|dos|tres)|(?:siguiente|otra|otro)\s+(?:nave|enemigo|hostil|objetivo|target)|(?:marca\w*.*(?:cerca|lejos))|(?:desmarca\w*|desfija\w*|quita\w*\s+(?:todas\s+las\s+|la\s+|el\s+)?(?:marcas?|target|objetivo)|limpia\w*\s+(?:objetivos|marcas|marcadores|targets?)|suelta\w*\s+(?:el\s+)?(?:objetivos?|target)|libera\w*\s+(?:el\s+)?(?:objetivos?|target)|haz\s+clear\s+(?:a\s+los\s+)?targets?)(?:\s+(?:las?\s+|los?\s+|el\s+)?(?:naves?|objetivos?|blancos?|todo))?|lock\s+(?:target|enemy|hostile|attacker|friendly)|unlock\s+target|clear\s+(?:all\s+|a\s+los\s+)?targets?|mark\s+(?:ship|target|enemy|hostile|friendly)|cycle\s+target)/],
-    ['scanobj',     /((?:sub\w*|baj\w*|aument\w*|reduc\w*|abr\w*|cerr\w*|estrech\w*|ampli\w*|acerc\w*|alej\w*)\s+(?:el\s+)?(?:angulo|enfoque)\s+(?:del\s+)?(?:escaner|escaneo)|(?:escanea\w*|analiza\w*|revisa\w*|haz\s+scan\s+a)\s+(?:a\s+)?(?:esa|esta|la|el|un|una)?\s*(?:nave|ship|enemig\w*|objetivo|target|asteroide|asteroid|roca|rock|piedra|mineria|que\s+material|que\s+mineral|que\s+tiene|que\s+lleva)|(?:activ\w*|enciend\w*|pon\w*)\s+(?:el\s+)?(?:modo\s+)?escaner(?:\s+de\s+(?:la\s+)?(?:nave|mineria|asteroide|roca|piedra))?|(?:sal\w*|quita\w*|termina\w*|cierra\w*|cancel\w*|desactiv\w*|apag\w*|para\w*|deten\w*)\s+(?:de\s+|del\s+|el\s+|la\s+)?(?:modo\s+)?escane\w*(?:\s+de\s+(?:la\s+)?(?:nave|mineria))?|escaner\s+de\s+(?:la\s+)?(?:nave|mineria|asteroide|roca|piedra|objetivo)|scan\s+(?:that\s+|this\s+)?(?:ship|target|asteroid|rock)|(?:increase|decrease|widen|narrow)\s+scan|exit\s+scan|stop\s+scan)/],
-    ['brake',       /(freno\s+de\s+emergencia|freno\s+emergencia|freno\s+espacial|freno\s+a\s+fondo|clava\w*\s+(?:los\s+)?frenos?|alto\s+total|\bfreno\b|frena\w*(?:\s+(?:la\s+nave|ya|todo|duro|de\s+una|emergencia|de\s+golpe|frena))?|me\s+voy\s+a\s+chocar|voy\s+a\s+chocar|nos\s+estrellamos|deten\w*\s+(?:la\s+nave|ya)|para\w*\s+(?:la\s+nave|ya)|(?:suelta|quita|libera|desactiv\w*|mete|pon|activ\w*|full)\s+(?:el\s+)?(?:freno|space\s*brake|brake)|space\s*brake|emergency\s*brake|full\s*stop)/],
-    ['powerpips',   /((?:\bsube|\bsubi\w*|\bbaja\w*|\bmas\b|\bmenos\b|\bfull\b|\bmaxim\w*|\bminim\w*|\baument\w*|\breduc\w*|\bquita\w*\s+(?:energia|potencia|pips?)|\bpon\w*\s+(?:energia|potencia|al\s+maximo|al\s+minimo)|\bup\b|\bdown\b|\bmax\b|\bmin\b|\bincrease\b|\bdecrease\b).*(?:armas?|motores?|motor|escudos?|weapons?|engines?|shields?)|(?:armas?|motores?|motor|escudos?|weapons?|engines?|shields?).*(?:al\s+maxim\w*|al\s+minim\w*|al\s+max\b|al\s+cien|\bfull\b|\barriba\b|\babajo\b|\bmas\s+energia|\bmenos\s+energia|\bup\b|\bdown\b|\bmax\b|\bmin\b)|(?:resetea\w*|reinicia\w*|equilibra\w*|balancea\w*|restaura\w*|haz\s+reset\s+de)\s+(?:la\s+|los\s+)?(?:energia|potencia|power|pips?|todo|armas?|motores?|escudos?)|^(?:resetea\w*|reset|reseteo|equilibra\w*|balancea\w*)$|energia\s+(?:balanceada|equilibrada|original|por\s+defecto)|todo\s+original|\bf\s*[5678]\b|reset\s+power)/],
-    ['shields',     /(?:(?:encend|enciend|prend|apag|activ|desactiv|pon|quit|corta|conmut|altern|sube|baja|levanta|toggle|enable|disable)\w*\s+(?:los\s+|las\s+)?(?:escudos?|shields?)|(?:escudos?|shields?)\s+(?:on|off|arriba|abajo|encendid\w*|apagad\w*|activ\w*|desactiv\w*)|sin\s+escudos?|^(?:escudos?|shields?)$)/],
-    ['weapons',     /(?:(?:encend|enciend|prend|apag|activ|desactiv|pon|quit|corta|conmut|altern|arm|desarm|toggle|enable|disable)\w*\s+(?:las\s+|los\s+)?(?:armas?|armamento|canones?|weapons?)|(?:armas?|armamento|canones?|weapons?)\s+(?:on|off|arriba|abajo|encendid\w*|apagad\w*|activ\w*|desactiv\w*)|sin\s+armas?|^(?:armas?|armamento|weapons?)$)/],
-    ['engines',     /^(?!.*(?:sistema|sistemas|all\s+systems|\btodo\b|vertical\w*|gira\w*|rota\w*|voltea\w*|inclina\w*)).*(motor|motores|propulsor|propulsores|turbinas?|arranca|engine|engines|thruster)/],
-    ['power',       /^(?!.*(?:escane\w*|radar|freno|brake|crucero|cruise|limitador|limiter|luces|\bluz\b|lights|faros|focos?|puerta|compuerta|rampa|doors|quantum|vtol|nocturna|night\s+vision|nvg|alerta|musica|music|cancion|desacopl|acopl|decoupled|coupled|gimbal|mira|estabilidad|gravedad|viento|g.?safe|wings|ports|stealth|sigilo|pantalla|directo|transmision|stream|torreta|turret|giroscop\w*|gyro|vista\s+libre|freelook|party|pari|grupo)).*((?:encend|enciend|prend|apag|activ|inici|desactiv|cort|desconect|conect|deshabilit|habilit|inactiv|quit|mata|pon|deten|\bpar[aeo]\w*)\w*.*(?:nave|sistema|sistemas|energia|corriente|electric\w*|reactor|pantallas?|tableros?|power|todo)|(?:sistema|sistemas|energia|corriente|electric\w*|reactor|nave|power)\b.*(?:\bon\b|\boff\b|encend\w*|enciend\w*|prend\w*|apag\w*|activ\w*|desactiv\w*|conect\w*|desconect\w*|habilit\w*|deshabilit\w*|cort\w*|inactiv\w*|arriba|abajo|fuera|en\s+linea|listos?|muert\w*)|ship\s+power|systems?\s+(?:on|off)|turn\s+(?:on|off)\s+(?:ship\s+)?systems?|power\s+(?:on|off|down|up)|shut\s*down)/],
-    ['vtol',        /(vtol|vetol|bitol|vitol|vitul|bitul|despegue\s+vertical|aterrizaje\s+vertical|modo\s+vertical|empuje\s+vertical|(?:propulsores?|motores?|turbinas?)\s+vertical\w*|(?:gira\w*|rota\w*|voltea\w*|inclina\w*)\s+(?:los\s+)?(?:motores?|propulsores?|turbinas?))/],
-    ['decoupled',   /(desacoplado|desacoplar|desacopla|acoplado|acopla|vuelo\s+libre|inercia\s+libre|modo\s+inercia|derrape\s+espacial|sin\s+freno\s+inercial|vuelo\s+normal|fija\w*\s+trayectoria|decoupled|coupled)/],
-    ['stagger',     /(alternado|fuego\s+alterno|intercalado|dispar\w*\s+(?:uno\s+por\s+uno|intercalado|alterno|todo\s+junto|junto)|simultane\w*|fuego\s+sincronizado|todas\s+las\s+armas\s+a\s+la\s+vez|stagger|staggered)/],
-    ['gimbal',      /(gimbal|guimbal|jimbal|jim\s*vile|jin\s*bal|yinbal|yin\s*bal|gimval|jim\s*val|jim\s*bal|gim\s*bal|simbal|timbal|kimbal|modo\s*fijo|armas?\s*fijas?|fijar\s*armas?|modo\s*movil|armas?\s*movil|mira\s+asistida|gimbal\s*fijo|gimbal\s*movil|gimbal\s*locked|gimbal\s*free)/],
-    ['pip',         /(mira\s*(?:lead|lid|lag|combinad\w*|separad\w*|individual\w*)?|pips?\s+(?:combinad\w*|separad\w*|individual\w*)|lineas?\s+de\s+precision|zoom\s+de\s+mira|escala\s+de\s+mira|agrand\w*\s+mira|\blead\b|\blag\b|precision\s+lines?|pip\s+scale)/],
-    ['cruise',      /(crucero|velocidad\s+(?:fija|constante)|manten\w*\s+(?:la\s+)?velocidad|acelerador\s+fijo|bloquea\w*\s+acelerador|suelta\w*\s+acelerador|deja\w*\s+acelerando|manten\w*\s+el\s+gas|aceleracion\s+automatica|cruise)/],
-    ['lights',      /(luces|\bluz\b|faros|focos?|linterna|reflectores|alumbra\w*|iluminacion|enciende\s+afuera|lights|headlights)/],
-    ['doors',       /(puerta|puertas|compuerta|compuertas|rampa|rampas|escotilla|escotillas|bodega|abre\s+(?:la\s+nave|atras|todo|las\s+doors)|cierra\s+(?:la\s+nave|atras|todo|las\s+doors)|(?:echa|pon|quita|saca|sin)\w*\s+(?:el\s+|la\s+)?(?:seguro|llave)|traba\w*|destraba\w*|doors|lock\s+(?:a\s+las\s+)?doors|unlock\s+(?:a\s+las\s+)?doors)/],
-    ['ping',        /(escanear|escanea|escaneo|escaner|pulso|radar|tira\s+un\s+ping|ping|scan)/]
-  ];
-  // Catch natural "márcame [Star Citizen destination]" (e.g. "márcame New Babbage", "marca Checkmate", "márcame Nyx") WITHOUT colliding with combat target lock ("márcame enemigo/nave/objetivo")
+  // Catch natural "márcame [Star Citizen destination]" WITHOUT colliding with combat target lock
   const markDestMatch = t.match(/^(?:marc\w*|fija\w*|seleccion\w*|apunta\w*)\s+(?:a\s+|al\s+|hacia\s+|para\s+|el\s+|la\s+)?(.+)$/);
   if (markDestMatch && !/(enemig\w*|hostil\w*|pirata|atacant\w*|aliad\w*|amig\w*|nave\b|objetivo|target|blanco|marcador|pin\s*[123]|todo|todos|todas)/.test(t)) {
     const knownDest = resolveQuantumDestination(markDestMatch[1], true);
@@ -4489,10 +4975,14 @@ function handleHeard(raw, alternatives = []) {
     }
   }
 
-  for (const [id, re] of matchers) {
-    if (re.test(nt) || re.test(t)) { lastCmdTs = now; return executeById(id, (id === 'dmusic' || id === 'partymode') ? t : nt); }
+  for (const [id, re] of COMMAND_MATCHERS) {
+    if (re.test(nt) || re.test(pt) || re.test(t)) {
+      if (!FAST_COMBAT_IDS.has(id) && (now - lastCmdTs < 400)) return;
+      lastCmdTs = now;
+      return executeById(id, (id === 'dmusic' || id === 'partymode') ? t : nt);
+    }
   }
-  // Check Chrome SpeechRecognition secondary alternatives (e.g. if res[0] misheard "hangar" as something else, res[1..4] often has the exact word!)
+  // Check Chrome SpeechRecognition secondary alternatives (fixed to evaluate at/ant/apt, not t)
   if (Array.isArray(alternatives) && alternatives.length > 1) {
     for (let k = 1; k < alternatives.length; k++) {
       let at = norm(alternatives[k]);
@@ -4500,18 +4990,17 @@ function handleHeard(raw, alternatives = []) {
       const am = at.match(wakeWithCmdRe);
       if (am) at = am[1].trim();
       const ant = normalizeNaturalCommand(at) || at;
-      // Catch natural "márcame [Star Citizen destination]" (e.g. "márcame New Babbage", "marca Checkmate", "márcame Nyx") WITHOUT colliding with combat target lock ("márcame enemigo/nave/objetivo")
-  const markDestMatch = t.match(/^(?:marc\w*|fija\w*|seleccion\w*|apunta\w*)\s+(?:a\s+|al\s+|hacia\s+|para\s+|el\s+|la\s+)?(.+)$/);
-  if (markDestMatch && !/(enemig\w*|hostil\w*|pirata|atacant\w*|aliad\w*|amig\w*|nave\b|objetivo|target|blanco|marcador|pin\s*[123]|todo|todos|todas)/.test(t)) {
-    const knownDest = resolveQuantumDestination(markDestMatch[1], true);
-    if (knownDest) {
-      lastCmdTs = now;
-      return handleQuantumDestinationRequest(t);
-    }
-  }
-
-  for (const [id, re] of matchers) {
-        if (re.test(ant) || re.test(at)) {
+      const apt = applyLatamPhonetics(at) || at;
+      const altDestMatch = at.match(/^(?:marc\w*|fija\w*|seleccion\w*|apunta\w*)\s+(?:a\s+|al\s+|hacia\s+|para\s+|el\s+|la\s+)?(.+)$/);
+      if (altDestMatch && !/(enemig\w*|hostil\w*|pirata|atacant\w*|aliad\w*|amig\w*|nave\b|objetivo|target|blanco|marcador|pin\s*[123]|todo|todos|todas)/.test(at)) {
+        const knownDest = resolveQuantumDestination(altDestMatch[1], true);
+        if (knownDest) {
+          lastCmdTs = now;
+          return handleQuantumDestinationRequest(at);
+        }
+      }
+      for (const [id, re] of COMMAND_MATCHERS) {
+        if (re.test(ant) || re.test(apt) || re.test(at)) {
           lastCmdTs = now;
           return executeById(id, (id === 'dmusic' || id === 'partymode') ? at : ant);
         }
@@ -5349,6 +5838,7 @@ function getConfiguredWakeQuickRegex() {
   for (const p of parts) {
     terms.push(escRe(p));
     if (/^persa$/.test(p)) terms.push('bersa', 'versa', 'persia', 'perza', 'fersa', 'pesa', 'pensa', 'perez', 'persona');
+    if (/^[csz]ir[iy]$/i.test(p)) terms.push('ciri', 'siri', 'siry', 'ciry', 'syri', 'ziri', 'shiri', 'serie', 'seri', 'sire', 'city', 'citi');
     if (/^monkeys?$/.test(p)) terms.push('monkeys', 'monkey', 'monkis', 'moki', 'mankis');
     if (/^so(?:f|ph)(?:i[ae]?|y|e)$/.test(p)) terms.push('sofi', 'sophie', 'sophi', 'sophy', 'sofie', 'sofia', 'sofy', 'sofe', 'sofis', 'sofica', 'zofi', 'sufi', 'sofa');
   }
@@ -5362,6 +5852,7 @@ function getBargeInWakeRegex() {
   for (const p of parts) {
     terms.push(escRe(p));
     if (/^persa$/.test(p)) terms.push('bersa', 'versa', 'persia', 'perza', 'fersa', 'pesa', 'pensa', 'perez', 'persona');
+    if (/^[csz]ir[iy]$/i.test(p)) terms.push('ciri', 'siri', 'siry', 'ciry', 'syri', 'ziri', 'shiri', 'serie', 'seri', 'sire', 'city', 'citi');
     if (/^monkeys?$/.test(p)) terms.push('monkeys', 'monkey', 'monkis', 'moki', 'mankis');
     if (/^so(?:f|ph)(?:i[ae]?|y|e)$/.test(p)) terms.push('sofi', 'sophie', 'sophi', 'sophy', 'sofie', 'sofia', 'sofy', 'sofe', 'sofis', 'sofica', 'zofi', 'sufi', 'sofa');
   }
@@ -5412,6 +5903,13 @@ function startRecognition() {
       const res = ev.results[i];
       const txt = res[0] ? res[0].transcript : '';
       if (res.isFinal) {
+        if (txt && txt.trim()) {
+          if (pttMode === 'ptt_hold' && !isPttGateOpen()) {
+            setLiveHeard(`⌨ Mantén [${pttKeyLabel}] para hablar (oído: "${txt.trim().slice(0, 48)}")`);
+          } else {
+            setLiveHeard(`🎙 "${txt.trim().slice(0, 72)}"`);
+          }
+        }
         if (Date.now() - lastInterimFastTs < 1500) continue;
         if (bargeInOn && utteranceStarted && window.speechSynthesis && window.speechSynthesis.speaking) {
           const nf = norm(txt);
@@ -5426,10 +5924,17 @@ function startRecognition() {
         handleHeard(txt, alts);
       } else {
         const nt = norm(txt);
-        // Fast shout/panic interim trigger: instantly reacts to shouted wake/sleep or emergency brake without waiting for a calm pause!
-        if (nt && nt.length >= 6 && (Date.now() - lastInterimFastTs > 1800)) {
-          const isUrgentShout = /(freno\s+de\s+emergencia|clava\w*\s+frenos|nos\s+estrellamos|bota\w*\s+el\s+quantanium|suelta\w*\s+la\s+carga\s+volatil)/.test(nt);
-          const hasWakeWordQuick = getConfiguredWakeQuickRegex().test(nt) && /(activ\w*\s*te|desactiv\w*\s*te|mutea\w*\s*te|calla\w*\s*te|silenci\w*\s*te|desmute\w*\s*te|wake\s*up)/.test(nt);
+        if (txt && txt.trim()) {
+          if (pttMode === 'ptt_hold' && !isPttGateOpen()) {
+            setLiveHeard(`⌨ Mantén [${pttKeyLabel}] para hablar...`);
+          } else if (!standbyMode) {
+            setLiveHeard(`👂 ${txt.trim().slice(0, 72)}...`);
+          }
+        }
+        // Fast shout/panic interim trigger: instantly reacts to emergency brake, countermeasures (H/J), jettison, or wake/sleep without waiting for a speech pause!
+        if (nt && nt.length >= 4 && (Date.now() - lastInterimFastTs > 1200) && isPttGateOpen()) {
+          const isUrgentShout = /(freno\s+de\s+emergencia|clava\w*\s+frenos|nos\s+estrellamos|bota\w*\s+el\s+quantanium|suelta\w*\s+la\s+carga\s+volatil|\bsenuel\w*\b|\bbengal\w*\b|\bflares?\b|\bdecoy\w*\b|\bchaff\w*\b|\bcontramedid\w*\b)/.test(applyLatamPhonetics(nt));
+          const hasWakeWordQuick = pttMode !== 'ptt_hold' && getConfiguredWakeQuickRegex().test(nt) && /(activ\w*\s*te|desactiv\w*\s*te|mutea\w*\s*te|calla\w*\s*te|silenci\w*\s*te|desmute\w*\s*te|wake\s*up)/.test(nt);
           if ((!standbyMode && isUrgentShout) || hasWakeWordQuick) {
             lastInterimFastTs = Date.now();
             handleHeard(txt, [txt]);
@@ -5449,11 +5954,15 @@ function startRecognition() {
     recRunning = false;
     if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
       listening = false; updateMicUI();
-      addLog(lang === 'en' ? '⚠ Microphone permission required.' : '⚠ Permite el micrófono en esta ventana para activar Monkeys Voice.', 'err');
+      const msg = lang === 'en' ? '⚠ Microphone permission required.' : '⚠ Permite el micrófono en esta ventana para activar Monkeys Voice.';
+      setLiveHeard(msg, true);
+      addLog(msg, 'err');
       return;
     }
     if (ev.error && ev.error !== 'no-speech' && ev.error !== 'aborted') {
-      addLog(`⚠ Micrófono (${ev.error}), reconectando...`, 'err');
+      const msg = `⚠ Micrófono (${ev.error}), reconectando...`;
+      setLiveHeard(msg, true);
+      addLog(msg, 'err');
     }
     scheduleRecRestart(800);
   };
@@ -5489,27 +5998,34 @@ function updateMicUI() {
   const btn = document.getElementById('mic-btn');
   const ring = document.getElementById('logo-ring');
   const eq = document.getElementById('eq');
-  const activeListen = listening && !standbyMode;
+  const activeListen = listening && (pttMode === 'ptt_hold' ? pttPressed : !standbyMode);
   btn.classList.toggle('on', activeListen);
-  btn.classList.toggle('standby', listening && standbyMode);
+  btn.classList.toggle('standby', listening && (pttMode === 'ptt_hold' ? !pttPressed : standbyMode));
   ring.classList.toggle('listening', activeListen);
   eq.classList.toggle('live', activeListen);
   const ico = document.getElementById('mic-ico');
-  if (ico) ico.textContent = (listening && standbyMode) ? '🔇' : '🎙';
-  if (listening && standbyMode) {
-    const w = getDisplayWake().toUpperCase();
-    document.getElementById('mic-txt').textContent = lang === 'en' ? `MONKEYS VOICE · MUTED (SAY "${w}, WAKE UP")` : `MONKEYS VOICE · MUTEADO (DI "${w}, ACTÍVATE")`;
+  if (ico) ico.textContent = (listening && pttMode === 'ptt_hold') ? (pttPressed ? '🎙' : '⌨') : ((listening && standbyMode) ? '🔇' : '🎙');
+  const w = getDisplayWake().toUpperCase();
+  const kLbl = pttKeyLabel || pttKey || 'F9';
+  if (listening && pttMode === 'ptt_hold') {
+    document.getElementById('mic-txt').textContent = pttPressed
+      ? (lang === 'en' ? `PTT [${kLbl}] ACTIVE — SPEAK NOW` : `PTT [${kLbl}] ACTIVO — HABLA AHORA`)
+      : (lang === 'en' ? `PTT READY · HOLD [${kLbl}] TO TALK` : `PTT LISTO · MANTÉN [${kLbl}] PARA HABLAR`);
+  } else if (listening && standbyMode) {
+    const keyHint = pttMode === 'ptt_toggle' ? ` / [${kLbl}]` : '';
+    document.getElementById('mic-txt').textContent = lang === 'en' ? `MONKEYS VOICE · MUTED (SAY "${w}, WAKE UP"${keyHint})` : `MONKEYS VOICE · MUTEADO (DI "${w}, ACTÍVATE"${keyHint})`;
   } else if (listening && freeChatMode) {
-    const w = getDisplayWake().toUpperCase();
-    document.getElementById('mic-txt').textContent = lang === 'en' ? `${w} · FREE CHAT (SAY "MUTE" TO STOP)` : `💬 ${w} · CHARLA LIBRE (DI "CÁLLATE" PARA PAUSAR)`;
+    const keyHint = pttMode === 'ptt_toggle' ? ` · [${kLbl}]` : '';
+    document.getElementById('mic-txt').textContent = lang === 'en' ? `${w} · FREE CHAT${keyHint}` : `💬 ${w} · CHARLA LIBRE${keyHint}`;
   } else {
     document.getElementById('mic-txt').textContent = listening ? I18N[lang].micOn : I18N[lang].micOff;
   }
 }
 
-function toggleVoice() {
+function toggleVoice(opts = {}) {
+  const silent = Boolean(opts && opts.silent);
   if (listening && standbyMode) {
-    setStandby(false, true);
+    setStandby(false, !silent);
     return;
   }
   listening = !listening;
@@ -5520,14 +6036,17 @@ function toggleVoice() {
     // Open mic FIRST and let Windows WASAPI / headset audio route settle before speaking
     startRecognition();
     addLog(lang === 'en' ? `🎙 Monkeys Voice active (${getDisplayWake()}).` : `🎙 Monkeys Voice escuchando como "${getDisplayWake()}".`, 'ok');
-    startupGreetTimer = setTimeout(() => {
-      startupGreetTimer = null;
-      if (!listening || standbyMode) return;
-      speak(I18N[lang].greetFmt(getDisplayWake()), false, { isGreeting: true });
-    }, 700);
+    if (!silent) {
+      startupGreetTimer = setTimeout(() => {
+        startupGreetTimer = null;
+        if (!listening || standbyMode) return;
+        speak(I18N[lang].greetFmt(getDisplayWake()), false, { isGreeting: true });
+      }, 700);
+    }
   } else {
     stopSpeakingNow();
     stopRecognition();
+    setLiveHeard('');
     addLog(lang === 'en' ? '🔇 Monkeys Voice paused.' : '🔇 Monkeys Voice en pausa.');
   }
 }
@@ -5542,10 +6061,49 @@ es.addEventListener('status', (ev) => {
 });
 es.addEventListener('actions_sync', (ev) => {
   const info = JSON.parse(ev.data);
+  if (Array.isArray(info.holdable)) liveHoldableSet = new Set(info.holdable);
   if (info.count > 0) {
     lastSyncCount = info.count;
     document.getElementById('sync-lbl').textContent = I18N[lang].syncFmt(info.count);
   }
+});
+es.addEventListener('ptt_config', (ev) => {
+  try {
+    const d = JSON.parse(ev.data);
+    if (d && d.mode) { pttMode = d.mode; localStorage.setItem('mv_ptt_mode', pttMode); }
+    if (d && d.key) { pttKey = d.key; localStorage.setItem('mv_ptt_key', pttKey); }
+    if (d && d.label) { pttKeyLabel = d.label; localStorage.setItem('mv_ptt_key_label', pttKeyLabel); }
+    updateMicUI();
+  } catch (_) {}
+});
+es.addEventListener('ptt_state', (ev) => {
+  try {
+    const d = JSON.parse(ev.data);
+    if (!d) return;
+    if (pttMode === 'ptt_hold') {
+      if (d.pressed) {
+        pttPressed = true;
+        pttTailUntil = Date.now() + 60000;
+        if (window.speechSynthesis && window.speechSynthesis.speaking) stopSpeakingNow();
+        if (!listening) toggleVoice({ silent: true });
+        setLiveHeard(`🎙 PTT [${pttKeyLabel}] activo — te escucho...`);
+        playPttBeep(true);
+      } else {
+        pttPressed = false;
+        pttTailUntil = Date.now() + 2200;
+        playPttBeep(false);
+      }
+      updateMicUI();
+    } else if (pttMode === 'ptt_toggle' && d.pressed) {
+      if (!listening) {
+        toggleVoice({ silent: true });
+        playPttBeep(true);
+      } else {
+        setStandby(!standbyMode, false);
+        playPttBeep(!standbyMode);
+      }
+    }
+  } catch (_) {}
 });
 es.addEventListener('discord_status', (ev) => {
   try { updateDiscordUI(JSON.parse(ev.data)); } catch (_) {}
@@ -5613,10 +6171,11 @@ async function triggerQuantumEngageSmart(isAuto = false, destName = '') {
     body: JSON.stringify({ action_name: 'v_toggle_qdrive_engagement', hold_ms: holdMs, fallbacks: [] })
   }).then(x => x.json()).catch(() => ({ ok: false, status: 'NET_ERR' }));
 
-  // Star Citizen 4.0+ often requires a brief hold (~1400ms) on v_toggle_qdrive_engagement; if HOLD_NOT_ALLOWED, fall back immediately to 0ms tap!
-  let r = await sendQ(1400);
+  // Check liveHoldableSet first so we avoid wasting a failed 1400ms hold attempt when SC expects 0ms tap!
+  const preferHold = liveHoldableSet.has('v_toggle_qdrive_engagement');
+  let r = await sendQ(preferHold ? 1400 : 0);
   if (!r || !r.ok) {
-    r = await sendQ(0);
+    r = await sendQ(preferHold ? 0 : 1400);
   }
   if (r && r.ok) {
     const msg = isAuto
@@ -6218,11 +6777,416 @@ function processActorAlerts(actorFrame, vState) {
   }
 }
 
+const CTX_SVGS = {
+  ship:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2L15 9l6 4-6 1.5L12 22l-3-7.5L3 13l6-4z"/></svg>',
+  turret:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>',
+  mining:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20l9-9"/><path d="M14 4l6 6"/><path d="M11 7l6 6"/><path d="M15 3l3 3-8 8-3-3z" fill="currentColor" fill-opacity="0.25"/></svg>',
+  salvage: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a2 2 0 1 0 2.8 2.8l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.8-2.8 2.2-2.2z"/></svg>',
+  missile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l4-1 11-11a3 3 0 0 0-4-4L4 15l-1 4z"/><path d="M13 6l5 5"/></svg>',
+  scan:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9" stroke-opacity="0.4"/><circle cx="12" cy="12" r="5" stroke-opacity="0.7"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+  refuel:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="10" height="16" rx="2"/><path d="M14 9h3l2 2v6a1.5 1.5 0 0 1-3 0v-4h-2"/></svg>',
+  quantum: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 12 12 22 2 12 12 2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>',
+  ground:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 14l2-5h12l4 5v3H3z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>',
+  eva:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="6" r="3"/><path d="M8 11h8l1 6-3 1-2-3-2 3-3-1z"/><path d="M5 13l-2 2M19 13l2 2"/></svg>',
+  foot:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="6" r="3.5"/><path d="M7 21v-2a5 5 0 0 1 10 0v2"/></svg>'
+};
+
+function detectContextActivity(frame) {
+  const a = frame && frame.actor && frame.actor.state ? frame.actor.state : null;
+  const v = frame && frame.vehicle && frame.vehicle.state ? frame.vehicle.state : null;
+  const opMode = a && typeof a.operator_mode === 'number' ? a.operator_mode : 0;
+  const loco = a && typeof a.locomotion === 'number' ? a.locomotion : 0;
+  const crew = a && typeof a.crew_role === 'number' ? a.crew_role : 0;
+  const seatLow = a && a.seat_name ? String(a.seat_name).toLowerCase() : '';
+  const hasTurretFrame = Boolean(frame && frame.turret);
+  const mm = v && v.master_mode ? (v.master_mode.mode || 0) : 0;
+  const qtState = v && v.quantum_travel ? (v.quantum_travel.state || 0) : 0;
+
+  if (hasTurretFrame || crew === 2 || opMode === 4 || /turret|torreta|gunner|artiller/.test(seatLow)) {
+    return { key: 'turret', headerEs: 'Torreta', headerEn: 'Turret', pillEs: '🎯 TORRETA', pillEn: '🎯 TURRET', pillCls: 'turret', boxCls: 'ctx-turret', color: '#fb7185', showPill: true };
+  }
+  if (opMode === 7) {
+    return { key: 'mining', headerEs: 'Minería', headerEn: 'Mining', pillEs: '⛏ MINERÍA', pillEn: '⛏ MINING', pillCls: 'mining', boxCls: 'ctx-mining', color: '#fbbf24', showPill: true };
+  }
+  if (opMode === 11) {
+    return { key: 'salvage', headerEs: 'Salvage', headerEn: 'Salvage', pillEs: '♻ SALVAGE', pillEn: '♻ SALVAGE', pillCls: 'salvage', boxCls: 'ctx-salvage', color: '#fb923c', showPill: true };
+  }
+  if (opMode === 5) {
+    return { key: 'missile', headerEs: 'Misiles', headerEn: 'Missiles', pillEs: '🚀 MISILES', pillEn: '🚀 MISSILES', pillCls: 'missile', boxCls: 'ctx-turret', color: '#f87171', showPill: true };
+  }
+  if (opMode === 6) {
+    return { key: 'scan', headerEs: 'Escáner', headerEn: 'Scanner', pillEs: '📡 ESCÁNER', pillEn: '📡 SCAN', pillCls: 'scan', boxCls: 'ctx-quantum', color: '#c084fc', showPill: true };
+  }
+  if (opMode === 9) {
+    return { key: 'refuel', headerEs: 'Repostaje', headerEn: 'Refuel', pillEs: '⛽ REFUEL', pillEn: '⛽ REFUEL', pillCls: 'refuel', boxCls: '', color: '#4ade80', showPill: true };
+  }
+  if (v && (opMode === 8 || mm === 1 || qtState >= 3)) {
+    return { key: 'quantum', headerEs: 'Nave · Quantum', headerEn: 'Ship · Quantum', pillEs: qtState >= 4 ? '🌀 EN SALTO' : '🌀 QUANTUM', pillEn: qtState >= 4 ? '🌀 JUMPING' : '🌀 QUANTUM', pillCls: 'scan', boxCls: 'ctx-quantum', color: '#c084fc', showPill: true };
+  }
+  if (v && (v.type === 2 || v.type === 3)) {
+    const isGrav = v.type === 3;
+    return { key: 'ground', headerEs: isGrav ? 'Gravlev' : 'Vehículo', headerEn: isGrav ? 'Gravlev' : 'Ground Veh.', pillEs: isGrav ? '🏍 GRAVLEV' : '🚙 TIERRA', pillEn: isGrav ? '🏍 GRAVLEV' : '🚙 GROUND', pillCls: 'ground', boxCls: '', color: '#facc15', showPill: true };
+  }
+  if (v) {
+    return { key: 'ship', headerEs: 'Nave', headerEn: 'Ship', pillEs: opMode === 3 ? '⚔ COMBATE' : '', pillEn: opMode === 3 ? '⚔ COMBAT' : '', pillCls: 'turret', boxCls: '', color: '#38bdf8', showPill: opMode === 3 };
+  }
+  if (loco === 2) {
+    return { key: 'eva', headerEs: 'EVA · Espacio', headerEn: 'EVA · Zero-G', pillEs: '🧑‍🚀 EVA', pillEn: '🧑‍🚀 EVA', pillCls: 'eva', boxCls: 'ctx-eva', color: '#38bdf8', showPill: true };
+  }
+  return { key: 'foot', headerEs: 'A Pie', headerEn: 'On Foot', pillEs: '', pillEn: '', pillCls: '', boxCls: '', color: '#94a3b8', showPill: false };
+}
+
+function mfdColorForPct(p) {
+  if (p === null || p === undefined || Number.isNaN(p)) return '#334155';
+  if (p <= 0) return '#475569';
+  if (p <= 30) return '#f43f5e';
+  if (p <= 60) return '#fbbf24';
+  return '#38bdf8';
+}
+
+function hullColorForPct(p) {
+  if (p === null || p === undefined || Number.isNaN(p)) return '#475569';
+  if (p <= 35) return '#f43f5e';
+  if (p <= 65) return '#fbbf24';
+  return '#34d399';
+}
+
 const GAUGE_CIRC = 2 * Math.PI * 20; // 125.6637
+const gaugeDomCache = {};
+const gaugeValCache = {};
+const uiDomCache = {
+  box: document.getElementById('ship-pill-box'),
+  ctxIcon: document.getElementById('ctx-icon'),
+  kShip: document.getElementById('k-ship'),
+  ship: document.getElementById('s-ship'),
+  mode: document.getElementById('s-mode'),
+  act: document.getElementById('s-act'),
+  mfdCard: document.getElementById('gc-mfd'),
+  mfdBubble: document.getElementById('mfd-arc-bubble'),
+  mfdArcs: [
+    document.getElementById('mfd-arc-f'),
+    document.getElementById('mfd-arc-b'),
+    document.getElementById('mfd-arc-l'),
+    document.getElementById('mfd-arc-r')
+  ],
+  mfdTxts: [
+    document.getElementById('mfd-txt-f'),
+    document.getElementById('mfd-txt-b'),
+    document.getElementById('mfd-txt-l'),
+    document.getElementById('mfd-txt-r')
+  ],
+  mfdShipSil: document.getElementById('mfd-ship-sil'),
+  mfdFootSil: document.getElementById('mfd-foot-sil'),
+  gvHull: document.getElementById('gv-hull'),
+  gvShld: document.getElementById('gv-shld'),
+  mfdTag: document.getElementById('mfd-face-tag'),
+  tbLeft: document.getElementById('tb-left'),
+  tbRight: document.getElementById('tb-right'),
+  lastCtxSig: null,
+  lastShip: null,
+  lastMode: null,
+  lastModeCls: null,
+  lastMfdSig: null,
+  lastTacSig: null,
+  prevFaces: [null, null, null, null],
+  lastHitFace: -1,
+  lastHitTs: 0
+};
+let pendingUiFrame = null;
+let uiRafScheduled = false;
+
+function flashShieldArc(idx) {
+  const el = uiDomCache.mfdArcs[idx];
+  if (!el) return;
+  el.classList.remove('hit');
+  void el.offsetWidth;
+  el.classList.add('hit');
+  uiDomCache.lastHitFace = idx;
+  uiDomCache.lastHitTs = Date.now();
+}
+
+function getLocationLabel(loc) {
+  if (!loc || !Array.isArray(loc.hierarchy) || !loc.hierarchy.length) return '';
+  for (let i = loc.hierarchy.length - 1; i >= 0; i--) {
+    const it = loc.hierarchy[i];
+    const lbl = typeof it === 'string' ? it : (it && (it.display_name || it.name || it.id) ? String(it.display_name || it.name || it.id) : '');
+    if (lbl && lbl.trim()) return lbl.trim();
+  }
+  return '';
+}
+
+function renderShieldHullMFD(v, actorFrame) {
+  const card = uiDomCache.mfdCard;
+  if (!card) return;
+  const now = Date.now();
+
+  if (v) {
+    const curShipKey = v.name || 'ship';
+    if (uiDomCache.lastMfdShip !== curShipKey) {
+      uiDomCache.lastMfdShip = curShipKey;
+      uiDomCache.prevFaces = [null, null, null, null];
+      uiDomCache.lastHitFace = -1;
+      uiDomCache.lastHitTs = 0;
+    }
+    const hpVal = v.health != null ? pct(v.health) : null;
+    const facesRaw = (v.shields && Array.isArray(v.shields.faces) && v.shields.faces.length) ? v.shields.faces : [];
+    const faces = facesRaw.map(f => pct(f));
+    const shVal = v.shields
+      ? ((v.shields.level > 0 || !faces.length) ? pct(v.shields.level) : Math.round(faces.reduce((a, b) => a + b, 0) / faces.length))
+      : null;
+
+    // Detect per-quadrant damage flash (Front=0, Back=1, Left=2, Right=3)
+    const faceCount = faces.length;
+    if (faceCount >= 2) {
+      const checkN = Math.min(4, faceCount);
+      for (let i = 0; i < checkN; i++) {
+        if (uiDomCache.prevFaces[i] !== null && faces[i] <= uiDomCache.prevFaces[i] - 2) {
+          flashShieldArc(i);
+        }
+        uiDomCache.prevFaces[i] = faces[i];
+      }
+    } else if (shVal !== null) {
+      if (uiDomCache.prevFaces[0] !== null && shVal <= uiDomCache.prevFaces[0] - 2) {
+        const b = uiDomCache.mfdBubble;
+        if (b) { b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); }
+        uiDomCache.lastHitFace = 99;
+        uiDomCache.lastHitTs = now;
+      }
+      uiDomCache.prevFaces[0] = shVal;
+    }
+
+    const recentHit = (now - uiDomCache.lastHitTs) < 2600 ? uiDomCache.lastHitFace : -1;
+    const sig = `S|${hpVal}|${shVal}|${faces.join(',')}|${recentHit}|${lang}`;
+    if (uiDomCache.lastMfdSig === sig) return;
+    uiDomCache.lastMfdSig = sig;
+
+    if (uiDomCache.mfdShipSil) {
+      uiDomCache.mfdShipSil.style.display = '';
+      uiDomCache.mfdShipSil.setAttribute('fill', hullColorForPct(hpVal));
+      uiDomCache.mfdShipSil.setAttribute('opacity', '0.95');
+    }
+    if (uiDomCache.mfdFootSil) uiDomCache.mfdFootSil.style.display = 'none';
+
+    if (faceCount <= 1) {
+      const col = mfdColorForPct(shVal);
+      if (uiDomCache.mfdBubble) {
+        uiDomCache.mfdBubble.setAttribute('stroke', col);
+        uiDomCache.mfdBubble.setAttribute('opacity', shVal > 0 ? String(Math.max(0.28, shVal / 100)) : '0.16');
+      }
+      uiDomCache.mfdArcs.forEach(a => { if (a) a.setAttribute('opacity', '0'); });
+      uiDomCache.mfdTxts.forEach(t => { if (t) t.textContent = ''; });
+      if (uiDomCache.mfdTxts[0] && shVal !== null) {
+        uiDomCache.mfdTxts[0].textContent = shVal + '%';
+        uiDomCache.mfdTxts[0].setAttribute('fill', col);
+      }
+    } else {
+      if (uiDomCache.mfdBubble) uiDomCache.mfdBubble.setAttribute('opacity', '0');
+      const vals = faceCount === 2
+        ? [faces[0], faces[1], null, null]
+        : [faces[0], faces[1], faces[2], faces[3]];
+      vals.forEach((p, idx) => {
+        const arc = uiDomCache.mfdArcs[idx];
+        const txt = uiDomCache.mfdTxts[idx];
+        if (!arc) return;
+        if (p === null || p === undefined) {
+          arc.setAttribute('opacity', '0');
+          if (txt) txt.textContent = '';
+          return;
+        }
+        const col = mfdColorForPct(p);
+        arc.setAttribute('stroke', col);
+        arc.setAttribute('opacity', p > 0 ? String(Math.max(0.28, p / 100)) : '0.14');
+        if (txt) {
+          txt.textContent = String(p);
+          txt.setAttribute('fill', p <= 30 ? '#fda4af' : (p <= 60 ? '#fde68a' : '#bae6fd'));
+        }
+      });
+    }
+
+    if (uiDomCache.gvHull) {
+      uiDomCache.gvHull.textContent = hpVal != null ? hpVal + '%' : '—';
+      uiDomCache.gvHull.style.color = hullColorForPct(hpVal);
+    }
+    if (uiDomCache.gvShld) {
+      uiDomCache.gvShld.textContent = shVal != null ? shVal + '%' : '—';
+      uiDomCache.gvShld.style.color = mfdColorForPct(shVal);
+    }
+    const glH = document.getElementById('gl-hull');
+    const glS = document.getElementById('gl-shld');
+    if (glH) glH.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2"><path d="M12 2L16 10l5 3-5 2-4 7-4-7-5-2 5-3z"/></svg>${lang === 'en' ? 'Hull' : 'Casco'}`;
+    if (glS) glS.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2"><path d="M12 2l8 4v6c0 5.5-3.8 9.7-8 11-4.2-1.3-8-5.5-8-11V6l8-4z"/></svg>${lang === 'en' ? 'Shield' : 'Escudo'}`;
+
+    const minFace = faces.length ? Math.min(...faces) : shVal;
+    card.classList.remove('warn', 'crit');
+    if ((hpVal != null && hpVal <= 35) || (minFace != null && minFace <= 25)) card.classList.add('crit');
+    else if ((hpVal != null && hpVal <= 65) || (minFace != null && minFace <= 55)) card.classList.add('warn');
+
+    if (uiDomCache.mfdTag) {
+      const hitNamesEs = ['IMPACTO FRENTE', 'IMPACTO ATRÁS', 'IMPACTO IZQ', 'IMPACTO DER'];
+      const hitNamesEn = ['FRONT HIT', 'REAR HIT', 'LEFT HIT', 'RIGHT HIT'];
+      if (recentHit >= 0 && recentHit < 4) {
+        uiDomCache.mfdTag.textContent = '⚠ ' + (lang === 'en' ? hitNamesEn[recentHit] : hitNamesEs[recentHit]);
+        uiDomCache.mfdTag.className = 'mfd-tag danger';
+      } else if (recentHit === 99) {
+        uiDomCache.mfdTag.textContent = lang === 'en' ? '⚠ SHIELD HIT' : '⚠ IMPACTO ESCUDO';
+        uiDomCache.mfdTag.className = 'mfd-tag danger';
+      } else {
+        const lbl = faceCount >= 4
+          ? (lang === 'en' ? '4 FACES' : '4 CARAS')
+          : (faceCount === 2 ? (lang === 'en' ? '2 FACES F/R' : '2 CARAS F/A') : (lang === 'en' ? 'BUBBLE' : 'BURBUJA'));
+        uiDomCache.mfdTag.textContent = lbl;
+        uiDomCache.mfdTag.className = 'mfd-tag';
+      }
+    }
+  } else {
+    // On-foot / EVA suit silhouette mode
+    const av = actorFrame && actorFrame.vitals ? actorFrame.vitals : null;
+    const ae = actorFrame && actorFrame.environment ? actorFrame.environment : null;
+    const lifeP = av && av.health && av.health.max > 0 ? pct(av.health.current / av.health.max) : null;
+    const o2P = av && av.oxygen && av.oxygen.max > 0 ? pct(av.oxygen.current / av.oxygen.max) : null;
+    const breath = ae ? ae.breathable_atmosphere : null;
+    const sig = `F|${lifeP}|${o2P}|${breath}|${lang}`;
+    if (uiDomCache.lastMfdSig === sig) return;
+    uiDomCache.lastMfdSig = sig;
+    uiDomCache.prevFaces = [null, null, null, null];
+
+    if (uiDomCache.mfdShipSil) uiDomCache.mfdShipSil.style.display = 'none';
+    if (uiDomCache.mfdFootSil) {
+      uiDomCache.mfdFootSil.style.display = '';
+      uiDomCache.mfdFootSil.setAttribute('fill', hullColorForPct(lifeP));
+      uiDomCache.mfdFootSil.setAttribute('opacity', '0.95');
+    }
+    if (uiDomCache.mfdBubble) {
+      const col = breath === false ? '#f59e0b' : '#38bdf8';
+      uiDomCache.mfdBubble.setAttribute('stroke', col);
+      uiDomCache.mfdBubble.setAttribute('opacity', '0.45');
+    }
+    uiDomCache.mfdArcs.forEach(a => { if (a) a.setAttribute('opacity', '0'); });
+    uiDomCache.mfdTxts.forEach(t => { if (t) t.textContent = ''; });
+
+    if (uiDomCache.gvHull) {
+      uiDomCache.gvHull.textContent = lifeP != null ? lifeP + '%' : '—';
+      uiDomCache.gvHull.style.color = hullColorForPct(lifeP);
+    }
+    if (uiDomCache.gvShld) {
+      uiDomCache.gvShld.textContent = o2P != null ? o2P + '%' : '—';
+      uiDomCache.gvShld.style.color = mfdColorForPct(o2P);
+    }
+    const glH2 = document.getElementById('gl-hull');
+    const glS2 = document.getElementById('gl-shld');
+    if (glH2) glH2.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>${lang === 'en' ? 'Suit' : 'Salud'}`;
+    if (glS2) glS2.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="2.2"><circle cx="12" cy="12" r="8"/></svg>O₂`;
+    card.classList.remove('warn', 'crit');
+    if ((lifeP != null && lifeP <= 35) || (o2P != null && o2P <= 25)) card.classList.add('crit');
+    else if (breath === false) card.classList.add('warn');
+
+    if (uiDomCache.mfdTag) {
+      if (breath === false) {
+        uiDomCache.mfdTag.textContent = lang === 'en' ? '⚠ NO ATMOS' : '⚠ SIN ATMÓSFERA';
+        uiDomCache.mfdTag.className = 'mfd-tag danger';
+      } else if (breath === true) {
+        uiDomCache.mfdTag.textContent = lang === 'en' ? 'ATMOS OK' : 'ATMOS OK';
+        uiDomCache.mfdTag.className = 'mfd-tag';
+      } else {
+        uiDomCache.mfdTag.textContent = lang === 'en' ? 'ON FOOT' : 'A PIE';
+        uiDomCache.mfdTag.className = 'mfd-tag';
+      }
+    }
+  }
+}
+
+function renderTacticalBar(frame, ctx) {
+  const left = uiDomCache.tbLeft;
+  const right = uiDomCache.tbRight;
+  if (!left || !right) return;
+  const v = frame && frame.vehicle && frame.vehicle.state ? frame.vehicle.state : null;
+  const w = frame && frame.weapons ? frame.weapons : null;
+  const af = frame && frame.actor ? frame.actor : null;
+
+  const leftItems = [];
+  const rightItems = [];
+
+  if (v) {
+    const cms = w && Array.isArray(w.countermeasures) ? w.countermeasures : [];
+    const decoy = cms.find(c => c.type === 1);
+    const noise = cms.find(c => c.type === 2);
+    const dAmt = decoy ? decoy.amount : null;
+    const nAmt = noise ? noise.amount : null;
+    if (dAmt !== null) leftItems.push([`H ${dAmt}`, dAmt <= 5 ? (dAmt === 0 ? 'crit' : 'warn') : 'on', lang === 'en' ? 'Decoys (H)' : 'Señuelos (H)']);
+    if (nAmt !== null) leftItems.push([`J ${nAmt}`, nAmt <= 2 ? (nAmt === 0 ? 'crit' : 'warn') : 'on', lang === 'en' ? 'Noise/Chaff (J)' : 'Ruido/Chaff (J)']);
+
+    const fl = v.flight && v.flight.state ? v.flight.state : {};
+    const fs = v.flight && v.flight.settings ? v.flight.settings : {};
+    const gearDown = fl.gear === 3 || fl.gear === 2;
+    const vtolOn = fl.vtol === 3 || fl.vtol === 2;
+    const nvgOn = Boolean(fs.light_amplification || (frame.turret && frame.turret.light_amplification));
+    const doorsOpen = v.doors && v.doors.open_state === 3;
+
+    leftItems.push([lang === 'en' ? 'GEAR' : 'TREN', gearDown ? 'ok' : '', 'Landing gear']);
+    leftItems.push(['VTOL', vtolOn ? 'on' : '', 'VTOL']);
+    leftItems.push([lang === 'en' ? 'LIGHTS' : 'LUCES', v.lights_enabled ? 'on' : '', 'Lights']);
+    if (nvgOn) leftItems.push(['NVG', 'ok', 'Night Vision']);
+    if (doorsOpen) leftItems.push([lang === 'en' ? 'DOORS OPEN' : 'PUERTAS ABIERTAS', 'warn', 'Doors']);
+
+    const qt = v.quantum_travel;
+    if (qt && qt.state >= 3) {
+      const qtTxt = qt.state === 4
+        ? (lang === 'en' ? 'QT JUMPING' : 'QT EN SALTO')
+        : (qt.calibration_ratio >= 0.99 ? (lang === 'en' ? 'QT READY' : 'QT LISTO') : `QT ${pct(qt.calibration_ratio)}%`);
+      rightItems.push([qtTxt, qt.state === 4 ? 'on' : 'ok', 'Quantum Drive']);
+    }
+
+    const ann = v.annunciators || {};
+    if (ann.missile >= 3) rightItems.push([lang === 'en' ? '⚠ MISSILE' : '⚠ MISIL', 'crit', 'Incoming Missile']);
+    if (ann.impact >= 3)  rightItems.push([lang === 'en' ? '⚠ IMPACT' : '⚠ IMPACTO', 'crit', 'Impact']);
+    if (ann.proximity >= 3) rightItems.push(['⚠ PROX', 'warn', 'Proximity']);
+    if (ann.engines >= 5) rightItems.push([lang === 'en' ? '⚠ ENG' : '⚠ MOTOR', 'crit', 'Engines']);
+    if (ann.shields >= 5) rightItems.push([lang === 'en' ? '⚠ SHLD' : '⚠ ESCUDO', 'crit', 'Shields']);
+  } else if (af) {
+    const av = af.vitals || {};
+    const ae = af.environment || {};
+    const as = af.state || {};
+    const gP = (g) => (g && g.max > 0) ? pct(g.current / g.max) : null;
+    const th = gP(av.thirst);
+    const hu = gP(av.hunger);
+    if (th !== null) leftItems.push([`💧 ${th}%`, th <= 20 ? 'crit' : (th <= 35 ? 'warn' : 'on'), lang === 'en' ? 'Hydration' : 'Hidratación']);
+    if (hu !== null) leftItems.push([`🍗 ${hu}%`, hu <= 20 ? 'crit' : (hu <= 35 ? 'warn' : 'on'), lang === 'en' ? 'Food' : 'Comida']);
+    if (typeof ae.external_temperature === 'number') {
+      const tc = Math.round(ae.external_temperature);
+      leftItems.push([`🌡 ${tc}°C`, (tc <= -30 || tc >= 55) ? 'warn' : '', lang === 'en' ? 'External Temp' : 'Temp. exterior']);
+    }
+    if (typeof ae.ambient_radiation_rate === 'number' && ae.ambient_radiation_rate > 0.05) {
+      leftItems.push([`☢ RAD`, 'crit', 'Radiation']);
+    }
+    if (as.crime_stat > 0) rightItems.push([`⚖ CS ${as.crime_stat}`, 'crit', 'CrimeStat']);
+    if (as.location && as.location.armistice_zone) rightItems.push([lang === 'en' ? '🛡 ARMISTICE' : '🛡 ARMISTICIO', 'ok', 'Armistice']);
+    const locName = getLocationLabel(as.location);
+    if (locName) rightItems.push([`📍 ${locName.slice(0, 26)}`, '', locName]);
+  }
+
+  const sig = JSON.stringify([leftItems, rightItems]);
+  if (uiDomCache.lastTacSig === sig) return;
+  uiDomCache.lastTacSig = sig;
+  const mk = (arr) => arr.map(([txt, cls, ttl]) => `<span class="tb-pill ${cls}" title="${ttl}">${txt}</span>`).join('');
+  left.innerHTML = leftItems.length ? mk(leftItems) : `<span class="tb-pill">${lang === 'en' ? 'Awaiting Star Citizen telemetry...' : 'Esperando telemetría de Star Citizen...'}</span>`;
+  right.innerHTML = mk(rightItems);
+}
+
 function setCircleGauge(id, pctVal, labelText, subText, useColorThresholds = true) {
-  const arc = document.getElementById('ga-' + id);
-  const val = document.getElementById('gv-' + id);
-  const card = document.getElementById('gc-' + id);
+  const sig = `${pctVal}|${labelText}|${subText || ''}`;
+  if (gaugeValCache[id] === sig) return;
+  gaugeValCache[id] = sig;
+
+  let dom = gaugeDomCache[id];
+  if (!dom) {
+    dom = {
+      arc: document.getElementById('ga-' + id),
+      val: document.getElementById('gv-' + id),
+      card: document.getElementById('gc-' + id)
+    };
+    gaugeDomCache[id] = dom;
+  }
+  const { arc, val, card } = dom;
   if (!arc || !val || !card) return;
   if (pctVal === null || pctVal === undefined || Number.isNaN(pctVal)) {
     arc.style.strokeDashoffset = GAUGE_CIRC.toFixed(1);
@@ -6250,40 +7214,77 @@ function setCircleGauge(id, pctVal, labelText, subText, useColorThresholds = tru
   }
 }
 
-es.addEventListener('telemetry', (ev) => {
-  latestFrame = JSON.parse(ev.data);
-  const v = latestFrame.vehicle && latestFrame.vehicle.state ? latestFrame.vehicle.state : null;
-  const av = latestFrame.actor && latestFrame.actor.vitals ? latestFrame.actor.vitals : null;
+function renderTelemetryUI(frame) {
+  if (!frame) return;
+  const v = frame.vehicle && frame.vehicle.state ? frame.vehicle.state : null;
+  const av = frame.actor && frame.actor.vitals ? frame.actor.vitals : null;
   const gP = (g) => (g && g.max > 0) ? pct(g.current / g.max) : null;
-  const modeEl = document.getElementById('s-mode');
+
+  // Dynamic context / activity detection (Turret, Mining, Salvage, Missiles, Scan, Quantum, Ground, Ship, EVA, On Foot)
+  const ctx = detectContextActivity(frame);
+  window.currentActivityContext = ctx;
+  const ctxSig = `${ctx.key}|${ctx.pillEs}|${ctx.showPill}|${lang}`;
+  if (uiDomCache.lastCtxSig !== ctxSig) {
+    uiDomCache.lastCtxSig = ctxSig;
+    if (uiDomCache.box) uiDomCache.box.className = 'ship-pill-box' + (ctx.boxCls ? ' ' + ctx.boxCls : '');
+    if (uiDomCache.ctxIcon) {
+      uiDomCache.ctxIcon.innerHTML = CTX_SVGS[ctx.key] || CTX_SVGS.ship;
+      uiDomCache.ctxIcon.style.color = ctx.color;
+    }
+    if (uiDomCache.kShip) uiDomCache.kShip.textContent = lang === 'en' ? ctx.headerEn : ctx.headerEs;
+    if (uiDomCache.act) {
+      if (ctx.showPill) {
+        uiDomCache.act.textContent = lang === 'en' ? ctx.pillEn : ctx.pillEs;
+        uiDomCache.act.className = `act-chip show ${ctx.pillCls}`;
+      } else {
+        uiDomCache.act.className = 'act-chip';
+        uiDomCache.act.textContent = '';
+      }
+    }
+  }
+
+  // Directional 4-Quadrant Shield & Hull MFD Hologram
+  renderShieldHullMFD(v, frame.actor);
 
   if (v) {
-    document.getElementById('s-ship').textContent = v.name || '—';
-    const hpVal = v.health != null ? pct(v.health) : null;
-    const faces = (v.shields && Array.isArray(v.shields.faces) && v.shields.faces.length) ? v.shields.faces.map(f => pct(f)) : [];
-    const shVal = v.shields
-      ? ((v.shields.level > 0 || !faces.length) ? pct(v.shields.level) : Math.round(faces.reduce((a, b) => a + b, 0) / faces.length))
-      : null;
+    const shipTxt = v.name || '—';
+    if (uiDomCache.ship && uiDomCache.lastShip !== shipTxt) {
+      uiDomCache.ship.textContent = shipTxt;
+      uiDomCache.ship.title = shipTxt;
+      uiDomCache.lastShip = shipTxt;
+    }
     const inst = v.flight && v.flight.instruments ? v.flight.instruments : null;
     const h2Val = inst ? pct(inst.hydrogen_fuel) : null;
     const qtVal = inst && inst.quantum_fuel != null ? pct(inst.quantum_fuel) : null;
     const spdRaw = inst ? Math.round(inst.speed || 0) : null;
     const mmCode = v.master_mode ? (['—','NAV','SCM','STL'][v.master_mode.mode] || '—') : '—';
-    if (modeEl) {
-      modeEl.textContent = mmCode === '—' ? 'MODO —' : `MODO ${mmCode}`;
-      modeEl.className = 'mode-chip ' + (mmCode === 'NAV' ? 'nav' : (mmCode === 'SCM' ? 'scm' : (mmCode === 'STL' ? 'stl' : '')));
+    const modeTxt = mmCode === '—' ? 'MODO —' : `MODO ${mmCode}`;
+    const modeCls = 'mode-chip ' + (mmCode === 'NAV' ? 'nav' : (mmCode === 'SCM' ? 'scm' : (mmCode === 'STL' ? 'stl' : '')));
+    if (uiDomCache.mode && (uiDomCache.lastMode !== modeTxt || uiDomCache.lastModeCls !== modeCls)) {
+      uiDomCache.mode.textContent = modeTxt;
+      uiDomCache.mode.className = modeCls;
+      uiDomCache.lastMode = modeTxt;
+      uiDomCache.lastModeCls = modeCls;
     }
-    setCircleGauge('hull', hpVal, hpVal != null ? hpVal + '%' : '—');
-    setCircleGauge('shld', shVal, shVal != null ? shVal + '%' : '—');
     setCircleGauge('h2', h2Val, h2Val != null ? h2Val + '%' : '—');
     setCircleGauge('qt', qtVal, qtVal != null ? qtVal + '%' : '—');
     const spdPct = spdRaw != null ? Math.min(100, Math.round((spdRaw / (mmCode === 'NAV' ? 1200 : 350)) * 100)) : null;
     setCircleGauge('spd', spdPct, spdRaw != null ? String(spdRaw) : '—', spdRaw != null ? 'm/s' : '', false);
   } else {
-    document.getElementById('s-ship').textContent = lang === 'en' ? 'On Foot' : 'A pie';
-    if (modeEl) { modeEl.textContent = lang === 'en' ? 'ON FOOT' : 'A PIE'; modeEl.className = 'mode-chip'; }
-    setCircleGauge('hull', null, '—');
-    setCircleGauge('shld', null, '—');
+    const loc = frame.actor && frame.actor.state ? getLocationLabel(frame.actor.state.location) : '';
+    const footTxt = loc || (lang === 'en' ? 'On Foot' : 'A pie');
+    const footMode = ctx.key === 'eva' ? 'EVA · 0G' : (lang === 'en' ? 'ON FOOT' : 'A PIE');
+    if (uiDomCache.ship && uiDomCache.lastShip !== footTxt) {
+      uiDomCache.ship.textContent = footTxt;
+      uiDomCache.ship.title = footTxt;
+      uiDomCache.lastShip = footTxt;
+    }
+    if (uiDomCache.mode && (uiDomCache.lastMode !== footMode || uiDomCache.lastModeCls !== 'mode-chip')) {
+      uiDomCache.mode.textContent = footMode;
+      uiDomCache.mode.className = 'mode-chip';
+      uiDomCache.lastMode = footMode;
+      uiDomCache.lastModeCls = 'mode-chip';
+    }
     setCircleGauge('h2', null, '—');
     setCircleGauge('qt', null, '—');
     setCircleGauge('spd', null, '—');
@@ -6293,6 +7294,24 @@ es.addEventListener('telemetry', (ev) => {
   const lifeVal = av ? gP(av.health) : null;
   setCircleGauge('o2', o2Val, o2Val != null ? o2Val + '%' : '—');
   setCircleGauge('life', lifeVal, lifeVal != null ? lifeVal + '%' : '—');
+
+  // Context-aware Tactical Micro-Bar
+  renderTacticalBar(frame, ctx);
+}
+
+es.addEventListener('telemetry', (ev) => {
+  latestFrame = JSON.parse(ev.data);
+  const v = latestFrame.vehicle && latestFrame.vehicle.state ? latestFrame.vehicle.state : null;
+
+  // Coalesce visual DOM repaints to animation frames + diff cache (huge CPU savings at 20Hz)
+  pendingUiFrame = latestFrame;
+  if (!uiRafScheduled) {
+    uiRafScheduled = true;
+    requestAnimationFrame(() => {
+      uiRafScheduled = false;
+      if (pendingUiFrame) renderTelemetryUI(pendingUiFrame);
+    });
+  }
 
   processLiveAlerts(v);
   processActorAlerts(latestFrame.actor, v);
@@ -6311,12 +7330,66 @@ async function forceSync() {
 function openVoiceCfg() {
   populateVoices();
   updateVoiceTuneUI();
+  const mEl = document.getElementById('sel-ptt-mode');
+  const wEl = document.getElementById('inp-weather-city');
+  pendingPttKey = pttKey || 'F9';
+  pendingPttKeyLabel = pttKeyLabel || pendingPttKey;
+  if (mEl) mEl.value = pttMode;
+  if (wEl) wEl.value = weatherCityCfg || '';
+  onPttUiChange();
+  fetch('/api/config').then(r => r.json()).then(c => {
+    if (c) {
+      if (mEl && c.pttMode) { pttMode = c.pttMode; mEl.value = pttMode; }
+      if (c.pttKey) {
+        pttKey = c.pttKey;
+        pttKeyLabel = c.pttKeyLabel || c.pttKey;
+        pendingPttKey = pttKey;
+        pendingPttKeyLabel = pttKeyLabel;
+      }
+      if (wEl) {
+        weatherCityCfg = c.weatherCity || '';
+        wEl.value = weatherCityCfg;
+        if (c.detectedCity && !weatherCityCfg) wEl.placeholder = `Auto-detectado: ${c.detectedCity} (deja vacío para automático)`;
+      }
+      onPttUiChange();
+    }
+  }).catch(() => {});
   document.getElementById('voice-cfg-modal').classList.add('open');
 }
-function closeVoiceCfg() { document.getElementById('voice-cfg-modal').classList.remove('open'); }
-function saveVoiceCfgModal() {
+function closeVoiceCfg() {
+  cancelPttCapture();
+  document.getElementById('voice-cfg-modal').classList.remove('open');
+}
+async function saveVoiceCfgModal() {
+  cancelPttCapture();
   onVoiceTuneChange();
-  addLog(lang === 'en' ? '⚙ Voice & fluency settings saved.' : '⚙ Ajustes de voz y fluidez guardados.', 'ok');
+  const mEl = document.getElementById('sel-ptt-mode');
+  const wEl = document.getElementById('inp-weather-city');
+  pttMode = mEl ? mEl.value : 'continuous';
+  pttKey = pendingPttKey || 'F9';
+  pttKeyLabel = pendingPttKeyLabel || pttKey;
+  weatherCityCfg = wEl ? wEl.value.trim() : '';
+  localStorage.setItem('mv_ptt_mode', pttMode);
+  localStorage.setItem('mv_ptt_key', pttKey);
+  localStorage.setItem('mv_ptt_key_label', pttKeyLabel);
+  try {
+    const res = await fetch('/api/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pttMode, pttKey, weatherCity: weatherCityCfg })
+    }).then(r => r.json());
+    if (res && res.pttKey) {
+      pttKey = res.pttKey;
+      pttKeyLabel = res.pttKeyLabel || res.pttKey;
+      localStorage.setItem('mv_ptt_key', pttKey);
+      localStorage.setItem('mv_ptt_key_label', pttKeyLabel);
+    }
+  } catch (_) {}
+  updateMicUI();
+  const pttDesc = pttMode === 'continuous'
+    ? (lang === 'en' ? 'continuous voice' : 'voz continua')
+    : (pttMode === 'ptt_hold' ? `Push-to-Talk [${pttKeyLabel}]` : `Toggle [${pttKeyLabel}]`);
+  addLog(lang === 'en' ? `⚙ Settings saved (${pttDesc}).` : `⚙ Ajustes guardados (${pttDesc}).`, 'ok');
   closeVoiceCfg();
 }
 
@@ -6338,6 +7411,22 @@ document.getElementById('chk-auto').checked = autoStart;
 updateVoiceTuneUI();
 applyLangUI();
 addLog(lang === 'en' ? '🚀 Monkeys Voice ready.' : '🚀 Monkeys Voice listo.', 'ok');
+// Sync backend PTT & weather config on startup
+fetch('/api/config').then(r => r.json()).then(c => {
+  if (!c) return;
+  if (c.pttMode) { pttMode = c.pttMode; localStorage.setItem('mv_ptt_mode', pttMode); }
+  if (c.pttKey) {
+    pttKey = c.pttKey;
+    pttKeyLabel = c.pttKeyLabel || c.pttKey;
+    localStorage.setItem('mv_ptt_key', pttKey);
+    localStorage.setItem('mv_ptt_key_label', pttKeyLabel);
+  }
+  weatherCityCfg = c.weatherCity || '';
+  updateMicUI();
+}).catch(() => {});
+fetch('/api/actions').then(r => r.json()).then(a => {
+  if (a && Array.isArray(a.holdable)) liveHoldableSet = new Set(a.holdable);
+}).catch(() => {});
 // Pre-warm audio sink & voices early so first greeting never stutters or clips
 ensureVoicesReady(1500);
 warmUpAudioSink(120);

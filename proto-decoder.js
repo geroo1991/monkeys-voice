@@ -586,19 +586,85 @@ function decodeGameFrame(buf) {
   return out;
 }
 
+function decodeEventsFrame(buf) {
+  const r = new Reader(buf);
+  const events = [];
+  while (!r.eof()) {
+    const [f, wt] = r.readTag();
+    if (f === 1) {
+      const er = new Reader(r.bytes());
+      let type = 0;
+      while (!er.eof()) {
+        const [ef, ewt] = er.readTag();
+        if (ef === 1) type = er.varint();
+        else er.skip(ewt);
+      }
+      if (type) events.push({ type });
+    } else r.skip(wt);
+  }
+  return { events };
+}
+
+function decodeForceFeedbackFrame(buf) {
+  const r = new Reader(buf);
+  const out = { gunfire: 0, stick_shaker: 0 };
+  while (!r.eof()) {
+    const [f, wt] = r.readTag();
+    if (f === 4) out.gunfire = r.float();
+    else if (f === 5) out.stick_shaker = r.float();
+    else r.skip(wt);
+  }
+  return out;
+}
+
+function decodeTurretFrame(buf) {
+  const r = new Reader(buf);
+  const out = { light_amplification: false };
+  while (!r.eof()) {
+    const [f, wt] = r.readTag();
+    if (f === 1) out.light_amplification = r.bool();
+    else r.skip(wt);
+  }
+  return out;
+}
+
+function decodeTriggerableActionsResponse(buf) {
+  const r = new Reader(buf);
+  const actions = [];
+  while (!r.eof()) {
+    const [f, wt] = r.readTag();
+    if (f === 1) {
+      const ar = new Reader(r.bytes());
+      const item = { action_name: '', category: '', holdable: false };
+      while (!ar.eof()) {
+        const [af, awt] = ar.readTag();
+        if (af === 1) item.action_name = ar.string();
+        else if (af === 2) item.category = ar.string();
+        else if (af === 3) item.holdable = ar.bool();
+        else ar.skip(awt);
+      }
+      if (item.action_name) actions.push(item);
+    } else r.skip(wt);
+  }
+  return actions;
+}
+
 function decodeTelemetryResponse(buf) {
   const r = new Reader(buf);
-  const out = { header: null, vehicle: null, weapons: null, actor: null, game: null };
+  const out = { header: null, vehicle: null, weapons: null, events: null, actor: null, force_feedback: null, turret: null, game: null };
   while (!r.eof()) {
     const [f, wt] = r.readTag();
     if (f === 1) out.header = decodeFrameHeader(r.bytes());
     else if (f === 3) out.vehicle = decodeVehicleFrame(r.bytes());
     else if (f === 4) out.weapons = decodeWeaponsFrame(r.bytes());
+    else if (f === 5) out.events = decodeEventsFrame(r.bytes());
     else if (f === 6) out.actor = decodeActorFrame(r.bytes());
+    else if (f === 7) out.force_feedback = decodeForceFeedbackFrame(r.bytes());
+    else if (f === 8) out.turret = decodeTurretFrame(r.bytes());
     else if (f === 9) out.game = decodeGameFrame(r.bytes());
     else r.skip(wt);
   }
   return out;
 }
 
-module.exports = { decodeTelemetryResponse };
+module.exports = { decodeTelemetryResponse, decodeTriggerableActionsResponse };

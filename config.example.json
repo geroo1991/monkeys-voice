@@ -3,5 +3,8 @@
   "port": 2942,
   "passphrase": "",
   "discordToken": "",
-  "discordUserId": ""
+  "discordUserId": "",
+  "weatherCity": "",
+  "pttMode": "continuous",
+  "pttKey": "F9"
 }

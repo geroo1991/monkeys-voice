@@ -5,7 +5,7 @@ const https = require('node:https');
 const http2 = require('node:http2');
 const fs = require('node:fs');
 const path = require('node:path');
-const { decodeTelemetryResponse } = require('./proto-decoder');
+const { decodeTelemetryResponse, decodeTriggerableActionsResponse } = require('./proto-decoder');
 let DiscordMusicController = null;
 try { ({ DiscordMusicController } = require('./discord-music')); } catch (_) {}
 let UexMarketService = null;
@@ -13,7 +13,12 @@ try { ({ UexMarketService } = require('./uex-market')); } catch (_) {}
 let ScEncyclopediaService = null;
 try { ({ ScEncyclopediaService } = require('./sc-encyclopedia')); } catch (_) {}
 let KeySender = null;
-try { ({ KeySender } = require('./key-sender')); } catch (_) {}
+let parseHotkeySpec = (s) => ({ spec: String(s || 'F9').toUpperCase(), vk: 0, modMask: 0, label: String(s || 'F9').toUpperCase() });
+try {
+  const ksMod = require('./key-sender');
+  KeySender = ksMod.KeySender;
+  if (typeof ksMod.parseHotkeySpec === 'function') parseHotkeySpec = ksMod.parseHotkeySpec;
+} catch (_) {}
 
 function encodeVarint(num) {
   const out = [];
@@ -105,12 +110,14 @@ const ACTIONS_CACHE_PATH = path.join(APP_DIR, 'actions-cache.json');
 const HTTP_PORT = 2945;
 
 let liveActions = new Set();
+let liveHoldableActions = new Set(['v_invoke_ping', 'v_scanning_trigger_scan', 'v_ifcs_speed_limiter_up', 'v_ifcs_speed_limiter_down']);
 let actionsSyncInfo = { count: 0, updatedAt: null, source: 'cache' };
 try {
   if (fs.existsSync(ACTIONS_CACHE_PATH)) {
     const cached = JSON.parse(fs.readFileSync(ACTIONS_CACHE_PATH, 'utf8'));
     if (Array.isArray(cached.actions)) {
       liveActions = new Set(cached.actions);
+      if (Array.isArray(cached.holdable)) liveHoldableActions = new Set(cached.holdable);
       actionsSyncInfo = { count: liveActions.size, updatedAt: cached.updatedAt || null, source: 'cache' };
     }
   }
@@ -132,13 +139,33 @@ function syncLiveActionsFromGame() {
     req.on('end', () => {
       const b = Buffer.concat(chunks);
       if (b.length <= 5) return;
-      const str = b.subarray(5).toString('latin1');
-      const found = [...new Set((str.match(/[a-z][a-z0-9_]{3,64}/g) || []).filter(x => /^(v_|emote_|pc_)/.test(x)))].sort();
+      let found = [];
+      let holdable = [];
+      try {
+        const msgLen = b.readUInt32BE(1);
+        const slice = b.subarray(5, 5 + msgLen);
+        const decoded = decodeTriggerableActionsResponse(slice);
+        if (decoded.length > 10) {
+          found = [...new Set(decoded.map(a => a.action_name))].sort();
+          holdable = [...new Set(decoded.filter(a => a.holdable).map(a => a.action_name))].sort();
+        }
+      } catch (_) {}
+      if (found.length <= 10) {
+        const str = b.subarray(5).toString('latin1');
+        found = [...new Set((str.match(/[a-zA-Z][a-zA-Z0-9_]{3,64}/g) || []).filter(x => /^(v_|emote_|pc_|foip_|headtrack_|hmd_|tractor_beam_|mobiglas|toggleEquipHelmet|toggle_flashlight|visor_wipe)/.test(x)))].sort();
+      }
       if (found.length > 10) {
         liveActions = new Set(found);
+        if (holdable.length) liveHoldableActions = new Set(holdable);
         actionsSyncInfo = { count: found.length, updatedAt: new Date().toISOString(), source: 'live_patch' };
-        try { fs.writeFileSync(ACTIONS_CACHE_PATH, JSON.stringify({ updatedAt: actionsSyncInfo.updatedAt, actions: found }, null, 2), 'utf8'); } catch (_) {}
-        broadcast('actions_sync', actionsSyncInfo);
+        try {
+          fs.writeFileSync(ACTIONS_CACHE_PATH, JSON.stringify({
+            updatedAt: actionsSyncInfo.updatedAt,
+            actions: found,
+            holdable: [...liveHoldableActions]
+          }, null, 2), 'utf8');
+        } catch (_) {}
+        broadcast('actions_sync', { ...actionsSyncInfo, holdable: [...liveHoldableActions] });
       }
     });
     req.end(Buffer.from([0, 0, 0, 0, 0]));
@@ -180,7 +207,16 @@ function tryFindStarDeckPassphrase() {
 }
 
 function loadConfig() {
-  const defaults = { host: '127.0.0.1', port: 2942, passphrase: '', discordToken: '', discordUserId: '' };
+  const defaults = {
+    host: '127.0.0.1',
+    port: 2942,
+    passphrase: '',
+    discordToken: '',
+    discordUserId: '',
+    weatherCity: '',
+    pttMode: 'continuous',
+    pttKey: 'F9'
+  };
   try {
     if (fs.existsSync(CONFIG_PATH)) {
       const parsed = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
@@ -196,12 +232,17 @@ function loadConfig() {
 
 function saveConfig(partial) {
   const current = loadConfig();
+  const validModes = new Set(['continuous', 'ptt_hold', 'ptt_toggle']);
+  const nextMode = typeof partial.pttMode === 'string' && validModes.has(partial.pttMode) ? partial.pttMode : (current.pttMode || 'continuous');
   const next = {
     host: (partial.host || current.host || '127.0.0.1').trim(),
     port: Number(partial.port) || current.port || 2942,
     passphrase: typeof partial.passphrase === 'string' ? partial.passphrase.trim() : current.passphrase,
     discordToken: typeof partial.discordToken === 'string' ? partial.discordToken.trim() : (current.discordToken || ''),
-    discordUserId: typeof partial.discordUserId === 'string' ? partial.discordUserId.trim() : (current.discordUserId || '')
+    discordUserId: typeof partial.discordUserId === 'string' ? partial.discordUserId.trim() : (current.discordUserId || ''),
+    weatherCity: typeof partial.weatherCity === 'string' ? partial.weatherCity.trim() : (current.weatherCity || ''),
+    pttMode: nextMode,
+    pttKey: typeof partial.pttKey === 'string' ? partial.pttKey.trim().toUpperCase() : (current.pttKey || 'F9')
   };
   fs.writeFileSync(CONFIG_PATH, JSON.stringify(next, null, 2), 'utf8');
   return next;
@@ -214,6 +255,7 @@ let cachedContractDetails = null;
 const sseClients = new Set();
 
 function broadcast(eventName, payload) {
+  if (sseClients.size === 0) return;
   const msg = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
   for (const res of sseClients) {
     try { res.write(msg); } catch (_) { sseClients.delete(res); }
@@ -227,7 +269,18 @@ const uexMarket = UexMarketService
   ? new UexMarketService((summary) => broadcast('market_sync', summary))
   : null;
 const scEncyclopedia = ScEncyclopediaService ? new ScEncyclopediaService() : null;
-const keySender = KeySender ? new KeySender() : null;
+const keySender = KeySender
+  ? new KeySender((pressed) => {
+      const hk = parseHotkeySpec(config.pttKey || 'F9');
+      broadcast('ptt_state', { pressed, mode: config.pttMode || 'continuous', key: hk.spec, label: hk.label });
+    })
+  : null;
+
+function applyPttConfig() {
+  if (!keySender) return;
+  const activeKey = (config.pttMode && config.pttMode !== 'continuous' && config.pttKey) ? config.pttKey : 'NONE';
+  keySender.setPttHotkey(activeKey).catch(() => {});
+}
 
 // Smart Emergency Space Brake (holds X and auto-releases at <= 2 m/s via live 20 Hz telemetry!)
 let brakeActive = false;
@@ -433,7 +486,7 @@ function connectGrpc() {
   });
 
   req.on('data', (chunk) => {
-    rxBuf = Buffer.concat([rxBuf, chunk]);
+    rxBuf = rxBuf.length ? Buffer.concat([rxBuf, chunk]) : chunk;
     while (rxBuf.length >= 5) {
       const compressed = rxBuf[0];
       const msgLen = rxBuf.readUInt32BE(1);
@@ -485,12 +538,11 @@ function connectGrpc() {
   });
 }
 
-// Local HTTP + SSE Server for the 2nd-monitor HUD
-const DEFAULT_WEATHER_CITY = 'Santo Domingo, Ecuador';
-const DEFAULT_WEATHER_LAT = -0.253;
-const DEFAULT_WEATHER_LON = -79.175;
+// Dynamic Weather Service (auto-detects user's real city by public IP or optional config.weatherCity)
 const WEATHER_TTL_MS = 10 * 60 * 1000;
-let weatherCache = { ts: 0, city: DEFAULT_WEATHER_CITY, data: null };
+const GEO_TTL_MS = 6 * 60 * 60 * 1000;
+const weatherCacheMap = new Map();
+let autoGeoCache = { ts: 0, city: '', lat: null, lon: null };
 
 function describeWeatherCode(code) {
   const c = Number(code);
@@ -507,9 +559,9 @@ function describeWeatherCode(code) {
   return { es: 'variable', en: 'variable' };
 }
 
-function fetchHttpsJson(url, timeoutMs = 8000) {
+function fetchHttpsJson(url, timeoutMs = 6500) {
   return new Promise((resolve, reject) => {
-    const req = https.get(url, { headers: { 'User-Agent': 'MonkeysVoice/1.0', 'Accept': 'application/json' } }, (res) => {
+    const req = https.get(url, { headers: { 'User-Agent': 'MonkeysVoice/2.1', 'Accept': 'application/json' } }, (res) => {
       if (res.statusCode && res.statusCode >= 400) {
         res.resume();
         return reject(new Error(`HTTP ${res.statusCode}`));
@@ -522,32 +574,69 @@ function fetchHttpsJson(url, timeoutMs = 8000) {
       });
     });
     req.on('error', reject);
-    req.setTimeout(timeoutMs, () => req.destroy(new Error('Timeout consultando clima')));
+    req.setTimeout(timeoutMs, () => req.destroy(new Error('Timeout consultando servicio externo')));
   });
+}
+
+async function detectLocalGeo() {
+  if (autoGeoCache.lat !== null && (Date.now() - autoGeoCache.ts) < GEO_TTL_MS) {
+    return autoGeoCache;
+  }
+  // Primary: ipwho.is (HTTPS, free, no API key)
+  try {
+    const d = await fetchHttpsJson('https://ipwho.is/', 5000);
+    if (d && d.success !== false && typeof d.latitude === 'number' && typeof d.longitude === 'number') {
+      const label = d.city ? (d.country ? `${d.city}, ${d.country}` : d.city) : (d.country || 'tu ubicación');
+      autoGeoCache = { ts: Date.now(), city: label, lat: d.latitude, lon: d.longitude };
+      return autoGeoCache;
+    }
+  } catch (_) {}
+  // Fallback: get.geojs.io
+  try {
+    const g = await fetchHttpsJson('https://get.geojs.io/v1/ip/geo.json', 5000);
+    const lat = Number(g && g.latitude);
+    const lon = Number(g && g.longitude);
+    if (Number.isFinite(lat) && Number.isFinite(lon)) {
+      const label = g.city ? (g.country ? `${g.city}, ${g.country}` : g.city) : (g.country || 'tu ubicación');
+      autoGeoCache = { ts: Date.now(), city: label, lat, lon };
+      return autoGeoCache;
+    }
+  } catch (_) {}
+  throw new Error('No pude detectar tu ubicación automáticamente');
+}
+
+async function geocodeCity(name) {
+  const geo = await fetchHttpsJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=1&language=es&format=json`, 6000);
+  const first = geo && Array.isArray(geo.results) ? geo.results[0] : null;
+  if (first && typeof first.latitude === 'number' && typeof first.longitude === 'number') {
+    return {
+      city: first.country ? `${first.name}, ${first.country}` : first.name,
+      lat: first.latitude,
+      lon: first.longitude
+    };
+  }
+  throw new Error(`No encontré la ciudad "${name}"`);
 }
 
 async function getLiveWeather(cityQuery) {
   const requested = String(cityQuery || '').trim();
-  const isDefault = !requested || /santo\s+domingo/i.test(requested);
-  if (isDefault && weatherCache.data && (Date.now() - weatherCache.ts) < WEATHER_TTL_MS) {
-    return weatherCache.data;
+  const configuredCity = String(config.weatherCity || '').trim();
+  const targetQuery = requested || configuredCity;
+  const cacheKey = (targetQuery || '__auto__').toLowerCase();
+  const cached = weatherCacheMap.get(cacheKey);
+  if (cached && (Date.now() - cached.ts) < WEATHER_TTL_MS) {
+    return cached.data;
   }
-  let lat = DEFAULT_WEATHER_LAT;
-  let lon = DEFAULT_WEATHER_LON;
-  let cityLabel = DEFAULT_WEATHER_CITY;
-  if (!isDefault) {
-    try {
-      const geo = await fetchHttpsJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(requested)}&count=1&language=es&format=json`);
-      const first = geo && Array.isArray(geo.results) ? geo.results[0] : null;
-      if (first && typeof first.latitude === 'number' && typeof first.longitude === 'number') {
-        lat = first.latitude;
-        lon = first.longitude;
-        cityLabel = first.country ? `${first.name}, ${first.country}` : first.name;
-      }
-    } catch (_) {}
+
+  let loc;
+  if (targetQuery) {
+    loc = await geocodeCity(targetQuery);
+  } else {
+    loc = await detectLocalGeo();
   }
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&timezone=America%2FGuayaquil`;
-  const raw = await fetchHttpsJson(url);
+
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto`;
+  const raw = await fetchHttpsJson(url, 6500);
   const cur = raw && raw.current ? raw.current : null;
   if (!cur || typeof cur.temperature_2m !== 'number') {
     throw new Error('Sin datos de temperatura disponibles');
@@ -555,7 +644,7 @@ async function getLiveWeather(cityQuery) {
   const desc = describeWeatherCode(cur.weather_code);
   const payload = {
     ok: true,
-    city: cityLabel,
+    city: loc.city,
     tempC: Math.round(cur.temperature_2m),
     tempExact: Number(cur.temperature_2m.toFixed(1)),
     feelsLikeC: typeof cur.apparent_temperature === 'number' ? Math.round(cur.apparent_temperature) : Math.round(cur.temperature_2m),
@@ -563,10 +652,13 @@ async function getLiveWeather(cityQuery) {
     windKmh: typeof cur.wind_speed_10m === 'number' ? Math.round(cur.wind_speed_10m) : null,
     conditionEs: desc.es,
     conditionEn: desc.en,
+    autoDetected: !targetQuery,
     updatedAt: new Date().toISOString()
   };
-  if (isDefault) {
-    weatherCache = { ts: Date.now(), city: cityLabel, data: payload };
+  weatherCacheMap.set(cacheKey, { ts: Date.now(), data: payload });
+  if (weatherCacheMap.size > 30) {
+    const firstKey = weatherCacheMap.keys().next().value;
+    weatherCacheMap.delete(firstKey);
   }
   return payload;
 }
@@ -602,7 +694,7 @@ const server = http.createServer((req, res) => {
 
   if (req.method === 'GET' && req.url === '/api/actions') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ ...actionsSyncInfo, actions: [...liveActions] }));
+    res.end(JSON.stringify({ ...actionsSyncInfo, actions: [...liveActions], holdable: [...liveHoldableActions] }));
     return;
   }
 
@@ -620,7 +712,9 @@ const server = http.createServer((req, res) => {
       'Connection': 'keep-alive'
     });
     res.write(`event: status\ndata: ${JSON.stringify(lastStatus)}\n\n`);
-    res.write(`event: actions_sync\ndata: ${JSON.stringify(actionsSyncInfo)}\n\n`);
+    res.write(`event: actions_sync\ndata: ${JSON.stringify({ ...actionsSyncInfo, holdable: [...liveHoldableActions] })}\n\n`);
+    const hkInit = parseHotkeySpec(config.pttKey || 'F9');
+    res.write(`event: ptt_config\ndata: ${JSON.stringify({ mode: config.pttMode || 'continuous', key: hkInit.spec, label: hkInit.label })}\n\n`);
     if (discordMusic) res.write(`event: discord_status\ndata: ${JSON.stringify(discordMusic.getStatus())}\n\n`);
     if (uexMarket) res.write(`event: market_sync\ndata: ${JSON.stringify(uexMarket.getSummary())}\n\n`);
     if (lastFrame) res.write(`event: telemetry\ndata: ${JSON.stringify(lastFrame)}\n\n`);
@@ -630,14 +724,42 @@ const server = http.createServer((req, res) => {
   }
 
   if (req.method === 'GET' && req.url === '/api/config') {
+    const hk = parseHotkeySpec(config.pttKey || 'F9');
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({
       host: config.host,
       port: config.port,
       hasPassphrase: Boolean(config.passphrase),
       hasDiscordToken: Boolean(config.discordToken),
-      discordUserId: config.discordUserId || ''
+      discordUserId: config.discordUserId || '',
+      weatherCity: config.weatherCity || '',
+      detectedCity: autoGeoCache.city || '',
+      pttMode: config.pttMode || 'continuous',
+      pttKey: hk.spec === 'NONE' ? 'F9' : hk.spec,
+      pttKeyLabel: hk.spec === 'NONE' ? 'F9' : hk.label
     }));
+    return;
+  }
+
+  if (req.method === 'POST' && req.url === '/api/ptt/capture') {
+    if (!keySender) {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ ok: false, error: 'Módulo de teclas no disponible.' }));
+    }
+    keySender.captureNextHotkey(10000).then((r) => {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(r || { ok: false, status: 'TIMEOUT' }));
+    }).catch(() => {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, status: 'ERROR' }));
+    });
+    return;
+  }
+
+  if (req.method === 'POST' && req.url === '/api/ptt/cancel-capture') {
+    if (keySender) keySender.cancelCapture().catch(() => {});
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: true }));
     return;
   }
 
@@ -649,17 +771,31 @@ const server = http.createServer((req, res) => {
         const parsed = JSON.parse(body || '{}');
         const prevToken = config.discordToken;
         const prevUser = config.discordUserId;
+        const prevWeather = config.weatherCity;
+        const prevPttMode = config.pttMode;
+        const prevPttKey = config.pttKey;
         config = saveConfig(parsed);
         if (typeof parsed.passphrase === 'string' || parsed.host || parsed.port) connectGrpc();
+        if (config.weatherCity !== prevWeather) weatherCacheMap.clear();
+        if (config.pttMode !== prevPttMode || config.pttKey !== prevPttKey) {
+          applyPttConfig();
+          const hkNow = parseHotkeySpec(config.pttKey || 'F9');
+          broadcast('ptt_config', { mode: config.pttMode, key: hkNow.spec, label: hkNow.label });
+        }
         let discordSt = discordMusic ? discordMusic.getStatus() : null;
         if (discordMusic && (config.discordToken !== prevToken || config.discordUserId !== prevUser || typeof parsed.discordToken === 'string')) {
           discordSt = await discordMusic.connect(config);
         }
+        const hkOut = parseHotkeySpec(config.pttKey || 'F9');
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({
           ok: true,
           hasPassphrase: Boolean(config.passphrase),
           hasDiscordToken: Boolean(config.discordToken),
+          weatherCity: config.weatherCity || '',
+          pttMode: config.pttMode,
+          pttKey: hkOut.spec === 'NONE' ? 'F9' : hkOut.spec,
+          pttKeyLabel: hkOut.spec === 'NONE' ? 'F9' : hkOut.label,
           discord: discordSt
         }));
       } catch (e) {
@@ -849,6 +985,52 @@ const server = http.createServer((req, res) => {
           : (action === 'stop' ? await stopTargetScan(false) : await startTargetScan(holdMs));
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify(r));
+      } catch (e) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: 'JSON inválido' }));
+      }
+    });
+    return;
+  }
+
+  if (req.method === 'POST' && req.url === '/api/countermeasures') {
+    let body = '';
+    req.on('data', (c) => { body += c; if (body.length > 1024) req.destroy(); });
+    req.on('end', async () => {
+      try {
+        if (!keySender) {
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ ok: false, error: 'Módulo de teclas no disponible.' }));
+        }
+        const { type = 'decoy', count = 1 } = JSON.parse(body || '{}');
+        const safeCount = Math.max(1, Math.min(5, Math.round(Number(count) || 1)));
+        const cms = lastFrame && lastFrame.weapons && Array.isArray(lastFrame.weapons.countermeasures)
+          ? lastFrame.weapons.countermeasures
+          : [];
+        const decoyObj = cms.find(c => c.type === 1);
+        const noiseObj = cms.find(c => c.type === 2);
+        const decoyLeft = decoyObj ? decoyObj.amount : null;
+        const noiseLeft = noiseObj ? noiseObj.amount : null;
+
+        let ok = false;
+        let keys = 'H';
+        if (type === 'both') {
+          const r1 = await keySender.sendPowerKey({ key: 'DECOY', alt: false, count: safeCount, holdMs: 55 });
+          await new Promise(r => setTimeout(r, 70));
+          const r2 = await keySender.sendPowerKey({ key: 'NOISE', alt: false, count: 1, holdMs: 55 });
+          ok = Boolean((r1 && r1.ok) || (r2 && r2.ok));
+          keys = safeCount > 1 ? `H×${safeCount} + J` : 'H + J';
+        } else if (type === 'noise') {
+          const r = await keySender.sendPowerKey({ key: 'NOISE', alt: false, count: safeCount, holdMs: 55 });
+          ok = Boolean(r && r.ok);
+          keys = safeCount > 1 ? `J×${safeCount}` : 'J';
+        } else {
+          const r = await keySender.sendPowerKey({ key: 'DECOY', alt: false, count: safeCount, holdMs: 55 });
+          ok = Boolean(r && r.ok);
+          keys = safeCount > 1 ? `H×${safeCount}` : 'H';
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok, type, count: safeCount, keys, decoyLeft, noiseLeft }));
       } catch (e) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: false, error: 'JSON inválido' }));
@@ -1114,5 +1296,10 @@ server.listen(HTTP_PORT, '127.0.0.1', () => {
   }
   if (keySender) {
     keySender.start();
+    applyPttConfig();
+  }
+  // Pre-warm dynamic geolocation in background so first weather query is instant
+  if (!config.weatherCity) {
+    detectLocalGeo().catch(() => {});
   }
 });
