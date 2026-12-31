@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Star Citizen · Monitor Táctico de Telemetría</title>
+<style>
+  :root {
+    --bg: #050a12;
+    --panel: #0a1424;
+    --panel-2: #0e1c33;
+    --border: #1a3558;
+    --border-hi: #2d6aa3;
+    --text: #e6f2ff;
+    --muted: #7ea0c4;
+    --cyan: #22d3ee;
+    --green: #22c55e;
+    --lime: #84cc16;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --purple: #a855f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; width: 100%; overflow: hidden;
+    background: radial-gradient(circle at 50% 0%, #0b1b33 0%, var(--bg) 65%);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    user-select: none;
+  }
+  .app {
+    display: grid;
+    grid-template-rows: 58px 1fr 1fr;
+    gap: 10px;
+    height: 100vh;
+    padding: 10px 14px 12px;
+  }
+  /* Header */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(90deg, rgba(12,26,48,0.95), rgba(8,18,34,0.95));
+    border: 1px solid var(--border);
+    border-bottom: 2px solid var(--cyan);
+    border-radius: 8px;
+    padding: 0 16px;
+    gap: 14px;
+  }
+  .ship-id { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+  .ship-name { font-size: 22px; font-weight: 800; letter-spacing: 0.6px; color: #fff; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ship-mfg { font-size: 12px; font-weight: 600; color: var(--cyan); letter-spacing: 1px; text-transform: uppercase; }
+  .badges { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+  .badge {
+    font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 5px;
+    border: 1px solid var(--border-hi); background: rgba(18,40,70,0.7); letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .badge.scm { border-color: var(--red); color: #fca5a5; background: rgba(239,68,68,0.16); }
+  .badge.nav { border-color: var(--cyan); color: #a5f3fc; background: rgba(34,211,238,0.16); }
+  .badge.stealth { border-color: var(--purple); color: #d8b4fe; background: rgba(168,85,247,0.18); }
+  .badge.live { border-color: var(--green); color: #86efac; background: rgba(34,197,94,0.16); }
+  .badge.wait { border-color: var(--amber); color: #fde68a; background: rgba(245,158,11,0.16); }
+  .badge.demo { border-color: var(--purple); color: #e9d5ff; background: rgba(168,85,247,0.2); }
+  .badge.err { border-color: var(--red); color: #fecaca; background: rgba(239,68,68,0.22); }
+  .btn {
+    cursor: pointer; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 5px;
+    border: 1px solid var(--border-hi); background: var(--panel-2); color: var(--text);
+    transition: all .15s;
+  }
+  .btn:hover { border-color: var(--cyan); color: var(--cyan); }
+  .btn.active { background: rgba(168,85,247,0.28); border-color: var(--purple); color: #f3e8ff; }
+  .btn.mic-on { background: rgba(34,197,94,0.25); border-color: var(--green); color: #86efac; animation: pulseG 1.4s infinite alternate; }
+  @keyframes pulseG { from { box-shadow: 0 0 4px rgba(34,197,94,0.3); } to { box-shadow: 0 0 14px rgba(34,197,94,0.85); } }
+  .voice-toast {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    background: rgba(6,16,32,0.96); border: 1px solid var(--cyan); border-radius: 8px;
+    padding: 9px 18px; font-size: 13px; font-weight: 700; color: #e6f2ff;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.75); z-index: 60;
+    display: none; align-items: center; gap: 10px; max-width: 82vw;
+  }
+  .voice-toast.show { display: flex; }
+  .cmd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: 330px; overflow-y: auto; padding-right: 4px; }
+  .cmd-item { background: #071122; border: 1px solid var(--border); border-radius: 5px; padding: 6px 8px; font-size: 12px; }
+  .cmd-item strong { color: var(--cyan); display: block; margin-bottom: 2px; }
+  .cmd-item span { color: var(--muted); font-size: 11px; }
+
+  /* Grid Rows */
+  .row { display: grid; grid-template-columns: 1.15fr 1.15fr 1fr; gap: 10px; min-height: 0; }
+  .panel {
+    background: linear-gradient(180deg, rgba(12,24,44,0.92) 0%, rgba(8,16,30,0.96) 100%);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 10px;
+    min-height: 0; overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(56,189,248,0.08);
+  }
+  .panel-hdr {
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid rgba(45,106,163,0.45);
+    padding-bottom: 6px;
+  }
+  .panel-title { font-size: 13px; font-weight: 800; letter-spacing: 1.2px; color: var(--cyan); text-transform: uppercase; }
+  .panel-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+  /* Bars & Gauges */
+  .bar-group { display: flex; flex-direction: column; gap: 4px; }
+  .bar-lbl { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
+  .bar-val { font-family: Consolas, monospace; font-size: 14px; }
+  .bar-track { height: 14px; background: #07101f; border: 1px solid #1e3a5f; border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; transition: width .12s linear, background-color .2s; border-radius: 3px; }
+  .bar-track.lg { height: 18px; }
+
+  /* Hull + Shield Diagram */
+  .hull-shield-wrap { display: grid; grid-template-columns: 205px 1fr; gap: 12px; align-items: center; flex: 1; min-height: 0; }
+  .shield-svg-box { width: 205px; height: 205px; display: flex; align-items: center; justify-content: center; }
+  .shield-stats { display: flex; flex-direction: column; gap: 9px; }
+  .quad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .mini-card {
+    background: rgba(6,14,26,0.75); border: 1px solid var(--border); border-radius: 6px;
+    padding: 6px 8px; display: flex; flex-direction: column; gap: 2px;
+  }
+  .mini-k { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.4px; }
+  .mini-v { font-size: 17px; font-weight: 800; font-family: Consolas, monospace; }
+
+  /* Instruments grid */
+  .inst-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .qt-box {
+    background: rgba(6,16,32,0.8); border: 1px solid var(--border); border-radius: 6px;
+    padding: 8px 10px; display: flex; flex-direction: column; gap: 5px;
+  }
+
+  /* Annunciators & Components */
+  .alarm-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .alarm {
+    text-align: center; font-size: 12px; font-weight: 800; letter-spacing: 0.8px;
+    padding: 7px 4px; border-radius: 5px;
+    background: rgba(10,18,32,0.9); border: 1px solid #1c314e; color: #476282;
+  }
+  .alarm.minor { border-color: var(--amber); color: #fde68a; background: rgba(245,158,11,0.2); }
+  .alarm.major { border-color: var(--red); color: #fff; background: rgba(239,68,68,0.45); animation: pulse 0.55s infinite alternate; }
+  @keyframes pulse { from { box-shadow: 0 0 4px rgba(239,68,68,0.4); } to { box-shadow: 0 0 18px rgba(239,68,68,0.95); } }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex: 1; }
+  .comp {
+    background: rgba(7,15,28,0.85); border: 1px solid var(--border); border-radius: 6px;
+    padding: 6px 8px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; font-weight: 700;
+  }
+  .led { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .led.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .led.off { background: #334155; }
+  .led.warn { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  .led.crit { background: var(--red); box-shadow: 0 0 10px var(--red); animation: pulse 0.6s infinite alternate; }
+
+  /* Weapons */
+  .cm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cm-card {
+    background: rgba(7,16,30,0.9); border: 1px solid var(--border-hi); border-radius: 7px;
+    padding: 7px 10px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .cm-num { font-size: 24px; font-weight: 900; font-family: Consolas, monospace; color: var(--amber); }
+  .wpn-list { display: flex; flex-direction: column; gap: 5px; overflow-y: auto; flex: 1; padding-right: 2px; }
+  .wpn-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: rgba(8,18,34,0.8); border: 1px solid var(--border); border-radius: 5px;
+    padding: 5px 8px; font-size: 12px;
+  }
+  .wpn-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pill { font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 4px; }
+  .pill.ok { background: rgba(34,197,94,0.2); color: #86efac; border: 1px solid rgba(34,197,94,0.5); }
+  .pill.off { background: rgba(100,116,139,0.2); color: #94a3b8; border: 1px solid #475569; }
+  .pill.act { background: rgba(34,211,238,0.18); color: #67e8f9; border: 1px solid rgba(34,211,238,0.5); }
+
+  /* Flight Switches Grid */
+  .sw-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .sw {
+    background: rgba(7,15,28,0.85); border: 1px solid var(--border); border-radius: 6px;
+    padding: 6px 8px; display: flex; flex-direction: column; gap: 2px;
+  }
+  .sw .sw-k { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .sw .sw-v { font-size: 13px; font-weight: 800; }
+  .sw.on { border-color: rgba(34,197,94,0.55); }
+  .sw.on .sw-v { color: #86efac; }
+  .sw.warn { border-color: rgba(245,158,11,0.65); }
+  .sw.warn .sw-v { color: #fde68a; }
+
+  /* Pilot & Contract */
+  .vitals-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .contract-box {
+    background: rgba(7,16,30,0.85); border: 1px solid var(--border); border-left: 3px solid var(--cyan);
+    border-radius: 6px; padding: 7px 10px; font-size: 12px; display: flex; flex-direction: column; gap: 3px;
+  }
+  .status-banner {
+    font-size: 12px; color: #fde68a; background: rgba(245,158,11,0.12);
+    border: 1px solid rgba(245,158,11,0.45); border-radius: 6px; padding: 6px 10px;
+    display: none;
+  }
+  .status-banner.show { display: block; }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(2,6,14,0.82);
+    display: none; align-items: center; justify-content: center; z-index: 50;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 480px; background: var(--panel); border: 1px solid var(--cyan); border-radius: 10px;
+    padding: 18px 20px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.75);
+  }
+  .modal h3 { font-size: 16px; color: var(--cyan); }
+  .modal p { font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .modal input {
+    width: 100%; padding: 9px 11px; border-radius: 6px; font-size: 14px; font-family: Consolas, monospace;
+    background: #060e1b; border: 1px solid var(--border-hi); color: #fff;
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="ship-id">
+      <div class="ship-name" id="ship-name">ESPERANDO NAVE · STAR CITIZEN</div>
+      <div class="ship-mfg" id="ship-mfg">TELEMETRÍA LOCAL 127.0.0.1:2942</div>
+    </div>
+    <div class="badges">
+      <span class="badge" id="loc-badge">UBICACIÓN: —</span>
+      <span class="badge" id="mode-badge">MODO: —</span>
+      <span class="badge wait" id="conn-badge">ESPERANDO SC</span>
+      <button class="btn" id="voice-btn" onclick="toggleVoice()">🎙 IA Nave: OFF</button>
+      <button class="btn" onclick="openCmds()">📋 Comandos</button>
+      <button class="btn" id="demo-btn" onclick="toggleDemo()">▶ Simulación</button>
+      <button class="btn" onclick="openCfg()">⚙ Telemetría</button>
+    </div>
+  </header>
+
+  <!-- ROW 1: HULL & SHIELDS | FUEL & FLIGHT | COMPONENTS & ALERTS -->
+  <section class="row">
+    <!-- PANEL 1: HULL & SHIELDS -->
+    <div class="panel">
+      <div class="panel-hdr">
+        <span class="panel-title">Casco y Escudos</span>
+        <span class="panel-sub" id="shield-type-lbl">Sin datos</span>
+      </div>
+      <div id="status-banner" class="status-banner"></div>
+      <div class="hull-shield-wrap">
+        <div class="shield-svg-box">
+          <svg id="shield-svg" viewBox="0 0 200 200" width="200" height="200">
+            <!-- Outer shield arcs -->
+            <path id="arc-front" d="M 46 46 A 76 76 0 0 1 154 46" fill="none" stroke="#22d3ee" stroke-width="12" stroke-linecap="round" opacity="0.25" />
+            <path id="arc-right" d="M 154 46 A 76 76 0 0 1 154 154" fill="none" stroke="#22d3ee" stroke-width="12" stroke-linecap="round" opacity="0.25" />
+            <path id="arc-back"  d="M 154 154 A 76 76 0 0 1 46 154" fill="none" stroke="#22d3ee" stroke-width="12" stroke-linecap="round" opacity="0.25" />
+            <path id="arc-left"  d="M 46 154 A 76 76 0 0 1 46 46" fill="none" stroke="#22d3ee" stroke-width="12" stroke-linecap="round" opacity="0.25" />
+            <circle id="arc-bubble" cx="100" cy="100" r="76" fill="none" stroke="#22d3ee" stroke-width="12" opacity="0" />
+            <!-- Ship silhouette -->
+            <polygon id="ship-hull-poly" points="100,46 122,86 144,116 120,124 114,148 100,140 86,148 80,124 56,116 78,86"
+              fill="#153252" stroke="#60a5fa" stroke-width="2" />
+            <!-- Face labels -->
+            <text id="lbl-f" x="100" y="18" text-anchor="middle" fill="#e6f2ff" font-size="13" font-weight="800">—</text>
+            <text id="lbl-b" x="100" y="196" text-anchor="middle" fill="#e6f2ff" font-size="13" font-weight="800">—</text>
+            <text id="lbl-l" x="14" y="104" text-anchor="start" fill="#e6f2ff" font-size="13" font-weight="800">—</text>
+            <text id="lbl-r" x="186" y="104" text-anchor="end" fill="#e6f2ff" font-size="13" font-weight="800">—</text>
+            <text id="lbl-hull-ctr" x="100" y="114" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="900">—%</text>
+          </svg>
+        </div>
+        <div class="shield-stats">
+          <div class="bar-group">
+            <div class="bar-lbl"><span>VIDA DEL CASCO</span><span class="bar-val" id="val-hull">—</span></div>
+            <div class="bar-track lg"><div class="bar-fill" id="bar-hull" style="width:0%;background:var(--green)"></div></div>
+          </div>
+          <div class="bar-group">
+            <div class="bar-lbl"><span>ESCUDO GLOBAL</span><span class="bar-val" id="val-shld">—</span></div>
+            <div class="bar-track lg"><div class="bar-fill" id="bar-shld" style="width:0%;background:var(--cyan)"></div></div>
+          </div>
+          <div class="quad-grid">
+            <div class="mini-card"><span class="mini-k">Frente</span><span class="mini-v" id="q-f">—</span></div>
+            <div class="mini-card"><span class="mini-k">Atrás</span><span class="mini-v" id="q-b">—</span></div>
+            <div class="mini-card"><span class="mini-k">Izquierda</span><span class="mini-v" id="q-l">—</span></div>
+            <div class="mini-card"><span class="mini-k">Derecha</span><span class="mini-v" id="q-r">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 2: FUEL & PROPULSION -->
+    <div class="panel">
+      <div class="panel-hdr">
+        <span class="panel-title">Combustibles y Vuelo</span>
+        <span class="panel-sub" id="role-lbl">Asiento: —</span>
+      </div>
+      <div class="bar-group">
+        <div class="bar-lbl"><span>HIDRÓGENO (H₂)</span><span class="bar-val" id="val-h2">—</span></div>
+        <div class="bar-track lg"><div class="bar-fill" id="bar-h2" style="width:0%;background:var(--cyan)"></div></div>
+      </div>
+      <div class="bar-group">
+        <div class="bar-lbl"><span>COMBUSTIBLE QUANTUM (QT)</span><span class="bar-val" id="val-qt">—</span></div>
+        <div class="bar-track lg"><div class="bar-fill" id="bar-qt" style="width:0%;background:var(--purple)"></div></div>
+      </div>
+      <div class="bar-group">
+        <div class="bar-lbl"><span>BOOST / AFTERBURNER</span><span class="bar-val" id="val-boost">—</span></div>
+        <div class="bar-track"><div class="bar-fill" id="bar-boost" style="width:0%;background:var(--amber)"></div></div>
+      </div>
+      <div class="inst-grid">
+        <div class="mini-card"><span class="mini-k">Velocidad</span><span class="mini-v" id="val-spd">—</span></div>
+        <div class="mini-card"><span class="mini-k">Altitud</span><span class="mini-v" id="val-alt">—</span></div>
+        <div class="mini-card"><span class="mini-k">Rumbo</span><span class="mini-v" id="val-hdg">—</span></div>
+        <div class="mini-card"><span class="mini-k">Fuerza G</span><span class="mini-v" id="val-g">—</span></div>
+      </div>
+      <div class="qt-box">
+        <div class="bar-lbl" style="font-size:12px;">
+          <span id="qt-state-lbl">MOTOR QUANTUM: —</span>
+          <span class="bar-val" style="font-size:12px;" id="qt-eta">—</span>
+        </div>
+        <div class="bar-track" style="height:10px;"><div class="bar-fill" id="bar-qt-prog" style="width:0%;background:var(--cyan)"></div></div>
+      </div>
+    </div>
+
+    <!-- PANEL 3: COMPONENTS & WARNINGS -->
+    <div class="panel">
+      <div class="panel-hdr">
+        <span class="panel-title">Componentes y Alertas</span>
+        <span class="panel-sub" id="ann-summary">Panel Anunciador</span>
+      </div>
+      <div class="alarm-strip">
+        <div class="alarm" id="al-hit">IMPACTO</div>
+        <div class="alarm" id="al-misl">MISIL</div>
+        <div class="alarm" id="al-prox">PROXIMIDAD</div>
+      </div>
+      <div class="comp-grid" id="comp-grid">
+        <div class="comp"><span>Reactores</span><span class="led off" id="led-pwr"></span></div>
+        <div class="comp"><span>Motores</span><span class="led off" id="led-thr"></span></div>
+        <div class="comp"><span>Armas</span><span class="led off" id="led-wpn"></span></div>
+        <div class="comp"><span>Gen. Escudo</span><span class="led off" id="led-shld"></span></div>
+        <div class="comp"><span>Emisores</span><span class="led off" id="led-emit"></span></div>
+        <div class="comp"><span>Refrigerac.</span><span class="led off" id="led-cool"></span></div>
+        <div class="comp"><span>Sensores</span><span class="led off" id="led-radr"></span></div>
+        <div class="comp"><span>Quantum Drv</span><span class="led off" id="led-qdrv"></span></div>
+        <div class="comp"><span>Sop. Vital</span><span class="led off" id="led-life"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROW 2: WEAPONS & CM | FLIGHT SYSTEMS | PILOT & PERFORMANCE -->
+  <section class="row">
+    <!-- PANEL 4: WEAPONS & COUNTERMEASURES -->
+    <div class="panel">
+      <div class="panel-hdr">
+        <span class="panel-title">Armas y Contramedidas</span>
+        <span class="panel-sub" id="wpn-preset">Grupo: —</span>
+      </div>
+      <div class="cm-row">
+        <div class="cm-card">
+          <div><div class="mini-k">Señuelos (Decoy)</div><div style="font-size:11px;color:var(--muted)">Contra misiles IR</div></div>
+          <div class="cm-num" id="cm-decoy">—</div>
+        </div>
+        <div class="cm-card">
+          <div><div class="mini-k">Nube Noise (Chaff)</div><div style="font-size:11px;color:var(--muted)">Rompe radar</div></div>
+          <div class="cm-num" id="cm-noise" style="color:var(--cyan)">—</div>
+        </div>
+      </div>
+      <div class="badges" style="flex-wrap:wrap;" id="wpn-flags">
+        <span class="pill off" id="flg-stagger">ALTERNADO: OFF</span>
+        <span class="pill off" id="flg-gimbal">GIMBAL: LIBRE</span>
+        <span class="pill off" id="flg-pip">PIP: LEAD</span>
+        <span class="pill off" id="flg-prec">PRECISIÓN: OFF</span>
+      </div>
+      <div class="wpn-list" id="wpn-list">
+        <div class="wpn-row"><span class="wpn-name" style="color:var(--muted)">Sin armas detectadas aún</span></div>
+      </div>
+    </div>
+
+    <!-- PANEL 5: FLIGHT CONTROLS & SHIP STATE -->
+    <div class="panel">
+      <div class="panel-hdr">
+        <span class="panel-title">Sistemas de Nave e IFCS</span>
+        <span class="panel-sub" id="landed-lbl">—</span>
+      </div>
+      <div class="sw-grid">
+        <div class="sw" id="sw-coupled"><span class="sw-k">IFCS</span><span class="sw-v">—</span></div>
+        <div class="sw" id="sw-esp"><span class="sw-k">ESP (Puntería)</span><span class="sw-v">—</span></div>
+        <div class="sw" id="sw-gsafe"><span class="sw-k">G-Safe</span><span class="sw-v">—</span></div>
+        <div class="sw" id="sw-cruise"><span class="sw-k">Crucero</span><span class="sw-v">—</span></div>
+        <div class="sw" id="sw-limit"><span class="sw-k">Limitador</span><span class="sw-v">—</span></div>
+        <div class="sw" id="sw-gear"><span class="sw-k">Tren Aterrizaje</span><span class="sw-v">—</span></div>
+        <div class="sw" id="sw-vtol"><span class="sw-k">VTOL</span><span class="sw-v">—</span></div>
+        <div class="sw" id="sw-doors"><span class="sw-k">Puertas</span><span class="sw-v">—</span></div>
+        <div class="sw" id="sw-lights"><span class="sw-k">Luces / NVG</span><span class="sw-v">—</span></div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:auto;line-height:1.35;">
+        Nota API CIG 5.0: muestra vida real del casco, escudos, H₂, Quantum, componentes, armas activas y cargas Decoy/Noise. El conteo exacto de balas por cargador y el peso de carga aún no los publica la API oficial.
+      </div>
+    </div>
+
+    <!-- PANEL 6: PILOT VITALS, CONTRACT & PERF -->
+    <div class="panel">
+      <div class="panel-hdr">
+        <span class="panel-title">Piloto y Contrato</span>
+        <span class="panel-sub" id="uec-lbl">aUEC: —</span>
+      </div>
+      <div class="vitals-grid">
+        <div class="bar-group">
+          <div class="bar-lbl" style="font-size:12px;"><span>SALUD PILOTO</span><span class="bar-val" style="font-size:12px;" id="v-hp">—</span></div>
+          <div class="bar-track" style="height:10px;"><div class="bar-fill" id="b-hp" style="width:0%;background:var(--green)"></div></div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-lbl" style="font-size:12px;"><span>OXÍGENO</span><span class="bar-val" style="font-size:12px;" id="v-o2">—</span></div>
+          <div class="bar-track" style="height:10px;"><div class="bar-fill" id="b-o2" style="width:0%;background:var(--cyan)"></div></div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-lbl" style="font-size:12px;"><span>HIDRATACIÓN</span><span class="bar-val" style="font-size:12px;" id="v-thirst">—</span></div>
+          <div class="bar-track" style="height:10px;"><div class="bar-fill" id="b-thirst" style="width:0%;background:#38bdf8"></div></div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-lbl" style="font-size:12px;"><span>HAMBRE</span><span class="bar-val" style="font-size:12px;" id="v-hunger">—</span></div>
+          <div class="bar-track" style="height:10px;"><div class="bar-fill" id="b-hunger" style="width:0%;background:var(--lime)"></div></div>
+        </div>
+      </div>
+      <div class="inst-grid" style="grid-template-columns:repeat(3,1fr);">
+        <div class="mini-card"><span class="mini-k">Pulso</span><span class="mini-v" style="font-size:15px" id="v-bpm">—</span></div>
+        <div class="mini-card"><span class="mini-k">Temp Ext.</span><span class="mini-v" style="font-size:15px" id="v-temp">—</span></div>
+        <div class="mini-card"><span class="mini-k">CrimeStat</span><span class="mini-v" style="font-size:15px" id="v-cs">0</span></div>
+      </div>
+      <div class="contract-box" id="contract-box">
+        <div style="font-weight:800;color:var(--cyan)" id="c-title">Sin contrato activo</div>
+        <div style="color:var(--muted)" id="c-obj">Acepta o sigue un contrato en el mobiGlas para verlo aquí.</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:auto;" id="perf-line">
+        <span>FPS: — · Ping: — · VRAM: —</span>
+        <span id="player-lbl">Piloto: —</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- VOICE TOAST -->
+<div class="voice-toast" id="voice-toast">
+  <span style="color:var(--cyan)">🎙</span>
+  <span id="voice-toast-txt">Listo para escuchar...</span>
+</div>
+
+<!-- VOICE COMMANDS MODAL -->
+<div class="modal-bg" id="cmds-modal">
+  <div class="modal" style="width:680px;">
+    <h3>🎙 Asistente de Voz de la Nave (Español · 100% Gratis)</h3>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--text);background:#071122;padding:8px 12px;border-radius:6px;border:1px solid var(--border);">
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+        <input id="chk-wake" type="checkbox" checked onchange="saveVoicePrefs()" />
+        Exigir palabra clave (<strong>"Nave"</strong> o <strong>"Computadora"</strong>) — evita disparos en Discord
+      </label>
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+        <input id="chk-tts" type="checkbox" checked onchange="saveVoicePrefs()" />
+        Respuesta hablada (TTS)
+      </label>
+    </div>
+    <div class="cmd-grid">
+      <div class="cmd-item"><strong>"Nave, estado de la nave"</strong><span>Lee casco, escudos, H₂ y Quantum en vivo</span></div>
+      <div class="cmd-item"><strong>"Nave, velocidad" / "combustible"</strong><span>Informa velocidad, modo y reservas</span></div>
+      <div class="cmd-item"><strong>"Nave, pedir hangar"</strong><span>Solicita aterrizaje al control aéreo (ATC)</span></div>
+      <div class="cmd-item"><strong>"Nave, tren de aterrizaje"</strong><span>Baja o sube el tren (o "aterrizaje automático")</span></div>
+      <div class="cmd-item"><strong>"Nave, modo combate / sigilo"</strong><span>Cambia a SCM o Sigilo</span></div>
+      <div class="cmd-item"><strong>"Nave, modo quantum / saltar"</strong><span>Cambia a NAV o inicia salto cuántico</span></div>
+      <div class="cmd-item"><strong>"Nave, encender / apagar escudos"</strong><span>Control inteligente de escudos</span></div>
+      <div class="cmd-item"><strong>"Nave, encender / apagar armas"</strong><span>Activa o apaga armas de la nave</span></div>
+      <div class="cmd-item"><strong>"Nave, encender / apagar motores"</strong><span>Activa o apaga propulsores / nave</span></div>
+      <div class="cmd-item"><strong>"Nave, luces / visión nocturna"</strong><span>Enciende/apaga luces exteriores o NVG</span></div>
+      <div class="cmd-item"><strong>"Nave, abrir / bloquear puertas"</strong><span>Control de compuertas y seguros</span></div>
+      <div class="cmd-item"><strong>"Nave, crucero / desacoplar / vtol"</strong><span>Sistemas de vuelo IFCS y VTOL</span></div>
+      <div class="cmd-item"><strong>"Nave, lanzar señuelos / noise"</strong><span>Dispara contramedidas Decoy (H) o Noise (J)</span></div>
+      <div class="cmd-item"><strong>"Nave, fijar hostil / escanear"</strong><span>Fija enemigo cercano (5) o lanza ping radar</span></div>
+      <div class="cmd-item"><strong>"Nave, gimbal / disparo alternado"</strong><span>Alterna gimbal, disparo alternado o mira Lead/Lag</span></div>
+      <div class="cmd-item"><strong>"Nave, dónde estoy"</strong><span>Dice tu sistema, estación y zona armisticio</span></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="speak('Sistemas de voz de la nave en línea, comandante. Listo para recibir órdenes.')">🔊 Probar Voz</button>
+      <button class="btn" style="border-color:var(--cyan);color:var(--cyan)" onclick="closeCmds()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIG MODAL -->
+<div class="modal-bg" id="cfg-modal">
+  <div class="modal">
+    <h3>⚙ Configurar Telemetría de Star Citizen</h3>
+    <p>En Star Citizen entra a <strong>Opciones → Comms, FOIP y Telemetría</strong>, activa <strong>Game Telemetry</strong> y copia la <strong>Passphrase</strong> aquí abajo (se guarda localmente en tu PC):</p>
+    <input id="inp-pass" type="text" placeholder="Pega aquí tu Passphrase de Star Citizen..." autocomplete="off" />
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
+      <input id="inp-host" type="text" value="127.0.0.1" placeholder="Host" />
+      <input id="inp-port" type="number" value="2942" placeholder="Puerto" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeCfg()">Cancelar</button>
+      <button class="btn" style="border-color:var(--green);color:#86efac" onclick="saveCfg()">Guardar y Conectar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let demoMode = false;
+let demoTimer = null;
+let demoTick = 0;
+let latestFrame = null;
+
+function pct(v) { return Math.max(0, Math.min(100, Math.round((v || 0) * 100))); }
+function colorForRatio(r) {
+  if (r <= 0.25) return 'var(--red)';
+  if (r <= 0.55) return 'var(--amber)';
+  return 'var(--green)';
+}
+function shieldColor(r) {
+  if (r <= 0.25) return '#ef4444';
+  if (r <= 0.55) return '#f59e0b';
+  return '#22d3ee';
+}
+
+function setLed(id, powered, annState) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = 'led';
+  if (annState === 5 || annState === 6) el.classList.add('crit');
+  else if (annState === 3 || annState === 4) el.classList.add('warn');
+  else if (powered === false || annState === 2) el.classList.add('off');
+  else if (powered === true || annState === 1) el.classList.add('on');
+  else el.classList.add('off');
+}
+
+function setAlarm(id, annState) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = 'alarm';
+  if (annState === 5 || annState === 6) el.classList.add('major');
+  else if (annState === 3 || annState === 4) el.classList.add('minor');
+}
+
+function setSwitch(id, text, cls) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = 'sw' + (cls ? ' ' + cls : '');
+  el.querySelector('.sw-v').textContent = text;
+}
+
+function deployLabel(v) {
+  return ['—', 'RETRAÍDO', 'BAJANDO', 'DESPLEGADO', 'SUBIENDO'][v || 0] || '—';
+}
+
+function renderFrame(f) {
+  if (!f) return;
+  latestFrame = f;
+  const v = f.vehicle && f.vehicle.state ? f.vehicle.state : null;
+  const w = f.weapons || null;
+  const a = f.actor || null;
+  const g = f.game || null;
+
+  // Ship Identity & Master Mode
+  if (v) {
+    document.getElementById('ship-name').textContent = v.name || v.class_name || 'NAVE ACTIVA';
+    document.getElementById('ship-mfg').textContent = (v.manufacturer || 'STAR CITIZEN').toUpperCase();
+    const mm = v.master_mode ? v.master_mode.mode : 0;
+    const mb = document.getElementById('mode-badge');
+    if (mm === 1) { mb.textContent = 'MODO: NAV'; mb.className = 'badge nav'; }
+    else if (mm === 2) { mb.textContent = 'MODO: SCM (COMBATE)'; mb.className = 'badge scm'; }
+    else if (mm === 3) { mb.textContent = 'MODO: SIGILO'; mb.className = 'badge stealth'; }
+    else { mb.textContent = 'MODO: —'; mb.className = 'badge'; }
+
+    // Hull
+    const hp = v.health !== null && v.health !== undefined ? v.health : null;
+    if (hp !== null) {
+      const p = pct(hp);
+      document.getElementById('val-hull').textContent = p + '%';
+      document.getElementById('lbl-hull-ctr').textContent = p + '%';
+      const bh = document.getElementById('bar-hull');
+      bh.style.width = p + '%';
+      bh.style.background = colorForRatio(hp);
+      document.getElementById('ship-hull-poly').setAttribute('stroke', colorForRatio(hp));
+    }
+
+    // Shields
+    if (v.shields) {
+      const sl = v.shields.level;
+      const sp = pct(sl);
+      document.getElementById('val-shld').textContent = sp + '%';
+      const bs = document.getElementById('bar-shld');
+      bs.style.width = sp + '%';
+      bs.style.background = shieldColor(sl);
+
+      const faces = v.shields.faces || [];
+      const bubble = document.getElementById('arc-bubble');
+      const arcs = ['arc-front', 'arc-back', 'arc-left', 'arc-right'];
+      if (faces.length <= 1) {
+        document.getElementById('shield-type-lbl').textContent = 'Escudo Burbuja (1 cara)';
+        bubble.setAttribute('opacity', String(Math.max(0.18, sl)));
+        bubble.setAttribute('stroke', shieldColor(sl));
+        arcs.forEach(id => document.getElementById(id).setAttribute('opacity', '0'));
+        ['lbl-f','lbl-b','lbl-l','lbl-r'].forEach(id => document.getElementById(id).textContent = '');
+        document.getElementById('lbl-f').textContent = sp + '%';
+        document.getElementById('q-f').textContent = sp + '%';
+        document.getElementById('q-b').textContent = 'Burbuja';
+        document.getElementById('q-l').textContent = '—';
+        document.getElementById('q-r').textContent = '—';
+      } else {
+        bubble.setAttribute('opacity', '0');
+        const f0 = faces[0] ?? sl, f1 = faces[1] ?? sl, f2 = faces[2] ?? f0, f3 = faces[3] ?? f1;
+        document.getElementById('shield-type-lbl').textContent = faces.length === 2 ? 'Escudo 2 Caras (F/A)' : 'Escudo 4 Cuadrantes';
+        const vals = [f0, f1, f2, f3];
+        const ids = ['arc-front','arc-back','arc-left','arc-right'];
+        const lbls = ['lbl-f','lbl-b','lbl-l','lbl-r'];
+        const qids = ['q-f','q-b','q-l','q-r'];
+        vals.forEach((val, idx) => {
+          const p = pct(val);
+          const col = shieldColor(val);
+          const arc = document.getElementById(ids[idx]);
+          arc.setAttribute('stroke', col);
+          arc.setAttribute('opacity', String(Math.max(0.15, val)));
+          document.getElementById(lbls[idx]).textContent = (faces.length === 2 && idx >= 2) ? '' : (p + '%');
+          document.getElementById(qids[idx]).textContent = (faces.length === 2 && idx >= 2) ? '—' : (p + '%');
+          document.getElementById(qids[idx]).style.color = col;
+        });
+      }
+    }
+
+    // Flight Instruments
+    const inst = v.flight && v.flight.instruments ? v.flight.instruments : null;
+    if (inst) {
+      const h2p = pct(inst.hydrogen_fuel);
+      document.getElementById('val-h2').textContent = h2p + '%';
+      document.getElementById('bar-h2').style.width = h2p + '%';
+      document.getElementById('bar-h2').style.background = inst.hydrogen_fuel < 0.2 ? 'var(--red)' : 'var(--cyan)';
+
+      if (inst.quantum_fuel !== null && inst.quantum_fuel !== undefined) {
+        const qtp = pct(inst.quantum_fuel);
+        document.getElementById('val-qt').textContent = qtp + '%';
+        document.getElementById('bar-qt').style.width = qtp + '%';
+      } else {
+        document.getElementById('val-qt').textContent = 'N/A';
+        document.getElementById('bar-qt').style.width = '0%';
+      }
+
+      if (inst.boost) {
+        const bp = pct(inst.boost.reserves);
+        document.getElementById('val-boost').textContent = bp + '%' + (inst.boost.engaged ? ' · ACTIVO' : '');
+        const bb = document.getElementById('bar-boost');
+        bb.style.width = bp + '%';
+        bb.style.background = inst.boost.critical ? 'var(--red)' : (inst.boost.engaged ? 'var(--cyan)' : 'var(--amber)');
+      }
+
+      document.getElementById('val-spd').textContent = Math.round(inst.speed || 0) + ' m/s';
+      const altVal = (inst.altitude !== null && inst.altitude !== undefined && Math.abs(inst.altitude) < 1e9)
+        ? inst.altitude
+        : ((inst.radar_altitude !== null && inst.radar_altitude !== undefined && Math.abs(inst.radar_altitude) < 1e9) ? inst.radar_altitude : null);
+      document.getElementById('val-alt').textContent = altVal === null ? 'ESPACIO' : (altVal > 1000 ? (altVal / 1000).toFixed(1) + ' km' : Math.round(altVal) + ' m');
+      document.getElementById('val-hdg').textContent = Math.round(inst.heading || 0) + '°';
+      document.getElementById('val-g').textContent = inst.g_meter ? inst.g_meter.current.toFixed(1) + ' G' : '—';
+    }
+
+    // Quantum Travel
+    if (v.quantum_travel) {
+      const qt = v.quantum_travel;
+      const stNames = ['—', 'APAGADO', 'LISTO', 'CALIBRANDO', 'EN SALTO QUANTUM', 'ENFRIANDO'];
+      const dest = qt.destination && qt.destination.display_name ? ' → ' + qt.destination.display_name : '';
+      document.getElementById('qt-state-lbl').textContent = 'QUANTUM: ' + (stNames[qt.state] || '—') + dest;
+      const prog = qt.state === 3 ? Math.round(((qt.spool_ratio + qt.calibration_ratio) / 2) * 100) : (qt.state === 4 ? 100 : Math.round((qt.spool_ratio || 0) * 100));
+      document.getElementById('bar-qt-prog').style.width = prog + '%';
+      if (qt.eta_seconds !== null && qt.eta_seconds !== undefined && qt.eta_seconds > 0) {
+        const distKm = qt.remaining_distance_m ? Math.round(qt.remaining_distance_m / 1000).toLocaleString('es-ES') + ' km · ' : '';
+        document.getElementById('qt-eta').textContent = distKm + 'ETA ' + Math.ceil(qt.eta_seconds) + 's';
+      } else {
+        document.getElementById('qt-eta').textContent = prog + '%';
+      }
+    }
+
+    // Annunciators & Power Components
+    const ann = v.annunciators || {};
+    const pwr = v.power || {};
+    setAlarm('al-hit', ann.hit);
+    setAlarm('al-misl', ann.misl);
+    setAlarm('al-prox', ann.prox);
+    setLed('led-pwr', pwr.powerplants, ann.pwr);
+    setLed('led-thr', pwr.engines, ann.thr);
+    setLed('led-wpn', pwr.weapons, ann.wpn);
+    setLed('led-shld', pwr.shield_generators, ann.shld);
+    setLed('led-emit', pwr.shield_emitters, ann.shld);
+    setLed('led-cool', pwr.coolers, ann.cool);
+    setLed('led-radr', pwr.sensors, ann.radr);
+    setLed('led-qdrv', v.quantum_travel ? v.quantum_travel.state > 1 : null, ann.qdrv);
+    setLed('led-life', pwr.life_support, 0);
+
+    // Flight Switches
+    const fs = v.flight && v.flight.settings ? v.flight.settings : {};
+    const fst = v.flight && v.flight.state ? v.flight.state : {};
+    document.getElementById('landed-lbl').textContent = fst.is_landed ? 'ATERRIZADA' : 'EN VUELO';
+    setSwitch('sw-coupled', fs.ifcs_coupled && fs.ifcs_coupled.active ? 'ACOPLADO' : 'DESACOPL.', fs.ifcs_coupled && fs.ifcs_coupled.active ? 'on' : 'warn');
+    setSwitch('sw-esp', fs.ifcs_esp && fs.ifcs_esp.active ? 'ACTIVO' : 'OFF', fs.ifcs_esp && fs.ifcs_esp.active ? 'on' : '');
+    setSwitch('sw-gsafe', fs.ifcs_g_safe && fs.ifcs_g_safe.active ? 'ACTIVO' : 'OFF', fs.ifcs_g_safe && fs.ifcs_g_safe.active ? 'on' : 'warn');
+    setSwitch('sw-cruise', fs.ifcs_cruise_mode && fs.ifcs_cruise_mode.active ? 'ACTIVO' : 'OFF', fs.ifcs_cruise_mode && fs.ifcs_cruise_mode.active ? 'on' : '');
+    setSwitch('sw-limit', fs.ifcs_speed_limiter && fs.ifcs_speed_limiter.active ? 'ACTIVO' : 'LIBRE', fs.ifcs_speed_limiter && fs.ifcs_speed_limiter.active ? 'on' : '');
+    setSwitch('sw-gear', deployLabel(fst.gear), fst.gear === 3 ? 'warn' : 'on');
+    setSwitch('sw-vtol', deployLabel(fst.vtol), fst.vtol === 3 ? 'warn' : '');
+    if (v.doors) {
+      const dOpen = v.doors.open_state === 1 ? 'ABIERTAS' : 'CERRADAS';
+      const dLock = v.doors.lock_state === 2 ? 'BLOQ.' : 'LIBRES';
+      setSwitch('sw-doors', `${dOpen} · ${dLock}`, v.doors.open_state === 1 ? 'warn' : 'on');
+    }
+    setSwitch('sw-lights', (v.lights_enabled ? 'ON' : 'OFF') + (fs.flight_light_amplification ? ' · NVG' : ''), v.lights_enabled ? 'on' : '');
+  } else {
+    document.getElementById('ship-name').textContent = 'A PIE / FUERA DE NAVE';
+    document.getElementById('ship-mfg').textContent = 'ABORDANDO CUALQUIER NAVE SE ACTUALIZA AL INSTANTE';
+  }
+
+  // Weapons & Countermeasures
+  if (w) {
+    document.getElementById('wpn-preset').textContent = 'Grupo: ' + (w.preset_name || ('#' + ((w.preset_index || 0) + 1)));
+    let dec = '—', noi = '—';
+    (w.countermeasures || []).forEach(c => {
+      if (c.type === 1) dec = c.amount;
+      if (c.type === 2) noi = c.amount;
+    });
+    document.getElementById('cm-decoy').textContent = dec;
+    document.getElementById('cm-noise').textContent = noi;
+    if (w.settings) {
+      const s = w.settings;
+      const setPill = (id, txt, on) => { const el = document.getElementById(id); el.textContent = txt; el.className = 'pill ' + (on ? 'act' : 'off'); };
+      setPill('flg-stagger', 'ALTERNADO: ' + (s.staggered_fire ? 'ON' : 'OFF'), s.staggered_fire);
+      setPill('flg-gimbal', 'GIMBAL: ' + (s.gimbals_locked ? 'FIJO' : 'MÓVIL'), !s.gimbals_locked);
+      setPill('flg-pip', 'PIP: ' + (s.use_lag_pips ? 'LAG' : 'LEAD'), true);
+      setPill('flg-prec', 'PRECISIÓN: ' + (s.precision_lines ? 'ON' : 'OFF'), s.precision_lines);
+    }
+    const list = document.getElementById('wpn-list');
+    if (w.weapons && w.weapons.length) {
+      list.innerHTML = w.weapons.map(wp => `
+        <div class="wpn-row">
+          <span class="wpn-name">${wp.name || 'Arma'}</span>
+          <div style="display:flex;gap:4px;flex-shrink:0;">
+            <span class="pill ${wp.is_powered ? 'ok' : 'off'}">${wp.is_powered ? 'PWR' : 'OFF'}</span>
+            <span class="pill ${wp.ready_to_fire ? 'act' : 'off'}">${wp.ready_to_fire ? 'LISTA' : 'BLOQ'}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+
+  // Actor Vitals & Location & Contract
+  if (a) {
+    if (a.vitals) {
+      const gPct = (g) => g && g.max > 0 ? pct(g.current / g.max) : 0;
+      const setV = (vid, bid, g) => { const p = gPct(g); document.getElementById(vid).textContent = p + '%'; document.getElementById(bid).style.width = p + '%'; };
+      setV('v-hp', 'b-hp', a.vitals.health);
+      setV('v-o2', 'b-o2', a.vitals.oxygen);
+      setV('v-thirst', 'b-thirst', a.vitals.thirst);
+      setV('v-hunger', 'b-hunger', a.vitals.hunger);
+      document.getElementById('v-bpm').textContent = Math.round(a.vitals.heart_rate || 0) + ' BPM';
+    }
+    if (a.environment) {
+      document.getElementById('v-temp').textContent = Math.round(a.environment.external_temperature || 0) + ' °C';
+    }
+    if (a.state) {
+      const roles = ['—', 'Piloto', 'Artillero', 'Tripulación'];
+      document.getElementById('role-lbl').textContent = (roles[a.state.crew_role] || 'A pie') + (a.state.seat_name ? ' · ' + a.state.seat_name : '');
+      document.getElementById('uec-lbl').textContent = (a.state.uec_balance || 0).toLocaleString('es-ES') + ' aUEC';
+      document.getElementById('v-cs').textContent = a.state.crime_stat || 0;
+      document.getElementById('v-cs').style.color = (a.state.crime_stat || 0) > 0 ? 'var(--red)' : 'var(--green)';
+      document.getElementById('player-lbl').textContent = 'Piloto: ' + (a.state.player_name || '—');
+      if (a.state.location && a.state.location.hierarchy && a.state.location.hierarchy.length) {
+        const lastLoc = a.state.location.hierarchy[a.state.location.hierarchy.length - 1].display_name;
+        document.getElementById('loc-badge').textContent = (lastLoc || 'ESPACIO') + (a.state.location.armistice_zone ? ' · ARMISTICIO' : '');
+      }
+      if (a.state.tracked_contract && a.state.tracked_contract.details) {
+        const cd = a.state.tracked_contract.details;
+        document.getElementById('c-title').textContent = `${cd.title || 'Contrato'} (${cd.objectives_completed}/${cd.objectives_total})`;
+        document.getElementById('c-obj').textContent = (cd.current_objective && cd.current_objective.text) ? cd.current_objective.text : (cd.giver_name || 'En curso');
+      } else {
+        document.getElementById('c-title').textContent = 'Sin contrato activo';
+        document.getElementById('c-obj').textContent = 'Activa un contrato en mobiGlas para seguirlo aquí.';
+      }
+    }
+  }
+
+  // Debug Perf
+  if (g && g.debug) {
+    const fps = Math.round(g.debug.fps || 0);
+    const ping = g.debug.network ? Math.round(g.debug.network.ping_ms || 0) + ' ms' : '—';
+    const vram = g.debug.vram ? `${g.debug.vram.used_mb}/${g.debug.vram.budget_mb} MB` : '—';
+    document.getElementById('perf-line').firstElementChild.textContent = `FPS: ${fps} · Ping: ${ping} · VRAM: ${vram}`;
+  }
+}
+
+// Demo Simulator so user can inspect the full HUD even when Star Citizen is closed
+function makeDemoFrame(t) {
+  const wave = Math.sin(t * 0.15);
+  const hitNow = (t % 45) > 36 && (t % 45) < 42;
+  const mislNow = (t % 60) > 48 && (t % 60) < 57;
+  return {
+    vehicle: {
+      state: {
+        name: 'RSI Perseus (Vista Demo)',
+        manufacturer: 'Roberts Space Industries',
+        lights_enabled: true,
+        health: 0.91 - (hitNow ? 0.04 : 0),
+        master_mode: { mode: 2, spooled: true },
+        doors: { open_state: 2, lock_state: 2 },
+        shields: { level: 0.78, faces: [hitNow ? 0.42 : 0.68, 0.94, 0.81, 0.72] },
+        power: { powerplants: true, engines: true, weapons: true, coolers: true, life_support: true, gravity_generators: true, sensors: true, shield_generators: true, shield_emitters: true },
+        annunciators: { pwr: 1, wpn: 1, thr: 1, shld: hitNow ? 4 : 1, cool: 1, qdrv: 1, radr: 1, prox: 1, hit: hitNow ? 5 : 1, misl: mislNow ? 5 : 1 },
+        quantum_travel: { state: 2, spool_ratio: 1, calibration_ratio: 0.65, destination: { display_name: 'Yela · Grim HEX' }, eta_seconds: 0 },
+        flight: {
+          state: { is_landed: false, gear: 1, vtol: 1 },
+          settings: { ifcs_coupled: { active: true }, ifcs_esp: { active: true }, ifcs_g_safe: { active: true }, ifcs_cruise_mode: { active: false }, ifcs_speed_limiter: { active: true }, flight_light_amplification: false },
+          instruments: { speed: 185 + wave * 35, hydrogen_fuel: 0.84, quantum_fuel: 0.67, altitude: 14200, radar_altitude: 14200, heading: (215 + t * 2) % 360, g_meter: { current: 2.4 + Math.abs(wave) * 1.8, max: 6.1 }, boost: { engaged: hitNow, output: hitNow ? 0.9 : 0, reserves: 0.73, critical: false } }
+        }
+      }
+    },
+    weapons: {
+      preset_index: 0, preset_name: 'Todas las Armas (PvP)',
+      settings: { staggered_fire: true, gimbals_locked: false, use_lag_pips: false, precision_lines: true },
+      countermeasures: [{ type: 1, amount: 44 }, { type: 2, amount: 12 }],
+      weapons: [
+        { name: 'Medusa S7 Ballistic Cannon (Torreta Sup.)', is_powered: true, ready_to_fire: true, contained_in_preset: true },
+        { name: 'Medusa S7 Ballistic Cannon (Torreta Inf.)', is_powered: true, ready_to_fire: true, contained_in_preset: true },
+        { name: 'CF-337 Panther Repeater (PDC #1)', is_powered: true, ready_to_fire: true, contained_in_preset: true },
+        { name: 'Size 5 Torpedo Launcher', is_powered: true, ready_to_fire: true, contained_in_preset: true }
+      ]
+    },
+    actor: {
+      vitals: { health: { current: 100, max: 100 }, oxygen: { current: 99, max: 100 }, thirst: { current: 86, max: 100 }, hunger: { current: 79, max: 100 }, heart_rate: hitNow ? 114 : 78 },
+      environment: { external_temperature: -182 },
+      state: { player_name: 'Comandante', crew_role: 1, seat_name: 'Puente Piloto', uec_balance: 2450800, crime_stat: 0, location: { hierarchy: [{ display_name: 'Stanton' }, { display_name: 'Crusader' }], armistice_zone: false }, tracked_contract: { details: { title: 'Patrulla de Combate · Alto Riesgo', objectives_completed: 2, objectives_total: 3, current_objective: { text: 'Neutraliza naves hostiles en órbita de Yela' } } } }
+    },
+    game: { debug: { fps: 74, network: { ping_ms: 42 }, vram: { used_mb: 9840, budget_mb: 16384 } } }
+  };
+}
+
+function toggleDemo(forceVal) {
+  demoMode = typeof forceVal === 'boolean' ? forceVal : !demoMode;
+  const btn = document.getElementById('demo-btn');
+  btn.classList.toggle('active', demoMode);
+  btn.textContent = demoMode ? '⏹ Detener Demo' : '▶ Simulación';
+  if (demoMode) {
+    document.getElementById('conn-badge').textContent = 'MODO SIMULACIÓN';
+    document.getElementById('conn-badge').className = 'badge demo';
+    renderFrame(makeDemoFrame(demoTick++));
+    if (demoTimer) clearInterval(demoTimer);
+    demoTimer = setInterval(() => renderFrame(makeDemoFrame(demoTick++)), 250);
+  } else {
+    if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
+  }
+}
+
+// SSE live telemetry connection
+const es = new EventSource('/events');
+es.addEventListener('status', (ev) => {
+  const s = JSON.parse(ev.data);
+  const b = document.getElementById('conn-badge');
+  const banner = document.getElementById('status-banner');
+  if (s.state === 'live') {
+    if (demoMode) toggleDemo(false);
+    b.textContent = 'EN VIVO · 20 Hz';
+    b.className = 'badge live';
+    banner.className = 'status-banner';
+  } else if (!demoMode) {
+    b.textContent = s.state === 'auth_error' || s.state === 'needs_passphrase' ? 'CLAVE REQUERIDA' : 'ESPERANDO SC';
+    b.className = 'badge ' + (s.state === 'auth_error' ? 'err' : 'wait');
+    banner.textContent = s.message || '';
+    banner.className = s.message ? 'status-banner show' : 'status-banner';
+  }
+});
+
+es.addEventListener('telemetry', (ev) => {
+  if (demoMode) toggleDemo(false);
+  renderFrame(JSON.parse(ev.data));
+});
+
+// Config modal
+async function openCfg() {
+  try {
+    const r = await fetch('/api/config').then(x => x.json());
+    document.getElementById('inp-host').value = r.host || '127.0.0.1';
+    document.getElementById('inp-port').value = r.port || 2942;
+  } catch (_) {}
+  document.getElementById('cfg-modal').classList.add('open');
+}
+function closeCfg() { document.getElementById('cfg-modal').classList.remove('open'); }
+async function saveCfg() {
+  const payload = {
+    host: document.getElementById('inp-host').value.trim() || '127.0.0.1',
+    port: Number(document.getElementById('inp-port').value) || 2942,
+    passphrase: document.getElementById('inp-pass').value.trim()
+  };
+  await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+  closeCfg();
+}
+
+// Start with demo view immediately if Star Citizen is not live yet (auto-switches to live when SC connects)
+if (location.search.includes('demo=1')) toggleDemo(true);
+
+// ============================================================
+// ASISTENTE DE VOZ DE NAVE EN ESPAÑOL (100% GRATUITO)
+// ============================================================
+let voiceEnabled = false;
+let recognition = null;
+let toastTimer = null;
+let requireWakeWord = localStorage.getItem('sc_wake') !== '0';
+let ttsEnabled = localStorage.getItem('sc_tts') !== '0';
+let lastCmdAt = 0;
+
+function loadVoicePrefs() {
+  const cw = document.getElementById('chk-wake');
+  const ct = document.getElementById('chk-tts');
+  if (cw) cw.checked = requireWakeWord;
+  if (ct) ct.checked = ttsEnabled;
+}
+function saveVoicePrefs() {
+  requireWakeWord = document.getElementById('chk-wake').checked;
+  ttsEnabled = document.getElementById('chk-tts').checked;
+  localStorage.setItem('sc_wake', requireWakeWord ? '1' : '0');
+  localStorage.setItem('sc_tts', ttsEnabled ? '1' : '0');
+}
+function openCmds() { loadVoicePrefs(); document.getElementById('cmds-modal').classList.add('open'); }
+function closeCmds() { document.getElementById('cmds-modal').classList.remove('open'); }
+
+function showToast(txt, ms = 4200) {
+  const box = document.getElementById('voice-toast');
+  document.getElementById('voice-toast-txt').textContent = txt;
+  box.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => box.classList.remove('show'), ms);
+}
+
+function speak(text) {
+  if (!ttsEnabled || !('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'es-ES';
+    u.rate = 1.06;
+    u.pitch = 0.94;
+    const voices = window.speechSynthesis.getVoices();
+    const esVoice = voices.find(v => /es-(ES|MX|US|419)/i.test(v.lang) && /google|sabina|helena|laura|pablo/i.test(v.name))
+      || voices.find(v => /^es/i.test(v.lang));
+    if (esVoice) u.voice = esVoice;
+    window.speechSynthesis.speak(u);
+  } catch (_) {}
+}
+
+function norm(s) {
+  return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+async function callAction(actionName, holdMs, replyOk) {
+  try {
+    const r = await fetch('/api/action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action_name: actionName, hold_ms: holdMs || 0 })
+    }).then(x => x.json());
+    if (r.ok) {
+      showToast('✅ ' + replyOk);
+      speak(replyOk);
+    } else {
+      const msg = r.status === 'MAP_INACTIVE' || r.status === 'FILTERED'
+        ? 'Acción bloqueada en tu estado actual.'
+        : 'No se pudo ejecutar (' + (r.status || 'sin conexión') + ').';
+      showToast('⚠ ' + msg);
+      speak(msg);
+    }
+  } catch (_) {
+    showToast('⚠ Error comunicando con el servidor local.');
+  }
+}
+
+function handleVoiceTranscript(raw) {
+  const now = Date.now();
+  if (now - lastCmdAt < 900) return;
+  let t = norm(raw);
+  if (!t) return;
+
+  const wakeRe = /^(?:oye\s+)?(?:nave|computadora|asistente|jarvis|gravity|antigravity)\s+/;
+  if (requireWakeWord) {
+    if (!wakeRe.test(t)) return;
+    t = t.replace(wakeRe, '').trim();
+  } else {
+    t = t.replace(wakeRe, '').trim();
+  }
+  if (!t) return;
+
+  const v = latestFrame && latestFrame.vehicle && latestFrame.vehicle.state ? latestFrame.vehicle.state : null;
+  const w = latestFrame && latestFrame.weapons ? latestFrame.weapons : null;
+  const a = latestFrame && latestFrame.actor && latestFrame.actor.state ? latestFrame.actor.state : null;
+
+  // 1. Live telemetry readouts
+  if (/(estado|reporte|diagnostico|como esta)/.test(t) && !/arma/.test(t)) {
+    lastCmdAt = now;
+    if (!v) { const m = 'No estás a bordo de ninguna nave ahora mismo.'; showToast(m); return speak(m); }
+    const hp = pct(v.health ?? 1), sh = v.shields ? pct(v.shields.level) : 0;
+    const h2 = v.flight && v.flight.instruments ? pct(v.flight.instruments.hydrogen_fuel) : 0;
+    const qt = v.flight && v.flight.instruments && v.flight.instruments.quantum_fuel != null ? pct(v.flight.instruments.quantum_fuel) : null;
+    const msg = `${v.name || 'Nave'} operativa. Casco al ${hp} por ciento, escudos al ${sh} por ciento, hidrógeno al ${h2} por ciento` + (qt !== null ? `, quantum al ${qt} por ciento.` : '.');
+    showToast('📊 ' + msg, 6000); return speak(msg);
+  }
+  if (/velocidad/.test(t) && !/crucero|limitador/.test(t)) {
+    lastCmdAt = now;
+    if (!v || !v.flight || !v.flight.instruments) { const m = 'Sin datos de vuelo activos.'; showToast(m); return speak(m); }
+    const spd = Math.round(v.flight.instruments.speed || 0);
+    const hdg = Math.round(v.flight.instruments.heading || 0);
+    const msg = `Velocidad actual: ${spd} metros por segundo, rumbo ${hdg} grados.`;
+    showToast('🚀 ' + msg); return speak(msg);
+  }
+  if (/(combustible|gasolina|hidrogeno|cuanto quantum)/.test(t)) {
+    lastCmdAt = now;
+    if (!v || !v.flight || !v.flight.instruments) { const m = 'Sin datos de combustible.'; showToast(m); return speak(m); }
+    const h2 = pct(v.flight.instruments.hydrogen_fuel);
+    const qt = v.flight.instruments.quantum_fuel != null ? pct(v.flight.instruments.quantum_fuel) : null;
+    const msg = `Hidrógeno al ${h2} por ciento` + (qt !== null ? ` y combustible quantum al ${qt} por ciento.` : '.');
+    showToast('⛽ ' + msg); return speak(msg);
+  }
+  if (/(donde estoy|ubicacion|sistema)/.test(t)) {
+    lastCmdAt = now;
+    const loc = a && a.location && a.location.hierarchy && a.location.hierarchy.length
+      ? a.location.hierarchy.map(x => x.display_name).join(', ')
+      : 'ubicación desconocida';
+    const arm = a && a.location && a.location.armistice_zone ? ' Estás en zona de armisticio.' : '';
+    const msg = `Ubicación actual: ${loc}.${arm}`;
+    showToast('📍 ' + msg); return speak(msg);
+  }
+  if (/(cuantos senuelos|estado de armas|contramedidas)/.test(t)) {
+    lastCmdAt = now;
+    let dec = 0, noi = 0;
+    if (w && w.countermeasures) w.countermeasures.forEach(c => { if (c.type === 1) dec = c.amount; if (c.type === 2) noi = c.amount; });
+    const cnt = w && w.weapons ? w.weapons.length : 0;
+    const msg = `Tienes ${cnt} armas instaladas, ${dec} señuelos y ${noi} cargas noise.`;
+    showToast('🎯 ' + msg); return speak(msg);
+  }
+
+  // 2. Hangar, Landing, Quantum & Flight
+  if (/(pedir hangar|solicitar aterrizaje|permiso de aterrizaje|control aereo|abrir hangar|llamar hangar)/.test(t)) {
+    lastCmdAt = now; return callAction('v_atc_request', 0, 'Solicitando permiso de aterrizaje al control aéreo.');
+  }
+  if (/(aterrizaje automatico|auto aterrizar|aterrizar sola|aterriza la nave)/.test(t)) {
+    lastCmdAt = now; return callAction('v_toggle_landing_system', 2500, 'Activando aterrizaje automático.');
+  }
+  if (/(tren de aterrizaje|bajar tren|subir tren|sacar tren|guardar tren)/.test(t)) {
+    lastCmdAt = now;
+    const gear = v && v.flight && v.flight.state ? v.flight.state.gear : null;
+    if (/bajar|sacar/.test(t) && gear === 3) { showToast('ℹ El tren ya está desplegado.'); return speak('El tren de aterrizaje ya está desplegado.'); }
+    if (/subir|guardar/.test(t) && gear === 1) { showToast('ℹ El tren ya está retraído.'); return speak('El tren de aterrizaje ya está retraído.'); }
+    return callAction('v_toggle_landing_system', 0, 'Tren de aterrizaje accionado.');
+  }
+  if (/(modo combate|modo scm|combate)/.test(t)) {
+    lastCmdAt = now; return callAction('v_master_mode_set_scm', 0, 'Modo de combate S C M activado.');
+  }
+  if (/(modo sigilo|sigilo|stealth)/.test(t)) {
+    lastCmdAt = now; return callAction('v_master_mode_set_stealth', 0, 'Modo sigilo activado.');
+  }
+  if (/(desactivar|apagar|quitar|salir).*(quantum|cuantum|navegacion)/.test(t)) {
+    lastCmdAt = now; return callAction('v_master_mode_set_scm', 0, 'Modo quantum desactivado, regresando a modo S C M.');
+  }
+  if (/(modo navegacion|modo quantum|preparar salto|activar navegacion|activar quantum)/.test(t)) {
+    lastCmdAt = now; return callAction('v_master_mode_set_nav', 0, 'Modo de navegación activado.');
+  }
+  if (/(iniciar salto|saltar|salto cuantico)/.test(t)) {
+    lastCmdAt = now; return callAction('v_toggle_qdrive_engagement', 0, 'Iniciando salto cuántico.');
+  }
+  if (/(crucero|velocidad crucero)/.test(t)) {
+    lastCmdAt = now; return callAction('v_ifcs_throttle_swap_mode', 0, 'Control de crucero conmutado.');
+  }
+  if (/(desacoplar|acoplar|desacoplado)/.test(t)) {
+    lastCmdAt = now; return callAction('v_ifcs_vector_decoupling_toggle', 0, 'Modo de vuelo acoplado cambiado.');
+  }
+  if (/(vtol|propulsores verticales|motores verticales)/.test(t)) {
+    lastCmdAt = now; return callAction('v_vtol_toggle', 0, 'Propulsores V T O L conmutados.');
+  }
+  if (/(escanear|escaneo|pulso|ping|radar)/.test(t)) {
+    lastCmdAt = now; return callAction('v_invoke_ping', 1100, 'Emitiendo pulso de escaneo.');
+  }
+
+  // 3. Ship Systems (smart state-aware)
+  if (/(encender|prender|apagar).*(escudo)/.test(t) || t === 'escudos') {
+    lastCmdAt = now;
+    const on = v && v.power ? v.power.shield_generators : null;
+    if (/encender|prender/.test(t) && on === true) { showToast('ℹ Escudos ya encendidos.'); return speak('Los escudos ya están encendidos.'); }
+    if (/apagar/.test(t) && on === false) { showToast('ℹ Escudos ya apagados.'); return speak('Los escudos ya están apagados.'); }
+    return callAction('v_power_toggle_shields', 0, /apagar/.test(t) ? 'Apagando escudos.' : 'Escudos activados.');
+  }
+  if (/(encender|prender|apagar).*(arma)/.test(t)) {
+    lastCmdAt = now;
+    const on = v && v.power ? v.power.weapons : null;
+    if (/encender|prender/.test(t) && on === true) { showToast('ℹ Armas ya activas.'); return speak('Las armas ya están en línea.'); }
+    if (/apagar/.test(t) && on === false) { showToast('ℹ Armas ya apagadas.'); return speak('Las armas ya están apagadas.'); }
+    return callAction('v_power_toggle_weapons', 0, /apagar/.test(t) ? 'Apagando sistemas de armas.' : 'Sistemas de armas en línea.');
+  }
+  if (/(encender|prender|apagar).*(motor|propulsor)/.test(t)) {
+    lastCmdAt = now;
+    const on = v && v.power ? v.power.engines : null;
+    if (/encender|prender/.test(t) && on === true) { showToast('ℹ Motores ya encendidos.'); return speak('Los motores ya están encendidos.'); }
+    if (/apagar/.test(t) && on === false) { showToast('ℹ Motores ya apagados.'); return speak('Los motores ya están apagados.'); }
+    return callAction('v_power_toggle_thrusters', 0, /apagar/.test(t) ? 'Apagando motores.' : 'Motores encendidos.');
+  }
+  if (/(encender|prender|apagar).*(nave|energia|reactor)/.test(t)) {
+    lastCmdAt = now; return callAction('v_power_toggle', 0, /apagar/.test(t) ? 'Apagando energía principal de la nave.' : 'Encendiendo sistemas principales de la nave.');
+  }
+  if (/(luces|faros|iluminacion)/.test(t)) {
+    lastCmdAt = now;
+    const on = v ? v.lights_enabled : null;
+    if (/encender|prender/.test(t) && on === true) { showToast('ℹ Luces ya encendidas.'); return speak('Las luces ya están encendidas.'); }
+    if (/apagar/.test(t) && on === false) { showToast('ℹ Luces ya apagadas.'); return speak('Las luces ya están apagadas.'); }
+    return callAction('v_lights', 0, 'Luces exteriores conmutadas.');
+  }
+  if (/(vision nocturna|nocturna)/.test(t)) {
+    lastCmdAt = now; return callAction('v_light_amplification_toggle', 0, 'Visión nocturna conmutada.');
+  }
+  if (/(bloquear|desbloquear|seguro).*(puerta)/.test(t)) {
+    lastCmdAt = now; return callAction('v_toggle_all_doorlocks', 0, 'Seguro de puertas actualizado.');
+  }
+  if (/(abrir|cerrar).*(puerta|rampa|compuerta)/.test(t)) {
+    lastCmdAt = now; return callAction('v_toggle_all_doors', 0, /cerrar/.test(t) ? 'Cerrando compuertas.' : 'Abriendo compuertas.');
+  }
+
+  // 4. Combat & Weapons (100% official Telemetry API)
+  if (/(alternado|rafaga)/.test(t)) {
+    lastCmdAt = now; return callAction('v_weapon_staggered_fire_toggle', 0, 'Disparo alternado conmutado.');
+  }
+  if (/(gimbal|guimbal)/.test(t)) {
+    lastCmdAt = now; return callAction('v_weapon_gimbals_state_toggle', 0, 'Modo gimbal cambiado.');
+  }
+  if (/(mira|lead|lag)/.test(t)) {
+    lastCmdAt = now; return callAction('v_weapon_pip_toggle_lead_lag', 0, 'Modo de mira cambiado.');
+  }
+}
+
+function toggleVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    showToast('⚠ Tu navegador no soporta reconocimiento de voz.', 5000);
+    return;
+  }
+  const btn = document.getElementById('voice-btn');
+  if (voiceEnabled) {
+    voiceEnabled = false;
+    try { if (recognition) recognition.stop(); } catch (_) {}
+    btn.className = 'btn';
+    btn.textContent = '🎙 IA Nave: OFF';
+    showToast('🔇 Asistente de voz desactivado.', 2500);
+    return;
+  }
+  voiceEnabled = true;
+  btn.className = 'btn mic-on';
+  btn.textContent = '🎙 IA Nave: ON';
+  speak('Asistente de voz de la nave activado. Di nave o computadora seguido de tu orden.');
+  showToast('🎙 Escuchando en español — di "Nave..." o "Computadora..."', 4500);
+
+  recognition = new SR();
+  recognition.lang = 'es-419';
+  recognition.continuous = true;
+  recognition.interimResults = false;
+
+  recognition.onresult = (ev) => {
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      if (ev.results[i].isFinal) {
+        const heard = ev.results[i][0].transcript;
+        handleVoiceTranscript(heard);
+      }
+    }
+  };
+  recognition.onerror = (ev) => {
+    if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+      voiceEnabled = false;
+      btn.className = 'btn';
+      btn.textContent = '🎙 IA Nave: OFF';
+      showToast('⚠ Permiso de micrófono denegado. Permite el micrófono en la ventana del monitor.', 6000);
+    }
+  };
+  recognition.onend = () => {
+    if (voiceEnabled) {
+      setTimeout(() => { try { recognition.start(); } catch (_) {} }, 350);
+    }
+  };
+  try { recognition.start(); } catch (_) {}
+}
+loadVoicePrefs();
+</script>
+</body>
+</html>
