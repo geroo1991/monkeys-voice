@@ -783,8 +783,11 @@ const server = http.createServer((req, res) => {
           broadcast('ptt_config', { mode: config.pttMode, key: hkNow.spec, label: hkNow.label });
         }
         let discordSt = discordMusic ? discordMusic.getStatus() : null;
-        if (discordMusic && (config.discordToken !== prevToken || config.discordUserId !== prevUser || typeof parsed.discordToken === 'string')) {
+        const tokenChanged = config.discordToken !== prevToken || typeof parsed.discordToken === 'string';
+        if (discordMusic && (tokenChanged || (config.discordToken && !discordMusic.state.connected))) {
           discordSt = await discordMusic.connect(config);
+        } else if (discordMusic && config.discordUserId !== prevUser) {
+          discordSt = await discordMusic.updateTargetUser(config.discordUserId);
         }
         const hkOut = parseHotkeySpec(config.pttKey || 'F9');
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -792,6 +795,7 @@ const server = http.createServer((req, res) => {
           ok: true,
           hasPassphrase: Boolean(config.passphrase),
           hasDiscordToken: Boolean(config.discordToken),
+          discordUserId: config.discordUserId || '',
           weatherCity: config.weatherCity || '',
           pttMode: config.pttMode,
           pttKey: hkOut.spec === 'NONE' ? 'F9' : hkOut.spec,
@@ -809,6 +813,21 @@ const server = http.createServer((req, res) => {
   if (req.method === 'GET' && req.url === '/api/discord/status') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(discordMusic ? discordMusic.getStatus() : { available: false, connected: false, error: 'Módulo Discord no instalado.' }));
+    return;
+  }
+
+  if (req.method === 'GET' && req.url === '/api/discord/voice-users') {
+    if (!discordMusic) {
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      return res.end(JSON.stringify({ ok: false, connected: false, users: [], error: 'Módulo Discord no disponible.' }));
+    }
+    discordMusic.listVoiceUsers().then((data) => {
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(data));
+    }).catch((e) => {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    });
     return;
   }
 
@@ -838,6 +857,21 @@ const server = http.createServer((req, res) => {
     const cat = u.searchParams.get('cat') || '';
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify(scEncyclopedia.listCraftableCatalog(cat)));
+    return;
+  }
+
+  if (req.method === 'GET' && req.url.startsWith('/api/encyclopedia/craft-search')) {
+    if (!scEncyclopedia) {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ ok: false, items: [], error: 'Enciclopedia no disponible.' }));
+    }
+    const u = new URL(req.url, `http://127.0.0.1:${HTTP_PORT}`);
+    const query = u.searchParams.get('q') || '';
+    const category = u.searchParams.get('cat') || '';
+    const mineral = u.searchParams.get('mineral') || '';
+    const limit = Number(u.searchParams.get('limit')) || 30;
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify(scEncyclopedia.searchBlueprints({ query, category, mineral, limit })));
     return;
   }
 
@@ -909,6 +943,7 @@ const server = http.createServer((req, res) => {
         const { action, query, value } = JSON.parse(body || '{}');
         let r = { ok: false, error: 'Acción desconocida' };
         if (action === 'play') r = await discordMusic.play(String(query || '').trim());
+        else if (action === 'follow') r = await discordMusic.followNow();
         else if (action === 'pause') r = discordMusic.pause();
         else if (action === 'resume') r = discordMusic.resume();
         else if (action === 'skip') r = discordMusic.skip();

@@ -408,6 +408,75 @@ class ScEncyclopediaService {
     };
   }
 
+  searchBlueprints(opts = {}) {
+    const rawQ = String(opts.query || '').trim();
+    const rawCat = String(opts.category || '').toLowerCase().trim();
+    const category = (!rawCat || rawCat === 'all') ? '' : rawCat;
+    const rawMin = String(opts.mineral || '').trim();
+    const lim = Math.max(1, Math.min(80, Number(opts.limit) || 30));
+
+    const normOre = (s) => normStr(s).replace(/quantainium/g, 'quantanium');
+    const q = normOre(rawQ);
+    const qCompact = compactStr(rawQ).replace(/quantainium/g, 'quantanium');
+    const minNorm = normOre(rawMin);
+
+    const seenBases = new Set();
+    const results = [];
+
+    for (const bp of this.blueprints) {
+      if (category && bp.category !== category) continue;
+
+      const ings = Array.isArray(bp.ingredients) ? bp.ingredients : [];
+      if (minNorm) {
+        const hasMin = ings.some(ing => {
+          const n = normOre(ing && ing.name);
+          return n && (n.includes(minNorm) || (minNorm.length >= 4 && minNorm.includes(n)));
+        });
+        if (!hasMin) continue;
+      }
+
+      if (q) {
+        const nameHit = bp.normName.includes(q) || (qCompact && bp.compactName.includes(qCompact));
+        const ingHit = ings.some(ing => normOre(ing && ing.name).includes(q));
+        if (!nameHit && !ingHit) continue;
+      } else {
+        if (category !== 'other' && /magazine|battery|ammo/i.test(bp.name)) continue;
+        const base = bp.name.replace(/\s+"[^"]+"/g, '').replace(/\s+“[^”]+”/g, '').trim().toLowerCase();
+        if (seenBases.has(base)) continue;
+        seenBases.add(base);
+      }
+
+      results.push({
+        name: bp.name,
+        category: bp.category,
+        craftTime: bp.craftTime || '',
+        ingredients: ings
+      });
+    }
+
+    results.sort((a, b) => {
+      const an = normStr(a.name);
+      const bn = normStr(b.name);
+      if (q) {
+        const aExact = an === q ? 0 : (an.startsWith(q) ? 1 : (an.includes(q) ? 2 : 3));
+        const bExact = bn === q ? 0 : (bn.startsWith(q) ? 1 : (bn.includes(q) ? 2 : 3));
+        if (aExact !== bExact) return aExact - bExact;
+      }
+      const aQuote = /["“]/.test(a.name) ? 1 : 0;
+      const bQuote = /["“]/.test(b.name) ? 1 : 0;
+      if (aQuote !== bQuote) return aQuote - bQuote;
+      return a.name.length - b.name.length;
+    });
+
+    return {
+      ok: true,
+      total: this.blueprints.length,
+      totalMatched: results.length,
+      updatedAt: this.bpUpdatedAt,
+      items: results.slice(0, lim)
+    };
+  }
+
   _searchLocalBlueprints(candidates) {
     if (!this.blueprints.length) return null;
     for (const cand of candidates) {
@@ -516,6 +585,15 @@ class ScEncyclopediaService {
         name: String(v.name || q),
         manufacturer: v.manufacturer && v.manufacturer.name ? String(v.manufacturer.name) : '',
         role: v.foci && v.foci[0] && v.foci[0].en_EN ? String(v.foci[0].en_EN) : '',
+        cargo: Number(v.cargo_capacity) || 0,
+        crew: v.crew ? { min: Number(v.crew.min) || 1, max: Number(v.crew.max) || Number(v.crew.min) || 1 } : null,
+        length: (v.dimension && Number(v.dimension.length)) || Number(v.length) || null,
+        beam: (v.dimension && Number(v.dimension.width)) || Number(v.beam) || null,
+        mass: Number(v.mass) || null,
+        scmSpeed: (v.speed && Number(v.speed.scm)) || null,
+        maxSpeed: (v.speed && Number(v.speed.max)) || null,
+        shieldHp: Number(v.shield_hp) || null,
+        hullHp: Number(v.health) || null,
         components: {
           power_plants: extract('power_plants'),
           shield_generators: extract('shield_generators'),

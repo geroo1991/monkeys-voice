@@ -294,15 +294,224 @@
   .tb-pill.warn { background: rgba(251,191,36,0.2);  color: #fde68a; border-color: rgba(251,191,36,0.7); }
   .tb-pill.crit { background: rgba(244,63,94,0.26);  color: #fda4af; border-color: rgba(244,63,94,0.85); animation: critPulse 1s infinite; }
 
-  /* Two-Column Body: Live Log + Commands */
-  .main-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 10px; min-height: 0; }
-  .box {
-    background: rgba(11,19,38,0.66); backdrop-filter: blur(4px);
-    border: 1px solid var(--border); border-radius: 10px;
-    padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-height: 0;
+  /* Workspace Stack: 3 Integrated Mini-Screens Dock + Collapsible Log/Commands */
+  .workspace-stack { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; }
+  .dock-focus-bar {
+    display: none; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    background: rgba(7,16,32,0.88); border: 1px solid var(--border-hi); border-radius: 7px;
+    padding: 4px 8px; flex: 0 0 auto;
   }
-  .box-hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(45,106,163,0.35); padding-bottom: 6px; }
-  .box-title { font-size: 12px; font-weight: 800; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.9px; }
+  .dock-focus-bar.show { display: flex; }
+  .dock-fbar-tabs { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .dock-ftab {
+    cursor: pointer; border: 1px solid var(--border); background: #0a162d; color: var(--muted);
+    border-radius: 5px; padding: 3px 8px; font-size: 11px; font-weight: 800; transition: all .15s;
+  }
+  .dock-ftab:hover { border-color: var(--cyan); color: #fff; }
+  .dock-ftab.active { background: rgba(34,211,238,0.18); border-color: var(--cyan); color: #e0f9ff; }
+  .dock-ftab.combat-hot { border-color: #f43f5e; color: #fda4af; background: rgba(244,63,94,0.22); }
+
+  .screens-dock {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+    flex: 1.08 1 0; min-height: 155px;
+  }
+  .screens-dock.all-collapsed { flex: 0 0 auto; min-height: 0; }
+  .screens-dock.has-focus { grid-template-columns: 1fr; }
+  .screens-dock.has-focus > .box:not(.focused) { display: none; }
+
+  /* Two-Column Body: Live Log + Commands */
+  .main-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 8px; flex: 0.92 1 0; min-height: 105px; }
+  .main-grid.both-collapsed { flex: 0 0 auto; min-height: 0; }
+  .main-grid.left-collapsed { grid-template-columns: minmax(175px, 0.34fr) 1fr; }
+  .main-grid.right-collapsed { grid-template-columns: 1fr minmax(195px, 0.34fr); }
+
+  .box {
+    background: rgba(11,19,38,0.72); backdrop-filter: blur(5px);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 10px; display: flex; flex-direction: column; gap: 7px; min-height: 0;
+    transition: border-color .22s, box-shadow .22s;
+  }
+  .box.collapsed { padding: 6px 10px; gap: 0; align-self: start; }
+  .box.collapsed .box-hdr { border-bottom: none; padding-bottom: 0; }
+  .box.collapsed .box-body { display: none !important; }
+  .box-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+  .box-hdr { display: flex; justify-content: space-between; align-items: center; gap: 6px; border-bottom: 1px solid rgba(45,106,163,0.35); padding-bottom: 5px; flex-shrink: 0; }
+  .box-title {
+    font-size: 11.5px; font-weight: 800; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.75px;
+    cursor: pointer; user-select: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .box-title:hover { color: #e0f9ff; }
+  .box-ctrls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .box-ctrl-btn {
+    cursor: pointer; border: 1px solid var(--border); background: #071020; color: var(--muted);
+    border-radius: 5px; padding: 2px 6px; font-size: 11px; font-weight: 900; line-height: 1.25; transition: all .15s;
+  }
+  .box-ctrl-btn:hover { border-color: var(--cyan); color: #fff; }
+  .box.collapsed .box-min-btn { border-color: var(--gold); color: var(--gold); background: rgba(251,191,36,0.14); }
+  .box-badge {
+    font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 99px; letter-spacing: 0.4px;
+    background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45);
+    white-space: nowrap;
+  }
+
+  /* Mini-Screen 1: Current Ship Monitor */
+  .ship-holo-stage {
+    position: relative; border-radius: 8px; padding: 6px 8px; flex-shrink: 0;
+    background:
+      radial-gradient(circle at 50% 48%, rgba(14,116,144,0.22), rgba(4,10,22,0.92)),
+      linear-gradient(rgba(56,189,248,0.065) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56,189,248,0.065) 1px, transparent 1px);
+    background-size: 100% 100%, 14px 14px, 14px 14px;
+    border: 1px solid rgba(56,189,248,0.34);
+    display: flex; align-items: center; justify-content: center;
+    min-height: 82px; overflow: hidden;
+  }
+  .screens-dock.has-focus .ship-holo-stage { min-height: 122px; }
+  .ship-holo-svg { width: 100%; height: 78px; max-width: 240px; display: block; filter: drop-shadow(0 0 8px rgba(34,211,238,0.35)); }
+  .screens-dock.has-focus .ship-holo-svg { height: 112px; max-width: 310px; }
+  .sp-ov-tl, .sp-ov-tr {
+    position: absolute; top: 4px; font-family: Consolas, monospace; font-size: 9px; font-weight: 900;
+    padding: 1px 5px; border-radius: 4px; background: rgba(5,12,26,0.82); border: 1px solid rgba(56,189,248,0.35); color: #7dd3fc;
+  }
+  .sp-ov-tl { left: 5px; }
+  .sp-ov-tr { right: 5px; }
+  .ship-meta-title { font-size: 13px; font-weight: 900; color: #f8fafc; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ship-meta-sub { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ship-scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding-right: 2px; }
+  .ship-spec-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .ship-stat {
+    background: rgba(7,16,32,0.86); border: 1px solid rgba(29,54,96,0.85); border-radius: 5px;
+    padding: 3px 5px; display: flex; flex-direction: column; gap: 1px;
+  }
+  .ship-stat-k { font-size: 8.5px; color: var(--muted); text-transform: uppercase; font-weight: 800; }
+  .ship-stat-v { font-family: Consolas, monospace; font-size: 11px; font-weight: 900; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ship-wiki-strip {
+    display: flex; flex-wrap: wrap; gap: 4px; font-size: 10px;
+  }
+  .ship-wiki-pill {
+    background: rgba(14,32,68,0.75); border: 1px solid rgba(56,189,248,0.3); color: #bae6fd;
+    border-radius: 4px; padding: 1px 5px; font-family: Consolas, monospace; font-weight: 700;
+  }
+  .ship-sys-leds { display: flex; flex-wrap: wrap; gap: 3px; }
+  .sys-led {
+    font-family: Consolas, monospace; font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 4px;
+    background: rgba(15,23,42,0.85); color: #64748b; border: 1px solid rgba(71,85,105,0.45);
+  }
+  .sys-led.on { background: rgba(34,197,94,0.18); color: #86efac; border-color: rgba(74,222,128,0.55); }
+  .sys-led.warn { background: rgba(251,191,36,0.2); color: #fde68a; border-color: rgba(251,191,36,0.65); }
+
+  /* Mini-Screen 2: Mining & Resources Monitor */
+  .box.mining-live { border-color: rgba(251,191,36,0.85); box-shadow: 0 0 14px rgba(245,158,11,0.22); }
+  .mini-tabs { display: flex; gap: 4px; flex-shrink: 0; }
+  .mini-tab {
+    flex: 1; cursor: pointer; border: 1px solid var(--border); background: #071020; color: var(--muted);
+    border-radius: 5px; padding: 3px 5px; font-size: 10.5px; font-weight: 800; text-align: center; transition: all .15s;
+  }
+  .mini-tab:hover { border-color: var(--gold); color: #fef08a; }
+  .mini-tab.active { background: rgba(251,191,36,0.18); border-color: var(--gold); color: #fde68a; }
+  .mini-pane { flex: 1; min-height: 0; display: none; flex-direction: column; gap: 5px; overflow: hidden; }
+  .mini-pane.active { display: flex; }
+  .mini-search {
+    width: 100%; padding: 4px 7px; border-radius: 5px; border: 1px solid var(--border-hi);
+    background: #060d1c; color: #eef6ff; font-size: 11px; outline: none; flex-shrink: 0;
+  }
+  .mini-search::placeholder { color: #64748b; }
+  .mini-filters { display: flex; gap: 3px; flex-wrap: wrap; flex-shrink: 0; }
+  .mini-fbtn {
+    cursor: pointer; border: 1px solid var(--border); background: #071020; color: var(--muted);
+    border-radius: 4px; padding: 1px 6px; font-size: 9.5px; font-weight: 800;
+  }
+  .mini-fbtn.active { border-color: var(--cyan); color: #e0f9ff; background: rgba(34,211,238,0.16); }
+  .min-detail {
+    background: rgba(7,16,32,0.92); border: 1px solid rgba(251,191,36,0.45); border-left: 3px solid var(--gold);
+    border-radius: 6px; padding: 6px 8px; font-size: 10.5px; line-height: 1.35; flex-shrink: 0;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .min-detail-hdr { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .min-detail-name { font-size: 12px; font-weight: 900; color: #fde047; }
+  .min-detail-price { font-family: Consolas, monospace; font-size: 11px; font-weight: 900; color: #86efac; }
+  .min-detail-btns { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+  .min-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 2px; }
+  .min-row {
+    cursor: pointer; background: rgba(7,16,32,0.82); border: 1px solid rgba(29,54,96,0.8); border-radius: 5px;
+    padding: 4px 7px; display: flex; align-items: center; justify-content: space-between; gap: 6px; transition: border-color .15s;
+  }
+  .min-row:hover, .min-row.selected { border-color: var(--gold); background: rgba(251,191,36,0.1); }
+  .min-row-left { min-width: 0; display: flex; align-items: center; gap: 5px; }
+  .min-row-name { font-size: 11.5px; font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .min-tag { font-size: 8.5px; font-weight: 900; padding: 1px 4px; border-radius: 3px; flex-shrink: 0; }
+  .min-tag.ship { background: rgba(34,211,238,0.16); color: #67e8f9; border: 1px solid rgba(34,211,238,0.4); }
+  .min-tag.roc  { background: rgba(251,191,36,0.18); color: #fde68a; border: 1px solid rgba(251,191,36,0.45); }
+  .min-tag.fps  { background: rgba(168,85,247,0.2);  color: #e9d5ff; border: 1px solid rgba(168,85,247,0.5); }
+  .min-row-price { font-family: Consolas, monospace; font-size: 10.5px; font-weight: 800; color: #86efac; white-space: nowrap; }
+  .bp-card {
+    background: rgba(7,16,32,0.86); border: 1px solid rgba(29,54,96,0.85); border-radius: 6px;
+    padding: 5px 7px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .bp-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .bp-name { font-size: 11px; font-weight: 800; color: #e2e8f0; }
+  .bp-time { font-family: Consolas, monospace; font-size: 9.5px; color: var(--muted); white-space: nowrap; }
+  .bp-ings { display: flex; flex-wrap: wrap; gap: 4px; }
+  .ing-pill {
+    cursor: pointer; border: 1px solid rgba(251,191,36,0.45); background: rgba(251,191,36,0.12); color: #fde68a;
+    border-radius: 4px; padding: 1px 6px; font-size: 10px; font-weight: 800; font-family: Consolas, monospace;
+  }
+  .ing-pill:hover { border-color: var(--cyan); color: #fff; background: rgba(34,211,238,0.22); }
+  .gear-card {
+    background: rgba(7,16,32,0.86); border: 1px solid rgba(29,54,96,0.85); border-radius: 6px;
+    padding: 6px 8px; font-size: 10.5px; line-height: 1.4;
+  }
+  .gear-card b { color: var(--gold); }
+
+  /* Mini-Screen 3: Combat / PvP Monitor (Auto-Activating) */
+  @keyframes combatBorderPulse {
+    0%   { border-color: rgba(244,63,94,0.85); box-shadow: 0 0 12px rgba(244,63,94,0.35), inset 0 0 10px rgba(244,63,94,0.1); }
+    100% { border-color: #fb7185; box-shadow: 0 0 24px rgba(244,63,94,0.68), inset 0 0 18px rgba(244,63,94,0.22); }
+  }
+  .box.combat-active {
+    border-color: #f43f5e !important;
+    animation: combatBorderPulse 1.1s ease-in-out infinite alternate;
+  }
+  .combat-auto-lbl {
+    display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 800;
+    color: #cbd5e1; cursor: pointer; user-select: none;
+  }
+  .combat-auto-lbl input { accent-color: #f43f5e; cursor: pointer; }
+  .combat-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 4px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 900; font-family: Consolas, monospace;
+    background: rgba(7,16,32,0.88); border: 1px solid rgba(56,189,248,0.35); color: #94a3b8; flex-shrink: 0;
+  }
+  .combat-banner.active {
+    background: rgba(244,63,94,0.24); border-color: #f43f5e; color: #fecdd3;
+  }
+  .combat-scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding-right: 2px; }
+  .sh-bar-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .sh-bar-item { background: rgba(7,16,32,0.85); border: 1px solid rgba(29,54,96,0.8); border-radius: 5px; padding: 3px 5px; }
+  .sh-bar-item.full { grid-column: span 2; }
+  .sh-bar-top { display: flex; justify-content: space-between; font-size: 9.5px; font-family: Consolas, monospace; font-weight: 800; color: #cbd5e1; margin-bottom: 2px; }
+  .sh-track { height: 5px; background: rgba(148,163,184,0.18); border-radius: 99px; overflow: hidden; }
+  .sh-fill { height: 100%; border-radius: 99px; background: #38bdf8; transition: width .2s ease, background .2s ease; }
+  .combat-stats-row { display: flex; flex-wrap: wrap; gap: 4px; }
+  .combat-pill {
+    font-family: Consolas, monospace; font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 4px;
+    background: rgba(7,16,32,0.88); border: 1px solid rgba(56,189,248,0.35); color: #bae6fd;
+  }
+  .combat-pill.warn { border-color: rgba(251,191,36,0.75); color: #fde68a; background: rgba(251,191,36,0.16); }
+  .combat-pill.crit { border-color: rgba(244,63,94,0.85); color: #fecdd3; background: rgba(244,63,94,0.22); }
+  .combat-advice {
+    background: rgba(7,16,32,0.88); border: 1px solid rgba(244,63,94,0.35); border-left: 3px solid #f43f5e;
+    border-radius: 5px; padding: 5px 7px; font-size: 10px; line-height: 1.35; color: #e2e8f0;
+  }
+  .combat-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+  .combat-act-btn {
+    cursor: pointer; border: 1px solid rgba(244,63,94,0.55); background: rgba(244,63,94,0.14); color: #fecdd3;
+    border-radius: 5px; padding: 3px 6px; font-size: 10px; font-weight: 800; transition: all .15s;
+  }
+  .combat-act-btn:hover { background: rgba(244,63,94,0.32); border-color: #fda4af; color: #fff; }
+  .combat-act-btn.cyan { border-color: rgba(56,189,248,0.55); background: rgba(56,189,248,0.14); color: #bae6fd; }
+  .combat-act-btn.cyan:hover { background: rgba(56,189,248,0.3); color: #fff; }
+
   .log-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
   .log-entry { background: rgba(7,16,32,0.82); border-left: 3px solid var(--cyan); border-radius: 4px; padding: 6px 8px; line-height: 1.35; }
   .log-entry.ok { border-left-color: var(--green); }
@@ -576,27 +785,183 @@
     </div>
   </section>
 
-  <!-- MAIN TWO COLUMNS: LOG + COMMANDS -->
-  <section class="main-grid">
-    <div class="box">
-      <div class="box-hdr">
-        <span class="box-title" id="ui-log-title">Historial en Vivo</span>
-        <div style="display:flex;gap:5px;">
-          <button class="btn" style="padding:3px 8px;font-size:11px;border-color:var(--red);color:#fca5a5;" onclick="stopSpeakingNow()" title="Detener voz al instante">⏹ Callar</button>
-          <button class="btn" style="padding:3px 8px;font-size:11px;" onclick="testSpeak()" id="ui-test-btn">🔊 Probar Voz</button>
-        </div>
+  <!-- INTEGRATED WORKSPACE: 3 TACTICAL MINI-SCREENS + COLLAPSIBLE LOG & COMMANDS -->
+  <div class="workspace-stack" id="workspace-stack">
+    <!-- Compact Focus Switcher Bar (shown only when one mini-screen is expanded ⤢) -->
+    <div class="dock-focus-bar" id="dock-focus-bar">
+      <div class="dock-fbar-tabs">
+        <button type="button" class="dock-ftab" id="ftab-ship" onclick="toggleDockFocus('ship', true)">🛸 Nave Actual</button>
+        <button type="button" class="dock-ftab" id="ftab-mining" onclick="toggleDockFocus('mining', true)">⛏ Minería y Recursos</button>
+        <button type="button" class="dock-ftab" id="ftab-combat" onclick="toggleDockFocus('combat', true)">⚔ Combate PvP</button>
       </div>
-      <div class="log-list" id="log-list"></div>
+      <button type="button" class="dock-ftab" onclick="clearDockFocus()" id="ftab-all">⊞ Ver las 3</button>
     </div>
 
-    <div class="box">
-      <div class="box-hdr">
-        <span class="box-title" id="ui-cmd-title">Comandos (clic para probar)</span>
-        <span style="font-size:11px;color:var(--muted)" id="ui-cmd-hint">Di "Monkeys ..." o haz clic</span>
+    <!-- 3 INTEGRATED MINI-SCREENS -->
+    <section class="screens-dock" id="screens-dock">
+      <!-- MINI-SCREEN 1: CURRENT SHIP HOLOGRAM & SPECS -->
+      <div class="box" id="box-ship">
+        <div class="box-hdr">
+          <span class="box-title" id="ui-ship-panel-title" onclick="togglePanelCollapse('ship')">🛸 Nave Actual</span>
+          <div class="box-ctrls">
+            <span class="box-badge" id="sp-badge">ESPERANDO</span>
+            <button type="button" class="box-ctrl-btn" id="btn-foc-ship" onclick="toggleDockFocus('ship')" title="Expandir / Restaurar">⤢</button>
+            <button type="button" class="box-ctrl-btn box-min-btn" id="btn-min-ship" onclick="togglePanelCollapse('ship')" title="Minimizar">−</button>
+          </div>
+        </div>
+        <div class="box-body">
+          <div class="ship-holo-stage">
+            <span class="sp-ov-tl" id="sp-class-tag">TELEMETRÍA</span>
+            <span class="sp-ov-tr" id="sp-hull-badge">—</span>
+            <svg class="ship-holo-svg" id="ship-holo-svg" viewBox="0 0 220 110" aria-label="Holograma de Nave"></svg>
+          </div>
+          <div class="ship-scroll">
+            <div>
+              <div class="ship-meta-title" id="sp-name">Sin nave activa</div>
+              <div class="ship-meta-sub" id="sp-sub">Súbete a una nave o vehículo en Star Citizen</div>
+            </div>
+            <div class="ship-spec-grid" id="sp-metrics">
+              <div class="ship-stat"><span class="ship-stat-k">Casco</span><span class="ship-stat-v" id="sp-m-hull">—</span></div>
+              <div class="ship-stat"><span class="ship-stat-k">Escudo</span><span class="ship-stat-v" id="sp-m-shld">—</span></div>
+              <div class="ship-stat"><span class="ship-stat-k">Modo</span><span class="ship-stat-v" id="sp-m-mode">—</span></div>
+              <div class="ship-stat"><span class="ship-stat-k">H₂</span><span class="ship-stat-v" id="sp-m-h2">—</span></div>
+              <div class="ship-stat"><span class="ship-stat-k">Quantum</span><span class="ship-stat-v" id="sp-m-qt">—</span></div>
+              <div class="ship-stat"><span class="ship-stat-k">Vel.</span><span class="ship-stat-v" id="sp-m-spd">—</span></div>
+            </div>
+            <div class="ship-wiki-strip" id="sp-wiki-specs"></div>
+            <div class="ship-sys-leds" id="sp-sys-leds"></div>
+          </div>
+        </div>
       </div>
-      <div class="cmd-list" id="cmd-list"></div>
-    </div>
-  </section>
+
+      <!-- MINI-SCREEN 2: MINING & RESOURCES -->
+      <div class="box" id="box-mining">
+        <div class="box-hdr">
+          <span class="box-title" id="ui-mining-panel-title" onclick="togglePanelCollapse('mining')">⛏ Minería y Recursos</span>
+          <div class="box-ctrls">
+            <span class="box-badge" id="mp-live-badge" style="display:none;background:rgba(251,191,36,0.22);color:#fde68a;border-color:rgba(251,191,36,0.7);">⛏ ACTIVO</span>
+            <button type="button" class="box-ctrl-btn" id="btn-foc-mining" onclick="toggleDockFocus('mining')" title="Expandir / Restaurar">⤢</button>
+            <button type="button" class="box-ctrl-btn box-min-btn" id="btn-min-mining" onclick="togglePanelCollapse('mining')" title="Minimizar">−</button>
+          </div>
+        </div>
+        <div class="box-body">
+          <div class="mini-tabs">
+            <button type="button" class="mini-tab active" id="mtab-minerals" onclick="switchMiningTab('minerals')">💎 Minerales</button>
+            <button type="button" class="mini-tab" id="mtab-craft" onclick="switchMiningTab('craft')">🔧 Crafteo</button>
+            <button type="button" class="mini-tab" id="mtab-gear" onclick="switchMiningTab('gear')">⚙ Equipo</button>
+          </div>
+
+          <!-- Sub-tab 1: Minerals & Live UEX Prices -->
+          <div class="mini-pane active" id="mp-tab-minerals">
+            <input type="text" class="mini-search" id="mp-search" placeholder="Buscar mineral, luna o sistema..." oninput="renderMiningList()" />
+            <div class="mini-filters" id="mp-filters">
+              <button type="button" class="mini-fbtn active" data-f="all" onclick="setMiningFilter('all')">Todos</button>
+              <button type="button" class="mini-fbtn" data-f="ship" onclick="setMiningFilter('ship')">Nave</button>
+              <button type="button" class="mini-fbtn" data-f="roc" onclick="setMiningFilter('roc')">ROC/Pie</button>
+              <button type="button" class="mini-fbtn" data-f="stanton" onclick="setMiningFilter('stanton')">Stanton</button>
+              <button type="button" class="mini-fbtn" data-f="pyro" onclick="setMiningFilter('pyro')">Pyro</button>
+              <button type="button" class="mini-fbtn" data-f="nyx" onclick="setMiningFilter('nyx')">Nyx</button>
+            </div>
+            <div class="min-detail" id="mp-detail" style="display:none;"></div>
+            <div class="min-list" id="mp-min-list"></div>
+          </div>
+
+          <!-- Sub-tab 2: Crafting Blueprints / Resource Requirements -->
+          <div class="mini-pane" id="mp-tab-craft">
+            <input type="text" class="mini-search" id="mp-craft-search" placeholder="Buscar arma, armadura, pieza o mineral..." oninput="scheduleCraftSearch()" />
+            <div class="mini-filters" id="mp-craft-cats">
+              <button type="button" class="mini-fbtn active" data-c="all" onclick="setCraftCat('all')">Todo</button>
+              <button type="button" class="mini-fbtn" data-c="weapons_fps" onclick="setCraftCat('weapons_fps')">FPS</button>
+              <button type="button" class="mini-fbtn" data-c="armor" onclick="setCraftCat('armor')">Armadura</button>
+              <button type="button" class="mini-fbtn" data-c="ship_weapons" onclick="setCraftCat('ship_weapons')">Armas Nave</button>
+              <button type="button" class="mini-fbtn" data-c="ship_components" onclick="setCraftCat('ship_components')">Comp.</button>
+            </div>
+            <div id="mp-craft-min-badge" style="display:none;align-items:center;justify-content:space-between;background:rgba(251,191,36,0.14);border:1px solid rgba(251,191,36,0.5);border-radius:5px;padding:2px 6px;font-size:10px;color:#fde68a;"></div>
+            <div class="min-list" id="mp-craft-list"></div>
+          </div>
+
+          <!-- Sub-tab 3: Mining Equipment & Refineries Guide -->
+          <div class="mini-pane" id="mp-tab-gear">
+            <div class="min-list" id="mp-gear-list">
+              <div class="gear-card"><b>🚀 Naves y Vehículos:</b> MISC <b>Prospector</b> (32 SCU, S1 solo), Drake <b>Golem</b> (32 SCU, S1), Argo <b>MOLE</b> (96 SCU, 3×S2 tripulación), Greycat <b>ROC</b> (0.8 SCU gemas).</div>
+              <div class="gear-card"><b>🔦 Cabezales:</b> <b>Helix I/II</b> (rocas duras / alta resistencia), <b>Hofstede</b> (ventana óptima grande, ideal solo), <b>Lancet</b> (estabilidad para Quantanium), <b>Impact II</b> (equilibrado MOLE), <b>Klein</b> (potencia media).</div>
+              <div class="gear-card"><b>⚡ Módulos y Gadgets:</b> Pasivos <b>Rieger-C3</b> (+25% potencia) y <b>Focus III</b> (+ventana óptima). Activos <b>Surge</b>, <b>Stampede</b>, <b>Optimum</b>. Gadgets en roca: <b>Sabir</b> (-50% resistencia) y <b>BoreMax</b>.</div>
+              <div class="gear-card"><b>🏭 Refinerías y Métodos:</b> <b>Dinyx Solventation</b> (máximo rendimiento, lento y barato) · <b>Ferron Exchange</b> (alto rendimiento, rápido). Estaciones: <b>ARC-L1</b> (Lyria/Quant), <b>CRU-L1</b> (Yela/Daymar), <b>MIC-L1</b> (Clio/Euterpe), <b>HUR-L1</b> (Aaron Halo), <b>Levski</b> (Nyx), <b>Checkmate/Orbituary</b> (Pyro).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MINI-SCREEN 3: COMBAT / PvP MONITOR (AUTO-ACTIVATING) -->
+      <div class="box" id="box-combat">
+        <div class="box-hdr">
+          <span class="box-title" id="ui-combat-panel-title" onclick="togglePanelCollapse('combat')">⚔ Combate PvP</span>
+          <div class="box-ctrls">
+            <label class="combat-auto-lbl" title="Activar y enfocar automáticamente al detectar disparo, misil, radar o impacto"><input type="checkbox" id="chk-auto-pvp" checked onchange="toggleAutoPvp(this.checked)" />⚡Auto</label>
+            <button type="button" class="box-ctrl-btn" id="btn-combat-sim" onclick="toggleCombatManual()" title="Activar / Probar modo Combate PvP manualmente">⚔</button>
+            <button type="button" class="box-ctrl-btn" id="btn-foc-combat" onclick="toggleDockFocus('combat')" title="Expandir / Restaurar">⤢</button>
+            <button type="button" class="box-ctrl-btn box-min-btn" id="btn-min-combat" onclick="togglePanelCollapse('combat')" title="Minimizar">−</button>
+          </div>
+        </div>
+        <div class="box-body">
+          <div class="combat-banner" id="cp-banner">
+            <span id="cp-status-txt">⚪ STANDBY · Esperando combate</span>
+            <span id="cp-timer">00:00</span>
+          </div>
+          <div class="combat-scroll">
+            <div class="sh-bar-grid" id="cp-bars">
+              <div class="sh-bar-item"><div class="sh-bar-top"><span>FRENTE</span><span id="cp-sf">—</span></div><div class="sh-track"><div class="sh-fill" id="cp-bf" style="width:0%"></div></div></div>
+              <div class="sh-bar-item"><div class="sh-bar-top"><span>ATRÁS</span><span id="cp-sb">—</span></div><div class="sh-track"><div class="sh-fill" id="cp-bb" style="width:0%"></div></div></div>
+              <div class="sh-bar-item"><div class="sh-bar-top"><span>IZQ</span><span id="cp-sl">—</span></div><div class="sh-track"><div class="sh-fill" id="cp-bl" style="width:0%"></div></div></div>
+              <div class="sh-bar-item"><div class="sh-bar-top"><span>DER</span><span id="cp-sr">—</span></div><div class="sh-track"><div class="sh-fill" id="cp-br" style="width:0%"></div></div></div>
+              <div class="sh-bar-item full"><div class="sh-bar-top"><span>CASCO</span><span id="cp-sh">—</span></div><div class="sh-track"><div class="sh-fill" id="cp-bh" style="width:0%;background:#34d399"></div></div></div>
+            </div>
+            <div class="combat-stats-row" id="cp-stats"></div>
+            <div class="combat-advice" id="cp-advice">En combate, prioriza Escudos (F7) y Armas (F5); deja 2–3 pips en Motores (F6) para boost en cazas.</div>
+            <div class="combat-actions" id="cp-actions">
+              <button type="button" class="combat-act-btn" onclick="combatQuickAction('decoy')">🛡 H Señuelo</button>
+              <button type="button" class="combat-act-btn" onclick="combatQuickAction('noise')">🌫 J Ruido</button>
+              <button type="button" class="combat-act-btn" onclick="combatQuickAction('hostile')">🎯 Enemigo</button>
+              <button type="button" class="combat-act-btn cyan" onclick="combatQuickAction('max_shields')">⚡ Escudos</button>
+              <button type="button" class="combat-act-btn cyan" onclick="combatQuickAction('max_weapons')">🔫 Armas</button>
+              <button type="button" class="combat-act-btn cyan" onclick="combatQuickAction('reset_pips')">⚖ F8</button>
+              <button type="button" class="combat-act-btn cyan" onclick="combatQuickAction('repair')">🔧 Reparar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN TWO COLUMNS: COLLAPSIBLE LOG + COMMANDS -->
+    <section class="main-grid" id="main-grid">
+      <div class="box" id="box-log">
+        <div class="box-hdr">
+          <span class="box-title" id="ui-log-title" onclick="togglePanelCollapse('log')">Historial en Vivo</span>
+          <div class="box-ctrls">
+            <button class="btn" style="padding:2px 7px;font-size:10.5px;border-color:var(--red);color:#fca5a5;" onclick="stopSpeakingNow()" title="Detener voz al instante">⏹ Callar</button>
+            <button class="btn" style="padding:2px 7px;font-size:10.5px;" onclick="testSpeak()" id="ui-test-btn">🔊 Probar Voz</button>
+            <button type="button" class="box-ctrl-btn box-min-btn" id="btn-min-log" onclick="togglePanelCollapse('log')" title="Minimizar">−</button>
+          </div>
+        </div>
+        <div class="box-body">
+          <div class="log-list" id="log-list"></div>
+        </div>
+      </div>
+
+      <div class="box" id="box-cmd">
+        <div class="box-hdr">
+          <span class="box-title" id="ui-cmd-title" onclick="togglePanelCollapse('cmd')">Comandos (clic para probar)</span>
+          <div class="box-ctrls">
+            <span style="font-size:10.5px;color:var(--muted)" id="ui-cmd-hint">Di "Monkeys ..." o haz clic</span>
+            <button type="button" class="box-ctrl-btn box-min-btn" id="btn-min-cmd" onclick="togglePanelCollapse('cmd')" title="Minimizar">−</button>
+          </div>
+        </div>
+        <div class="box-body">
+          <div class="cmd-list" id="cmd-list"></div>
+        </div>
+      </div>
+    </section>
+  </div>
 
   <!-- FOOTER: LIVE CONNECTION + AUTO-SYNC STATUS -->
   <footer class="ftr">
@@ -615,7 +980,14 @@
     <p id="dm-desc">Crea tu bot gratis en <a href="https://discord.com/developers/applications" target="_blank" style="color:var(--cyan)">discord.com/developers/applications</a> (activa <strong>Server Members</strong> y <strong>Message Content</strong> en Bot, invítalo a tu servidor con permisos <strong>Connect + Speak</strong>) y pega tu <strong>Bot Token</strong> aquí una sola vez (se guarda solo en tu PC):</p>
     <div id="dm-status" style="font-size:12px;font-weight:700;color:var(--muted);padding:6px 8px;background:#071020;border:1px solid var(--border);border-radius:6px;">Estado: Sin conectar</div>
     <input id="inp-discord-token" type="password" placeholder="Pega aquí tu Discord Bot Token..." autocomplete="off" />
-    <input id="inp-discord-user" type="text" placeholder="Tu usuario de Discord (opcional, para seguir tu canal de voz)" autocomplete="off" />
+    <input id="inp-discord-user" type="text" placeholder="Tu usuario o ID de Discord (para seguir SIEMPRE tu canal de voz)" autocomplete="off" />
+    <div id="dm-voice-picker" style="display:none;background:#071020;border:1px solid var(--border);border-radius:6px;padding:8px;font-size:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:var(--muted);">
+        <span>🎙 En canales de voz ahora (clic en tu nombre):</span>
+        <button type="button" class="btn" style="padding:2px 8px;font-size:11px;" onclick="refreshDiscordVoiceUsers()">↻</button>
+      </div>
+      <div id="dm-voice-users-list" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+    </div>
     <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
       <button class="btn" style="border-color:var(--red);color:#fca5a5" onclick="disconnectDiscordBot()">Desconectar</button>
       <div style="display:flex;gap:8px;">
@@ -724,6 +1096,8 @@ const I18N = {
     kShip: 'Nave', kVital: 'Casco / Escudo', kFuel: 'H₂ / Quantum', kSpd: 'Velocidad / Modo',
     logTitle: 'Historial en Vivo', testBtn: '🔊 Probar Voz',
     cmdTitle: 'Comandos en Español (clic para probar)',
+    shipPanelTitle: '🛸 Nave Actual', miningPanelTitle: '⛏ Minería y Recursos', combatPanelTitle: '⚔ Combate PvP',
+    minLbl: 'Minimizar', maxLbl: 'Maximizar',
     cmdHintFmt: (w) => `Di "${w} ..." o haz clic`,
     syncBtn: '🔄 Sincronizar parche',
     mTitle: '🔑 Clave de Telemetría · Star Citizen',
@@ -744,6 +1118,8 @@ const I18N = {
     kShip: 'Ship', kVital: 'Hull / Shields', kFuel: 'H₂ / Quantum', kSpd: 'Speed / Mode',
     logTitle: 'Live Command Log', testBtn: '🔊 Test Voice',
     cmdTitle: 'English Commands (click to test)',
+    shipPanelTitle: '🛸 Current Ship', miningPanelTitle: '⛏ Mining & Resources', combatPanelTitle: '⚔ PvP Combat',
+    minLbl: 'Minimize', maxLbl: 'Maximize',
     cmdHintFmt: (w) => `Say "${w} ..." or click`,
     syncBtn: '🔄 Sync patch',
     mTitle: '🔑 Star Citizen Telemetry Passphrase',
@@ -1526,6 +1902,11 @@ function applyLangUI() {
   document.getElementById('ui-test-btn').textContent = tr.testBtn;
   document.getElementById('ui-cmd-title').textContent = tr.cmdTitle;
   document.getElementById('ui-cmd-hint').textContent = tr.cmdHintFmt(getDisplayWake());
+  const spT = document.getElementById('ui-ship-panel-title'); if (spT) spT.textContent = tr.shipPanelTitle;
+  const mpT = document.getElementById('ui-mining-panel-title'); if (mpT) mpT.textContent = tr.miningPanelTitle;
+  const cpT = document.getElementById('ui-combat-panel-title'); if (cpT) cpT.textContent = tr.combatPanelTitle;
+  if (typeof applyPanelLayout === 'function') applyPanelLayout();
+  if (typeof renderMiningList === 'function') renderMiningList();
   document.getElementById('ui-sync-btn').textContent = tr.syncBtn;
   document.getElementById('m-title').textContent = tr.mTitle;
   document.getElementById('m-desc').innerHTML = tr.mDesc;
@@ -4479,6 +4860,17 @@ async function handleDiscordMusicVoice(rawT = '') {
     addLog('⏹ ' + m, 'ok'); return speak(m);
   }
 
+  if (/(?:(?:ven|cambiate|pasate|muevete)\s+a\s+mi\s+canal|sigueme(?:\s+en\s+discord)?|join\s+my\s+channel|follow\s+me)/.test(t)) {
+    const r = await post({ action: 'follow' });
+    if (r.ok) {
+      const chShort = r.channelName ? String(r.channelName).split(' · ').pop() : 'tu canal';
+      const m = lang === 'en' ? `Moved to your channel: ${chShort}.` : `Movido a tu canal: ${chShort}.`;
+      addLog('🎧 ' + m, 'ok'); return speak(m);
+    }
+    const errMsg = r.error || (lang === 'en' ? 'Could not join your voice channel.' : 'No pude moverme a tu canal.');
+    addLog('⚠ ' + errMsg, 'err'); return speak(errMsg);
+  }
+
   // Extract artist or song query flexibly from natural speech
   let q = t
     .replace(/^(?:por\s+favor\s+|oye\s+|quiero\s+escuchar\s+|quiero\s+que\s+(?:me\s+)?|puedes\s+|me\s+puedes\s+|ponme\s+|pon\s+|pone\s+|activa\s+|reproduce\s+|busca\s+|buscame\s+|play\s+)+/g, '')
@@ -4491,9 +4883,10 @@ async function handleDiscordMusicVoice(rawT = '') {
   addLog('🎧 ' + waitMsg); speak(waitMsg);
   const r = await post({ action: 'play', query: q });
   if (r.ok) {
+    const chShort = r.channelName ? String(r.channelName).split(' · ').pop() : 'Discord';
     const okMsg = r.queued
-      ? (lang === 'en' ? `Added ${r.title} to the Discord queue.` : `Agregada a la cola en Discord: ${r.title}.`)
-      : (lang === 'en' ? `Now playing ${r.title} in Discord.` : `Reproduciendo en Discord: ${r.title}.`);
+      ? (lang === 'en' ? `Added ${r.title} to the queue in ${chShort}.` : `Agregada a la cola en ${chShort}: ${r.title}.`)
+      : (lang === 'en' ? `Now playing ${r.title} in ${chShort}.` : `Reproduciendo en ${chShort}: ${r.title}.`);
     addLog('🎵 ' + okMsg, 'ok'); speak(okMsg);
   } else {
     addLog('⚠ ' + (r.error || 'Error en Discord'), 'err');
@@ -4512,8 +4905,10 @@ function updateDiscordUI(st) {
   if (box) {
     if (st.connected) {
       const g = (st.guilds && st.guilds.length) ? st.guilds.join(', ') : 'sin servidor aún';
+      const chPart = st.inChannel && st.channelName ? ` · 🔊 ${st.channelName}` : '';
+      const npPart = st.nowPlaying ? ` · 🎵 ${st.nowPlaying}` : '';
       box.style.color = '#86efac';
-      box.textContent = `🟢 Conectado: ${st.botTag} (${g})` + (st.nowPlaying ? ` · 🎵 ${st.nowPlaying}` : '');
+      box.textContent = `🟢 Conectado: ${st.botTag} (${g})${chPart}${npPart}`;
     } else if (st.error) {
       box.style.color = '#fca5a5';
       box.textContent = `⚠ ${st.error}`;
@@ -4524,12 +4919,68 @@ function updateDiscordUI(st) {
   }
 }
 
+function pickDiscordUser(id) {
+  const inp = document.getElementById('inp-discord-user');
+  if (inp) inp.value = id;
+  refreshDiscordVoiceUsers(id);
+}
+
+async function refreshDiscordVoiceUsers(selectedId = null) {
+  const wrap = document.getElementById('dm-voice-picker');
+  const list = document.getElementById('dm-voice-users-list');
+  if (!wrap || !list) return;
+  try {
+    const data = await fetch('/api/discord/voice-users').then(r => r.json());
+    if (!data || !data.connected) {
+      wrap.style.display = 'none';
+      return;
+    }
+    wrap.style.display = 'block';
+    while (list.firstChild) list.removeChild(list.firstChild);
+    const inp = document.getElementById('inp-discord-user');
+    const activeVal = selectedId !== null ? String(selectedId).trim() : (inp ? inp.value.trim() : '');
+    const users = Array.isArray(data.users) ? data.users : [];
+    if (users.length === 0) {
+      const empty = document.createElement('span');
+      empty.style.color = 'var(--muted)';
+      empty.textContent = 'No hay usuarios detectados en canales de voz ahora mismo.';
+      list.appendChild(empty);
+      return;
+    }
+    for (const u of users) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn';
+      btn.style.fontSize = '11px';
+      btn.style.padding = '4px 8px';
+      const isSelected = activeVal ? (activeVal === u.id) : Boolean(u.isConfigured);
+      if (isSelected) {
+        btn.style.borderColor = 'var(--green)';
+        btn.style.color = '#86efac';
+      } else if (!u.canJoin) {
+        btn.style.borderColor = 'var(--amber, #f59e0b)';
+        btn.style.color = '#fcd34d';
+      }
+      const handle = u.username ? ` (@${u.username})` : '';
+      const permWarn = u.canJoin ? '' : ' ⚠ sin permisos';
+      btn.textContent = `${u.displayName}${handle} · ${u.channelName}${permWarn}`;
+      btn.title = `${u.guildName} · ${u.channelName} · ID: ${u.id}`;
+      btn.addEventListener('click', () => pickDiscordUser(u.id));
+      list.appendChild(btn);
+    }
+  } catch (_) {
+    wrap.style.display = 'none';
+  }
+}
+
 function openDiscordCfg() {
   document.getElementById('discord-modal').classList.add('open');
   fetch('/api/discord/status').then(r => r.json()).then(updateDiscordUI).catch(() => {});
   fetch('/api/config').then(r => r.json()).then(c => {
-    if (c && c.discordUserId) document.getElementById('inp-discord-user').value = c.discordUserId;
-  }).catch(() => {});
+    const inp = document.getElementById('inp-discord-user');
+    if (inp && c && typeof c.discordUserId === 'string') inp.value = c.discordUserId;
+    refreshDiscordVoiceUsers();
+  }).catch(() => { refreshDiscordVoiceUsers(); });
 }
 function closeDiscordCfg() { document.getElementById('discord-modal').classList.remove('open'); }
 async function saveDiscordCfg() {
@@ -4709,7 +5160,7 @@ const COMMAND_MATCHERS = [
   ['emergency',   /(eyecta\w*|eyeccion|autodestru\w*|explota\w*\s+(?:la\s+)?nave|destruye\w*\s+(?:la\s+)?nave|vuela\s+la\s+nave|confirmar\s+(?:eyeccion|autodestru\w*|eject|self.?destruct)|salida\s+(?:rapida|de\s+emergencia)|sal\w*\s+rapido(?:\s+del\s+asiento)?|bajame\s+rapido|salir\s+rapido\s+del\s+asiento|carga\s+volatil|carga\s+inestable|(?:bota\w*|tira\w*|suelta\w*|expulsa\w*|eyecta\w*)\s+(?:la\s+|el\s+)?(?:carga(?:\s+(?:volatil|inestable))?|cargo\s+volatil|quantanium)|haz\s+jettison|jettison|emergency\s+exit|quick\s+exit|eject|self.?destruct)/],
   ['fpsgear',     /((?:pon\w*|quit\w*|sac\w*|equip\w*|desequip\w*|cambi\w*|toggle)\s+(?:el\s+|mi\s+)?(?:casco|helmet)|limpi\w*\s+(?:el\s+|mi\s+)?(?:visor|casco|lente|vidrio)|wipe\s+visor|\bmobiglas\b|(?:abre|cierra|pon|quita|muestra)\s+(?:el\s+|mi\s+)?(?:mobiglas|reloj)|(?:centr\w*|recentr\w*|activ\w*|desactiv\w*|prend\w*|apag\w*)\s+(?:el\s+)?headtrack|\bheadtrack\b|(?:prend\w*|apag\w*|encend\w*|enciend\w*|activ\w*|desactiv\w*|toggle)\s+(?:la\s+|mi\s+)?(?:linterna|flashlight)|\bflashlight\b)/],
   ['dstream',     /((?:compart\w*|apag\w*|quit\w*|cierr\w*|deten\w*|para\w*|termin\w*|deja\w*\s+de\s+compartir)\s+(?:la\s+|mi\s+)?pantalla|(?:inicia\w*|empieza\w*|prend\w*|haz|apag\w*|cierr\w*|deten\w*|para\w*|termin\w*)\s+(?:el\s+|la\s+)?(?:directo|transmision|stream)|transmite\s+(?:en\s+discord|la\s+pantalla)|share\s+screen|stop\s+sharing|start\s+stream|stop\s+stream|go\s+live)/],
-  ['dmusic',      /(musica|music|cancion|rolita|\brola\b|volumen|volume|subele|bajale|mas\s+duro|mas\s+bajito|escuchar\s+|reproduc\w*\s+|pon(?:me|e|le)?\s+(?:algo\s+de\s+|una\s+rola\s+de\s+|a\s+)?(?:bad bunny|ricardo arjona|rock|salsa|reggaeton|electronica|synthwave|lofi|cumbia|bachata|merengue|pop|rap|trap|metal|vallenato|jazz|clasica|techno|chill|epica)|(?:pon(?:e|le|lo|la|me)?|pongas?|dale|mete\w*|haz)\s+(?:en\s+)?pausa\b|(?:haz|dale|pon)\s+(?:pause|skip|play|stop)(?:\s+(?:a\s+la\s+)?(?:music|musica|song|cancion))?|^(?:pausa|pausar|pausalo|pausala|pause|skip|despausa\w*|reanuda\w*|continu\w*|siguiente)$|paus\w*\s+(?:eso|todo|el\s+tema|la\s+pista|la\s+music\w*)|quita\w*\s+(?:la\s+)?pausa|despaus\w*|dale\s+play|pon\w*\s+play|siguiente\s+(?:cancion|tema|pista|rolita|rola|song)|otra\s+(?:cancion|rolita|rola|tema|song)|cambia\w*\s+(?:de\s+)?(?:cancion|tema|rolita|rola|song)|pasa\w*\s+(?:la\s+)?(?:cancion|rolita|rola|tema|song)|salta\w*\s+(?:la\s+)?(?:cancion|tema|rolita|rola|song)|sal\s+del\s+canal|desconecta.*bot|saca.*bot|play\s+music|stop\s+(?:a\s+la\s+)?music|pause\s+music|skip\s+song|volume\s+up|volume\s+down)/],
+  ['dmusic',      /(musica|music|cancion|rolita|\brola\b|volumen|volume|subele|bajale|mas\s+duro|mas\s+bajito|escuchar\s+|reproduc\w*\s+|pon(?:me|e|le)?\s+(?:algo\s+de\s+|una\s+rola\s+de\s+|a\s+)?(?:bad bunny|ricardo arjona|rock|salsa|reggaeton|electronica|synthwave|lofi|cumbia|bachata|merengue|pop|rap|trap|metal|vallenato|jazz|clasica|techno|chill|epica)|(?:pon(?:e|le|lo|la|me)?|pongas?|dale|mete\w*|haz)\s+(?:en\s+)?pausa\b|(?:haz|dale|pon)\s+(?:pause|skip|play|stop)(?:\s+(?:a\s+la\s+)?(?:music|musica|song|cancion))?|^(?:pausa|pausar|pausalo|pausala|pause|skip|despausa\w*|reanuda\w*|continu\w*|siguiente)$|paus\w*\s+(?:eso|todo|el\s+tema|la\s+pista|la\s+music\w*)|quita\w*\s+(?:la\s+)?pausa|despaus\w*|dale\s+play|pon\w*\s+play|siguiente\s+(?:cancion|tema|pista|rolita|rola|song)|otra\s+(?:cancion|rolita|rola|tema|song)|cambia\w*\s+(?:de\s+)?(?:cancion|tema|rolita|rola|song)|pasa\w*\s+(?:la\s+)?(?:cancion|rolita|rola|tema|song)|salta\w*\s+(?:la\s+)?(?:cancion|tema|rolita|rola|song)|sal\s+del\s+canal|desconecta.*bot|saca.*bot|play\s+music|stop\s+(?:a\s+la\s+)?music|pause\s+music|skip\s+song|volume\s+up|volume\s+down|(?:ven|cambiate|pasate|muevete)\s+a\s+mi\s+canal|sigueme\s+en\s+discord|join\s+my\s+channel)/],
   ['shiprepair',  /(repara\w*\s+(?:la\s+|mi\s+)?(?:nave|componentes?|sistemas?|por\s+monitoreo|por\s+monitor|de\s+emergencia)|reparacion\s+(?:por\s+monitoreo|por\s+monitor|de\s+emergencia|automatica)|repara\w*\s+todo|repair\s+(?:ship|all|components?)|mfd\s+repair)/],
   ['partymode',   /(modo\s+(?:party|pari|grupo|clan|tripulacion|solo|solitario|de\s+abordaje|abordaje)|(?:activ\w*|desactiv\w*|quit\w*|apag\w*|prend\w*|enciend\w*|silenci\w*|pon\w*|sin|sal\w*\s+(?:de|del))\s+(?:el\s+|la\s+|las\s+)?(?:modo\s+(?:de\s+)?|alerta\w*\s+(?:de\s+)?)?(?:party|pari|grupo|(?:anti\s*)?abordaje)|estoy\s+(?:en\s+(?:party|pari|grupo)|con\s+mi\s+(?:party|pari|grupo|equipo|clan)|con\s+amigos|solo)|vamos\s+en\s+(?:party|pari|grupo|equipo)|con\s+mi\s+(?:party|pari|grupo)|tripulacion\s+a\s+bordo|nave\s+asegurada|vigila\w*\s+(?:las\s+)?(?:puertas|abordaje)|(?:sube|va\s+a\s+subir|entra|viene)\s+(?:un\s+|mi\s+|el\s+)?(?:amigo|aliado|companero|equipo|grupo)|es\s+mi\s+amigo|son\s+aliados|(?:es|son)\s+de\s+mi\s+(?:party|pari|grupo)|como\s+esta\s+el\s+modo\s+(?:party|pari|grupo|de\s+abordaje|abordaje)|esta\s+activo\s+el\s+modo\s+(?:party|pari|grupo|de\s+abordaje|abordaje)|party\s+mode(?:\s+(?:on|off|status))?|boarding\s+(?:mode|alert)\s+(?:on|off)|(?:enable|disable)\s+boarding(?:\s+(?:mode|alert))?|solo\s+mode|friend\s+boarding|ally\s+boarding)/],
   ['alerts',      /((?:activ\w*|desactiv\w*|silenci\w*|apag\w*|encend\w*|enciend\w*|prend\w*|quit\w*|mute|enable|disable).*alertas?|alertas? (?:de combate|automaticas|on|off)|alerts?\s+(?:on|off))/],
@@ -4973,6 +5424,11 @@ function handleHeard(raw, alternatives = []) {
       lastCmdTs = now;
       return handleQuantumDestinationRequest(t);
     }
+  }
+
+  if (typeof handlePanelVoiceCommand === 'function' && handlePanelVoiceCommand(t)) {
+    lastCmdTs = now;
+    return;
   }
 
   for (const [id, re] of COMMAND_MATCHERS) {
@@ -6111,7 +6567,10 @@ es.addEventListener('discord_status', (ev) => {
 es.addEventListener('market_sync', (ev) => {
   try {
     const d = JSON.parse(ev.data);
-    if (d && d.ok) liveMarket = d;
+    if (d && d.ok) {
+      liveMarket = d;
+      if (typeof renderMiningList === 'function') renderMiningList();
+    }
   } catch (_) {}
 });
 es.addEventListener('brake_status', (ev) => {
@@ -6136,7 +6595,12 @@ es.addEventListener('scan_status', (ev) => {
     }
   } catch (_) {}
 });
-fetch('/api/market/summary').then(r => r.json()).then(d => { if (d && d.ok) liveMarket = d; }).catch(() => {});
+fetch('/api/market/summary').then(r => r.json()).then(d => {
+  if (d && d.ok) {
+    liveMarket = d;
+    if (typeof renderMiningList === 'function') renderMiningList();
+  }
+}).catch(() => {});
 fetch('/api/encyclopedia/craft-list').then(r => r.json()).then(d => {
   if (d && Array.isArray(d.keywords)) craftKeywordSet = new Set(d.keywords);
 }).catch(() => {});
@@ -7137,11 +7601,12 @@ function renderTacticalBar(frame, ctx) {
     }
 
     const ann = v.annunciators || {};
-    if (ann.missile >= 3) rightItems.push([lang === 'en' ? '⚠ MISSILE' : '⚠ MISIL', 'crit', 'Incoming Missile']);
-    if (ann.impact >= 3)  rightItems.push([lang === 'en' ? '⚠ IMPACT' : '⚠ IMPACTO', 'crit', 'Impact']);
-    if (ann.proximity >= 3) rightItems.push(['⚠ PROX', 'warn', 'Proximity']);
-    if (ann.engines >= 5) rightItems.push([lang === 'en' ? '⚠ ENG' : '⚠ MOTOR', 'crit', 'Engines']);
-    if (ann.shields >= 5) rightItems.push([lang === 'en' ? '⚠ SHLD' : '⚠ ESCUDO', 'crit', 'Shields']);
+    if ((ann.misl || ann.missile || 0) >= 3) rightItems.push([lang === 'en' ? '⚠ MISSILE' : '⚠ MISIL', 'crit', 'Incoming Missile']);
+    if ((ann.hit || ann.impact || 0) >= 3) rightItems.push([lang === 'en' ? '⚠ IMPACT' : '⚠ IMPACTO', 'crit', 'Impact']);
+    if ((ann.radr || 0) >= 3) rightItems.push([lang === 'en' ? '⚠ RADAR LOCK' : '⚠ RADAR', 'warn', 'Radar Lock']);
+    if ((ann.prox || ann.proximity || 0) >= 3) rightItems.push(['⚠ PROX', 'warn', 'Proximity']);
+    if ((ann.thr || ann.engines || 0) >= 4) rightItems.push([lang === 'en' ? '⚠ ENG' : '⚠ MOTOR', 'crit', 'Engines']);
+    if ((ann.shld || ann.shields || 0) >= 4) rightItems.push([lang === 'en' ? '⚠ SHLD' : '⚠ ESCUDO', 'crit', 'Shields']);
   } else if (af) {
     const av = af.vitals || {};
     const ae = af.environment || {};
@@ -7297,6 +7762,11 @@ function renderTelemetryUI(frame) {
 
   // Context-aware Tactical Micro-Bar
   renderTacticalBar(frame, ctx);
+
+  // Integrated Tactical Mini-Screens (Ship Hologram, Mining & Auto-Combat PvP)
+  if (typeof renderShipMonitorPanel === 'function') renderShipMonitorPanel(frame, ctx);
+  if (typeof evaluateCombatAutoState === 'function') evaluateCombatAutoState(frame, ctx);
+  if (typeof renderCombatPanel === 'function') renderCombatPanel(frame, ctx);
 }
 
 es.addEventListener('telemetry', (ev) => {
@@ -7402,6 +7872,951 @@ async function saveCfg() {
   addLog(lang === 'en' ? '🔑 Passphrase saved.' : '🔑 Clave de telemetría guardada, reconectando...', 'ok');
 }
 
+// ============================================================================
+// INTEGRATED UI PANELS: COLLAPSE/FOCUS + SHIP HOLOGRAM + MINING + AUTO-PVP
+// ============================================================================
+function escHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+const DEFAULT_PANEL_PREFS = { ship: false, mining: false, combat: false, log: false, cmd: false, focus: null, autoPvp: true };
+let panelPrefs = { ...DEFAULT_PANEL_PREFS };
+try {
+  const savedP = JSON.parse(localStorage.getItem('mv_ui_panels_v1') || 'null');
+  if (savedP && typeof savedP === 'object') panelPrefs = { ...DEFAULT_PANEL_PREFS, ...savedP };
+} catch (_) {}
+
+function savePanelPrefs() {
+  try { localStorage.setItem('mv_ui_panels_v1', JSON.stringify(panelPrefs)); } catch (_) {}
+}
+
+function applyPanelLayout() {
+  const tr = I18N[lang] || I18N.es;
+  const keys = ['ship', 'mining', 'combat', 'log', 'cmd'];
+  for (const k of keys) {
+    const box = document.getElementById('box-' + k);
+    const btn = document.getElementById('btn-min-' + k);
+    const isCol = Boolean(panelPrefs[k]);
+    if (box) box.classList.toggle('collapsed', isCol);
+    if (btn) {
+      btn.textContent = isCol ? '＋' : '−';
+      btn.title = isCol ? tr.maxLbl : tr.minLbl;
+    }
+  }
+
+  const mg = document.getElementById('main-grid');
+  if (mg) {
+    mg.classList.toggle('both-collapsed', Boolean(panelPrefs.log && panelPrefs.cmd));
+    mg.classList.toggle('left-collapsed', Boolean(panelPrefs.log && !panelPrefs.cmd));
+    mg.classList.toggle('right-collapsed', Boolean(!panelPrefs.log && panelPrefs.cmd));
+  }
+
+  const dock = document.getElementById('screens-dock');
+  const fbar = document.getElementById('dock-focus-bar');
+  const dockKeys = ['ship', 'mining', 'combat'];
+  const focusKey = dockKeys.includes(panelPrefs.focus) ? panelPrefs.focus : null;
+  if (dock) {
+    const allCol = !focusKey && dockKeys.every(k => Boolean(panelPrefs[k]));
+    dock.classList.toggle('all-collapsed', allCol);
+    dock.classList.toggle('has-focus', Boolean(focusKey));
+    for (const k of dockKeys) {
+      const box = document.getElementById('box-' + k);
+      const fbtn = document.getElementById('btn-foc-' + k);
+      const isFoc = focusKey === k;
+      if (box) {
+        box.classList.toggle('focused', isFoc);
+        if (isFoc) box.classList.remove('collapsed');
+      }
+      if (fbtn) {
+        fbtn.textContent = isFoc ? '⊡' : '⤢';
+        fbtn.title = isFoc ? (lang === 'en' ? 'Show all 3 screens' : 'Ver las 3 pantallas') : (lang === 'en' ? 'Expand screen' : 'Expandir pantalla');
+      }
+      const ftab = document.getElementById('ftab-' + k);
+      if (ftab) ftab.classList.toggle('active', isFoc);
+    }
+  }
+  if (fbar) fbar.classList.toggle('show', Boolean(focusKey));
+
+  const autoChk = document.getElementById('chk-auto-pvp');
+  if (autoChk) autoChk.checked = panelPrefs.autoPvp !== false;
+}
+
+function togglePanelCollapse(key) {
+  if (panelPrefs.focus === key) {
+    panelPrefs.focus = null;
+    panelPrefs[key] = true;
+  } else {
+    panelPrefs[key] = !panelPrefs[key];
+  }
+  savePanelPrefs();
+  applyPanelLayout();
+}
+
+function setPanelCollapsed(key, collapsed) {
+  if (collapsed && panelPrefs.focus === key) panelPrefs.focus = null;
+  panelPrefs[key] = Boolean(collapsed);
+  savePanelPrefs();
+  applyPanelLayout();
+}
+
+function toggleDockFocus(key, forceSet = false) {
+  if (forceSet || panelPrefs.focus !== key) {
+    panelPrefs.focus = key;
+    panelPrefs[key] = false;
+  } else {
+    panelPrefs.focus = null;
+  }
+  savePanelPrefs();
+  applyPanelLayout();
+  if (key === 'mining' && miningTab === 'craft') searchCraftBlueprints();
+}
+
+function clearDockFocus() {
+  panelPrefs.focus = null;
+  savePanelPrefs();
+  applyPanelLayout();
+}
+
+function toggleAutoPvp(checked) {
+  panelPrefs.autoPvp = Boolean(checked);
+  combatState.autoEnabled = panelPrefs.autoPvp;
+  savePanelPrefs();
+}
+
+function handlePanelVoiceCommand(t) {
+  if (/(minimiza\w*|oculta\w*|esconde\w*|cierra\w*)\s+(?:el\s+)?historial/.test(t)) {
+    setPanelCollapsed('log', true);
+    const m = lang === 'en' ? 'Live log minimized.' : 'Historial minimizado.';
+    addLog('🪟 ' + m, 'ok'); speak(m); return true;
+  }
+  if (/(maximiza\w*|abre|muestra\w*|expande\w*)\s+(?:el\s+)?historial/.test(t)) {
+    setPanelCollapsed('log', false);
+    const m = lang === 'en' ? 'Live log expanded.' : 'Historial maximizado.';
+    addLog('🪟 ' + m, 'ok'); speak(m); return true;
+  }
+  if (/(minimiza\w*|oculta\w*|esconde\w*|cierra\w*)\s+(?:los\s+)?comandos/.test(t)) {
+    setPanelCollapsed('cmd', true);
+    const m = lang === 'en' ? 'Commands minimized.' : 'Comandos minimizados.';
+    addLog('🪟 ' + m, 'ok'); speak(m); return true;
+  }
+  if (/(maximiza\w*|abre|muestra\w*|expande\w*)\s+(?:los\s+)?comandos/.test(t)) {
+    setPanelCollapsed('cmd', false);
+    const m = lang === 'en' ? 'Commands expanded.' : 'Comandos maximizados.';
+    addLog('🪟 ' + m, 'ok'); speak(m); return true;
+  }
+  if (/(?:abre|muestra\w*|enfoca\w*|expande\w*)\s+(?:la\s+|el\s+)?(?:pantalla|panel|monitor)\s+(?:de\s+)?(?:mi\s+)?nave/.test(t)) {
+    toggleDockFocus('ship', true);
+    const m = lang === 'en' ? 'Ship monitor expanded.' : 'Panel de nave actual en pantalla.';
+    addLog('🛸 ' + m, 'ok'); speak(m); return true;
+  }
+  if (/(?:abre|muestra\w*|enfoca\w*|expande\w*)\s+(?:la\s+|el\s+)?(?:pantalla|panel|monitor)\s+(?:de\s+)?mineria/.test(t)) {
+    toggleDockFocus('mining', true);
+    const m = lang === 'en' ? 'Mining panel expanded.' : 'Panel de minería y recursos en pantalla.';
+    addLog('⛏ ' + m, 'ok'); speak(m); return true;
+  }
+  if (/(?:abre|muestra\w*|enfoca\w*|expande\w*)\s+(?:la\s+|el\s+)?(?:pantalla|panel|monitor)\s+(?:de\s+)?(?:combate|pvp)/.test(t)) {
+    toggleDockFocus('combat', true);
+    const m = lang === 'en' ? 'PvP combat panel expanded.' : 'Panel de combate PvP en pantalla.';
+    addLog('⚔ ' + m, 'ok'); speak(m); return true;
+  }
+  if (/(?:muestra\w*|ver)\s+(?:las\s+)?(?:tres|3)\s+pantallas/.test(t)) {
+    clearDockFocus();
+    const m = lang === 'en' ? 'Showing all three screens.' : 'Mostrando las tres pantallas.';
+    addLog('⊞ ' + m, 'ok'); speak(m); return true;
+  }
+  return false;
+}
+
+// --- MINI-SCREEN 1: SHIP HOLOGRAM & TELEMETRY MONITOR ---
+const SHIP_SILHOUETTE_SVGS = {
+  prospector: (col) => `
+    <g stroke="${col}" fill="${col}" fill-opacity="0.16" stroke-width="1.6" stroke-linejoin="round">
+      <ellipse cx="110" cy="30" rx="18" ry="15" fill="#22d3ee" fill-opacity="0.24" stroke="#67e8f9"/>
+      <path d="M92 34 L128 34 L132 70 L122 86 L98 86 L88 70 Z"/>
+      <rect x="64" y="46" width="22" height="30" rx="6" fill-opacity="0.22"/>
+      <rect x="134" y="46" width="22" height="30" rx="6" fill-opacity="0.22"/>
+      <line x1="110" y1="15" x2="110" y2="5" stroke="#fbbf24" stroke-width="2.4"/>
+      <circle cx="110" cy="4" r="3" fill="#fde047" stroke="none"/>
+      <rect x="92" y="86" width="12" height="12" rx="3" fill="#38bdf8" fill-opacity="0.45"/>
+      <rect x="116" y="86" width="12" height="12" rx="3" fill="#38bdf8" fill-opacity="0.45"/>
+    </g>`,
+  mole: (col) => `
+    <g stroke="${col}" fill="${col}" fill-opacity="0.16" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M92 16 L128 16 L138 34 L144 82 L132 94 L88 94 L76 82 L82 34 Z"/>
+      <rect x="96" y="20" width="28" height="12" rx="3" fill="#22d3ee" fill-opacity="0.28" stroke="#67e8f9"/>
+      <rect x="52" y="34" width="24" height="46" rx="5" fill-opacity="0.22"/>
+      <rect x="144" y="34" width="24" height="46" rx="5" fill-opacity="0.22"/>
+      <line x1="110" y1="16" x2="110" y2="5" stroke="#fbbf24" stroke-width="2.2"/>
+      <line x1="64" y1="34" x2="54" y2="18" stroke="#fbbf24" stroke-width="2"/>
+      <line x1="156" y1="34" x2="166" y2="18" stroke="#fbbf24" stroke-width="2"/>
+      <circle cx="110" cy="5" r="2.6" fill="#fde047" stroke="none"/>
+      <rect x="82" y="94" width="14" height="9" rx="2" fill="#38bdf8" fill-opacity="0.45"/>
+      <rect x="124" y="94" width="14" height="9" rx="2" fill="#38bdf8" fill-opacity="0.45"/>
+    </g>`,
+  salvage: (col) => `
+    <g stroke="${col}" fill="${col}" fill-opacity="0.16" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M76 12 L94 12 L96 46 L124 46 L126 12 L144 12 L148 54 L142 88 L78 88 L72 54 Z"/>
+      <rect x="98" y="48" width="24" height="14" rx="3" fill="#22d3ee" fill-opacity="0.28" stroke="#67e8f9"/>
+      <line x1="85" y1="12" x2="85" y2="4" stroke="#fb923c" stroke-width="2.2"/>
+      <line x1="135" y1="12" x2="135" y2="4" stroke="#fb923c" stroke-width="2.2"/>
+      <rect x="82" y="88" width="16" height="10" rx="2" fill="#38bdf8" fill-opacity="0.45"/>
+      <rect x="122" y="88" width="16" height="10" rx="2" fill="#38bdf8" fill-opacity="0.45"/>
+    </g>`,
+  light_fighter: (col) => `
+    <g stroke="${col}" fill="${col}" fill-opacity="0.16" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M110 8 L121 36 L176 68 L170 80 L124 68 L121 90 L132 98 L126 102 L110 94 L94 102 L88 98 L99 90 L96 68 L50 80 L44 68 L99 36 Z"/>
+      <path d="M110 22 L116 44 L104 44 Z" fill="#22d3ee" fill-opacity="0.34" stroke="#67e8f9"/>
+      <line x1="110" y1="8" x2="110" y2="2" stroke="#f43f5e" stroke-width="2"/>
+      <line x1="56" y1="64" x2="56" y2="52" stroke="#f43f5e" stroke-width="1.8"/>
+      <line x1="164" y1="64" x2="164" y2="52" stroke="#f43f5e" stroke-width="1.8"/>
+      <circle cx="104" cy="96" r="4" fill="#38bdf8" fill-opacity="0.55" stroke="none"/>
+      <circle cx="116" cy="96" r="4" fill="#38bdf8" fill-opacity="0.55" stroke="none"/>
+    </g>`,
+  heavy_fighter: (col) => `
+    <g stroke="${col}" fill="${col}" fill-opacity="0.16" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M110 6 L124 30 L134 44 L182 58 L178 72 L140 66 L142 96 L124 96 L122 76 L98 76 L96 96 L78 96 L80 66 L42 72 L38 58 L86 44 L96 30 Z"/>
+      <ellipse cx="110" cy="36" rx="7" ry="12" fill="#22d3ee" fill-opacity="0.32" stroke="#67e8f9"/>
+      <circle cx="110" cy="58" r="7" fill="none" stroke="#fbbf24" stroke-width="1.4"/>
+      <rect x="81" y="96" width="12" height="7" rx="2" fill="#38bdf8" fill-opacity="0.5"/>
+      <rect x="127" y="96" width="12" height="7" rx="2" fill="#38bdf8" fill-opacity="0.5"/>
+    </g>`,
+  multicrew: (col) => `
+    <g stroke="${col}" fill="${col}" fill-opacity="0.16" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M110 6 L124 20 L128 46 L168 62 L168 74 L132 70 L132 94 L118 98 L102 98 L88 94 L88 70 L52 74 L52 62 L92 46 L96 20 Z"/>
+      <path d="M101 24 L119 24 L121 36 L99 36 Z" fill="#22d3ee" fill-opacity="0.3" stroke="#67e8f9"/>
+      <rect x="97" y="48" width="26" height="32" rx="3" fill="none" stroke="${col}" stroke-dasharray="3 2" opacity="0.6"/>
+      <circle cx="110" cy="43" r="4.5" fill="none" stroke="#fbbf24" stroke-width="1.3"/>
+      <rect x="58" y="74" width="11" height="14" rx="2" fill="#38bdf8" fill-opacity="0.45"/>
+      <rect x="151" y="74" width="11" height="14" rx="2" fill="#38bdf8" fill-opacity="0.45"/>
+    </g>`,
+  heavy_cargo: (col) => `
+    <g stroke="${col}" fill="${col}" fill-opacity="0.16" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M110 5 L134 22 L144 48 L178 66 L176 86 L146 86 L140 100 L80 100 L74 86 L44 86 L42 66 L76 48 L86 22 Z"/>
+      <path d="M98 20 L122 20 L126 32 L94 32 Z" fill="#22d3ee" fill-opacity="0.3" stroke="#67e8f9"/>
+      <rect x="88" y="38" width="44" height="48" rx="4" fill="none" stroke="${col}" stroke-dasharray="4 2" opacity="0.65"/>
+      <line x1="110" y1="38" x2="110" y2="86" stroke="${col}" opacity="0.45"/>
+      <rect x="84" y="100" width="14" height="6" rx="2" fill="#38bdf8" fill-opacity="0.5"/>
+      <rect x="122" y="100" width="14" height="6" rx="2" fill="#38bdf8" fill-opacity="0.5"/>
+    </g>`,
+  ground: (col) => `
+    <g stroke="${col}" fill="${col}" fill-opacity="0.18" stroke-width="1.6" stroke-linejoin="round">
+      <rect x="82" y="20" width="56" height="70" rx="10"/>
+      <rect x="92" y="28" width="36" height="16" rx="4" fill="#22d3ee" fill-opacity="0.3" stroke="#67e8f9"/>
+      <rect x="68" y="24" width="12" height="22" rx="3" fill-opacity="0.35"/>
+      <rect x="140" y="24" width="12" height="22" rx="3" fill-opacity="0.35"/>
+      <rect x="68" y="64" width="12" height="22" rx="3" fill-opacity="0.35"/>
+      <rect x="140" y="64" width="12" height="22" rx="3" fill-opacity="0.35"/>
+      <circle cx="110" cy="64" r="9" fill="none" stroke="#fbbf24" stroke-width="1.5"/>
+      <line x1="110" y1="55" x2="110" y2="38" stroke="#fbbf24" stroke-width="2"/>
+    </g>`,
+  hoverbike: (col) => `
+    <g stroke="${col}" fill="${col}" fill-opacity="0.18" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M110 8 L122 30 L126 68 L118 98 L102 98 L94 68 L98 30 Z"/>
+      <path d="M98 34 L82 48 L88 54 L96 46 M122 34 L138 48 L132 54 L124 46" fill="none"/>
+      <ellipse cx="110" cy="48" rx="6" ry="12" fill="#22d3ee" fill-opacity="0.34" stroke="#67e8f9"/>
+      <circle cx="110" cy="99" r="5" fill="#38bdf8" fill-opacity="0.55" stroke="none"/>
+    </g>`,
+  eva: (col) => `
+    <g stroke="${col}" fill="${col}" fill-opacity="0.18" stroke-width="1.6" stroke-linejoin="round">
+      <circle cx="110" cy="24" r="12"/>
+      <rect x="102" y="20" width="16" height="7" rx="3" fill="#22d3ee" fill-opacity="0.45" stroke="#e0f9ff"/>
+      <path d="M92 42 C92 38 128 38 128 42 L134 68 L124 70 L122 98 L113 98 L110 74 L107 98 L98 98 L96 70 L86 68 Z"/>
+      <line x1="56" y1="58" x2="80" y2="58" stroke="#38bdf8" stroke-dasharray="3 2" opacity="0.5"/>
+      <line x1="140" y1="58" x2="164" y2="58" stroke="#38bdf8" stroke-dasharray="3 2" opacity="0.5"/>
+    </g>`
+};
+
+function classifyShipSilhouette(name, className, type, hasVehicle) {
+  if (!hasVehicle) return { key: 'eva', labelEs: 'A PIE / EVA', labelEn: 'ON FOOT / EVA' };
+  const s = `${name || ''} ${className || ''}`.toLowerCase();
+  if (/mole\b/.test(s)) return { key: 'mole', labelEs: 'MINERÍA PESADA', labelEn: 'HEAVY MINING' };
+  if (/prospector|golem|orion|expanse/.test(s)) return { key: 'prospector', labelEs: 'NAVE MINERA', labelEn: 'MINING SHIP' };
+  if (/vulture|reclaimer|fortune/.test(s)) return { key: 'salvage', labelEs: 'SALVAMENTO', labelEn: 'SALVAGE' };
+  if (type === 3 || /pulse|nox|dragonfly|hoverquad|\bx1\b/.test(s)) return { key: 'hoverbike', labelEs: 'GRAVLEV', labelEn: 'HOVERBIKE' };
+  if (type === 2 || /\broc\b|roc-ds|ursa|nursa|cyclone|nova|storm|centurion|ballista|\bstv\b|\bptv\b|mule|lynx|spartan|atlas/.test(s)) {
+    return { key: 'ground', labelEs: 'VEHÍCULO TERRESTRE', labelEn: 'GROUND VEHICLE' };
+  }
+  if (/hercules|\bc2\b|\bm2\b|\ba2\b|caterpillar|hull\s|starlancer|raft|ironclad|carrack|polaris|perseus|hammerhead|idris|890|odyssey|galaxy|banu\s*merchant|starfarer|reclaimer|liberator|kraken/.test(s)) {
+    return { key: 'heavy_cargo', labelEs: 'CARGA / CAPITAL', labelEn: 'HEAVY / CAPITAL' };
+  }
+  if (/vanguard|scorpius|guardian|ares|hurricane|\bf8c\b|\bf8a\b|defender|santok|redeemer|glaive|scythe|prowler|eclipse|retaliator|gladiator/.test(s)) {
+    return { key: 'heavy_fighter', labelEs: 'CAZA PESADO', labelEn: 'HEAVY FIGHTER' };
+  }
+  if (/constellation|corsair|cutlass|spirit|\bc1\b|\ba1\b|\be1\b|zeus|freelancer|mercury|star\s*runner|\bmsr\b|400i|600i|valkyrie|paladin|apollo|terrapin|nomad|intrepid|syulen|rail/.test(s)) {
+    return { key: 'multicrew', labelEs: 'MULTITRIPULACIÓN', labelEn: 'MULTI-CREW' };
+  }
+  return { key: 'light_fighter', labelEs: 'CAZA / NAVE', labelEn: 'FIGHTER / SHIP' };
+}
+
+const shipWikiCache = new Map();
+let lastShipPanelSig = null;
+let lastShipWikiName = '';
+
+function renderShipWikiSpecs(shipName) {
+  const el = document.getElementById('sp-wiki-specs');
+  if (!el) return;
+  if (!shipName) { el.innerHTML = ''; return; }
+  const key = shipName.toLowerCase();
+  const cached = shipWikiCache.get(key);
+  if (cached === 'loading') return;
+  if (!cached) {
+    shipWikiCache.set(key, 'loading');
+    fetch(`/api/encyclopedia/ship?name=${encodeURIComponent(shipName)}`)
+      .then(r => r.json())
+      .then(d => {
+        shipWikiCache.set(key, d && d.ok ? d : { ok: false });
+        if (lastShipWikiName === shipName) renderShipWikiSpecs(shipName);
+      })
+      .catch(() => { shipWikiCache.set(key, { ok: false }); });
+    return;
+  }
+  if (!cached.ok) { el.innerHTML = ''; return; }
+
+  const pills = [];
+  if (cached.cargo > 0) pills.push(`📦 ${cached.cargo} SCU`);
+  if (cached.crew) {
+    const cTxt = cached.crew.min === cached.crew.max ? `${cached.crew.min}` : `${cached.crew.min}-${cached.crew.max}`;
+    pills.push(`👥 ${cTxt}`);
+  }
+  if (cached.length) pills.push(`📏 ${Math.round(cached.length)}m`);
+  const cs = cached.components || {};
+  const compTag = (arr, ico) => {
+    if (!arr || !arr.length) return null;
+    const cnt = arr.reduce((s, x) => s + (x.count || 1), 0);
+    const sz = arr[0].size ? `S${arr[0].size}` : '';
+    return `${ico} ${cnt}×${sz || 'Comp'}`;
+  };
+  const sTag = compTag(cs.shield_generators, '🛡');
+  const pTag = compTag(cs.power_plants, '⚡');
+  const qTag = compTag(cs.quantum_drives, '🌀');
+  if (sTag) pills.push(sTag);
+  if (pTag) pills.push(pTag);
+  if (qTag) pills.push(qTag);
+
+  const subEl = document.getElementById('sp-sub');
+  if (subEl && (cached.manufacturer || cached.role)) {
+    subEl.textContent = [cached.manufacturer, cached.role].filter(Boolean).join(' · ');
+  }
+  el.innerHTML = pills.map(p => `<span class="ship-wiki-pill">${escHtml(p)}</span>`).join('');
+}
+
+function renderShipMonitorPanel(frame, ctx) {
+  const v = frame && frame.vehicle && frame.vehicle.state ? frame.vehicle.state : null;
+  const af = frame && frame.actor ? frame.actor : null;
+  const role = frame ? getCrewRoleInfo(frame) : { key: 'foot', badgeEs: 'ESPERANDO', badgeEn: 'WAITING' };
+
+  const sil = classifyShipSilhouette(v && v.name, v && v.class_name, v && v.type, Boolean(v));
+  const hpVal = v && v.health != null ? pct(v.health) : (af && af.vitals && af.vitals.health && af.vitals.health.max > 0 ? pct(af.vitals.health.current / af.vitals.health.max) : null);
+  const faces = v && v.shields && Array.isArray(v.shields.faces) ? v.shields.faces.map(f => pct(f)) : [];
+  const shVal = v && v.shields
+    ? ((v.shields.level > 0 || !faces.length) ? pct(v.shields.level) : Math.round(faces.reduce((a, b) => a + b, 0) / faces.length))
+    : null;
+  const inst = v && v.flight && v.flight.instruments ? v.flight.instruments : null;
+  const fl = v && v.flight && v.flight.state ? v.flight.state : {};
+  const pw = v && v.power ? v.power : {};
+  const h2Val = inst ? pct(inst.hydrogen_fuel) : null;
+  const qtVal = inst && inst.quantum_fuel != null ? pct(inst.quantum_fuel) : null;
+  const spdRaw = inst ? Math.round(inst.speed || 0) : null;
+  const mmCode = v && v.master_mode ? (['—', 'NAV', 'SCM', 'STL'][v.master_mode.mode] || '—') : (ctx && ctx.key === 'eva' ? 'EVA' : 'A PIE');
+  const loc = af && af.state ? getLocationLabel(af.state.location) : '';
+  const shipTitle = v && v.name ? v.name : (loc ? (lang === 'en' ? `On Foot · ${loc}` : `A pie · ${loc}`) : (lang === 'en' ? 'No active ship' : 'Sin nave activa'));
+  const mfgSub = v ? ([v.manufacturer, v.class_name].filter(Boolean).join(' · ') || (lang === 'en' ? 'Live Star Citizen Telemetry' : 'Telemetría en vivo Star Citizen'))
+    : (lang === 'en' ? 'Board a ship or vehicle to see live hologram' : 'Súbete a una nave o vehículo en Star Citizen');
+
+  const ledState = v ? [
+    ['MOT', pw.engines !== false, false],
+    ['ESC', pw.shield_generators !== false, false],
+    ['ARM', pw.weapons !== false, false],
+    ['TREN', fl.gear === 2 || fl.gear === 3, false],
+    ['VTOL', fl.vtol === 2 || fl.vtol === 3, false],
+    ['LUC', Boolean(v.lights_enabled), false],
+    ['PTA', v.doors && v.doors.open_state === 3, true]
+  ] : [];
+
+  const sig = `${sil.key}|${shipTitle}|${hpVal}|${shVal}|${h2Val}|${qtVal}|${spdRaw}|${mmCode}|${role.badgeEs}|${JSON.stringify(ledState)}|${lang}`;
+  if (lastShipPanelSig === sig) return;
+  lastShipPanelSig = sig;
+
+  const holoCol = v ? hullColorForPct(hpVal) : '#38bdf8';
+  const svgEl = document.getElementById('ship-holo-svg');
+  if (svgEl) svgEl.innerHTML = (SHIP_SILHOUETTE_SVGS[sil.key] || SHIP_SILHOUETTE_SVGS.light_fighter)(holoCol);
+
+  const clsEl = document.getElementById('sp-class-tag');
+  if (clsEl) clsEl.textContent = lang === 'en' ? sil.labelEn : sil.labelEs;
+  const hbEl = document.getElementById('sp-hull-badge');
+  if (hbEl) {
+    hbEl.textContent = hpVal != null ? `${v ? (lang === 'en' ? 'HULL' : 'CASCO') : (lang === 'en' ? 'SUIT' : 'SALUD')} ${hpVal}%` : 'STANDBY';
+    hbEl.style.color = holoCol;
+  }
+  const badgeEl = document.getElementById('sp-badge');
+  if (badgeEl) badgeEl.textContent = (ctx && ctx.showPill) ? (lang === 'en' ? ctx.pillEn : ctx.pillEs) : (lang === 'en' ? role.badgeEn : role.badgeEs);
+
+  const nameEl = document.getElementById('sp-name');
+  if (nameEl) { nameEl.textContent = shipTitle; nameEl.title = shipTitle; }
+  const subEl = document.getElementById('sp-sub');
+  if (subEl) subEl.textContent = mfgSub;
+
+  const setM = (id, txt, col) => {
+    const e = document.getElementById(id);
+    if (!e) return;
+    e.textContent = txt;
+    e.style.color = col || '#e2e8f0';
+  };
+  setM('sp-m-hull', hpVal != null ? hpVal + '%' : '—', hpVal != null ? hullColorForPct(hpVal) : '#94a3b8');
+  setM('sp-m-shld', shVal != null ? shVal + '%' : '—', shVal != null ? mfdColorForPct(shVal) : '#94a3b8');
+  setM('sp-m-mode', mmCode, mmCode === 'SCM' ? '#86efac' : (mmCode === 'NAV' ? '#e9d5ff' : '#7dd3fc'));
+  setM('sp-m-h2', h2Val != null ? h2Val + '%' : '—');
+  setM('sp-m-qt', qtVal != null ? qtVal + '%' : '—');
+  setM('sp-m-spd', spdRaw != null ? `${spdRaw} m/s` : '—');
+
+  const ledsEl = document.getElementById('sp-sys-leds');
+  if (ledsEl) {
+    ledsEl.innerHTML = ledState.map(([lbl, on, isWarn]) =>
+      `<span class="sys-led ${on ? (isWarn ? 'warn' : 'on') : ''}">${lbl}</span>`
+    ).join('');
+  }
+
+  const nextWikiName = v && v.name ? v.name : '';
+  if (nextWikiName !== lastShipWikiName) {
+    lastShipWikiName = nextWikiName;
+    renderShipWikiSpecs(nextWikiName);
+  }
+}
+
+// --- MINI-SCREEN 2: MINING & RESOURCES MONITOR ---
+let miningTab = 'minerals';
+let miningFilter = 'all';
+let selectedMineralKey = 'quantanium';
+let craftCat = 'all';
+let craftMineralFilter = '';
+let craftSearchTimer = null;
+
+function switchMiningTab(tab) {
+  miningTab = tab;
+  ['minerals', 'craft', 'gear'].forEach(t => {
+    const b = document.getElementById('mtab-' + t);
+    const p = document.getElementById('mp-tab-' + t);
+    if (b) b.classList.toggle('active', t === tab);
+    if (p) p.classList.toggle('active', t === tab);
+  });
+  if (tab === 'craft') searchCraftBlueprints();
+  if (tab === 'minerals') renderMiningList();
+}
+
+function setMiningFilter(f) {
+  miningFilter = f;
+  document.querySelectorAll('#mp-filters .mini-fbtn').forEach(b => b.classList.toggle('active', b.dataset.f === f));
+  renderMiningList();
+}
+
+function getMineralLivePrice(min) {
+  if (!liveMarket || !liveMarket.ok) return null;
+  const k = min.key === 'lindinium' ? 'lindinium' : min.key;
+  if (Array.isArray(liveMarket.topMinerals)) {
+    const hit = liveMarket.topMinerals.find(m => m.norm === k || (min.aliases && min.aliases.includes(m.norm)));
+    if (hit && hit.price) return { price: hit.price, sell: hit.bestSell || hit.bestSellStanton || hit.bestSellPyro || null };
+  }
+  if (liveMarket.commodities && liveMarket.commodities[k] && liveMarket.commodities[k].bestSell) {
+    const c = liveMarket.commodities[k];
+    return { price: c.bestSell.price, sell: c.bestSell };
+  }
+  return null;
+}
+
+function getMineralTypeBadge(min) {
+  const m = String(min.method || '').toLowerCase();
+  if (/solo a pie|cuevas profundas|hand mining/.test(m)) return { cls: 'fps', lbl: 'PIE' };
+  if (/roc|manual/.test(m)) return { cls: 'roc', lbl: 'ROC' };
+  return { cls: 'ship', lbl: 'NAVE' };
+}
+
+function getMineralGearReq(min) {
+  const b = getMineralTypeBadge(min);
+  if (b.cls === 'fps') return lang === 'en' ? 'FPS Multi-Tool + OreBit attachment (deep caves)' : 'Multi-Tool + módulo OreBit (minería a pie en cuevas)';
+  if (b.cls === 'roc') return lang === 'en' ? 'Greycat ROC / ROC-DS or Multi-Tool + OreBit' : 'Vehículo Greycat ROC / ROC-DS o Multi-Tool + OreBit';
+  if (min.key === 'quantanium') return lang === 'en' ? 'Prospector / Golem / MOLE · Lancet or Helix + Sabir (⚠ Volatile!)' : 'Prospector / Golem / MOLE · Cabezal Lancet o Helix + Sabir (⚠ ¡Volátil!)';
+  if (/stileron|riccite|taranite|bexalite/.test(min.key)) return lang === 'en' ? 'Prospector / Golem / MOLE · Helix or Hofstede + Rieger-C3' : 'Prospector / Golem / MOLE · Cabezal Helix o Hofstede + Rieger-C3';
+  return lang === 'en' ? 'Prospector / Golem / MOLE · Hofstede or Helix head' : 'Prospector / Golem / MOLE · Cabezal Hofstede o Helix';
+}
+
+function renderSelectedMineralDetail(min) {
+  const el = document.getElementById('mp-detail');
+  if (!el) return;
+  if (!min) { el.style.display = 'none'; return; }
+  el.style.display = 'flex';
+  const live = getMineralLivePrice(min);
+  const priceTxt = live ? `${Math.round(live.price).toLocaleString()} aUEC/SCU` : (lang === 'en' ? 'Mining / Crafting Ore' : 'Recurso Minería / Crafteo');
+  const sellTxt = live && live.sell ? `${live.sell.label} (${live.sell.system})` : '';
+  const spots = lang === 'en' ? min.spotsEn : min.spotsEs;
+  const tip = lang === 'en' ? min.tipEn : min.tipEs;
+  const req = getMineralGearReq(min);
+  const oreCraftMap = {
+    lindinium: 'Lindinium', gold: 'Gold', iron: 'Iron', copper: 'Copper',
+    titanium: 'Titanium', tungsten: 'Tungsten', aluminum: 'Aluminum',
+    quartz: 'Quartz', silicon: 'Silicon', tin: 'Tin', ice: 'Ice',
+    corundum: 'Corundum', beryl: 'Beryl', hephaestanite: 'Hephaestanite'
+  };
+  const oreLookupName = oreCraftMap[min.key] || min.name;
+
+  el.innerHTML = `
+    <div class="min-detail-hdr">
+      <span class="min-detail-name">💎 ${escHtml(min.name)}</span>
+      <span class="min-detail-price">${escHtml(priceTxt)}</span>
+    </div>
+    ${sellTxt ? `<div><b style="color:#7dd3fc">${lang === 'en' ? 'Best Sell:' : 'Mejor venta:'}</b> ${escHtml(sellTxt)}</div>` : ''}
+    <div><b style="color:#fbbf24">${lang === 'en' ? 'Required:' : 'Se requiere:'}</b> ${escHtml(req)}</div>
+    <div><b style="color:#86efac">${lang === 'en' ? 'Where:' : 'Dónde:'}</b> ${escHtml(spots)}</div>
+    <div style="color:var(--muted)">💡 ${escHtml(tip)}</div>
+    <div class="min-detail-btns">
+      <button type="button" class="box-ctrl-btn" onclick="speakMiningResource('${escHtml(min.key)}')">🔊 ${lang === 'en' ? 'Read' : 'Leer'}</button>
+      <button type="button" class="box-ctrl-btn" style="border-color:var(--gold);color:#fde68a;" onclick="openCraftForMineral('${escHtml(oreLookupName)}')">🔧 ${lang === 'en' ? 'Crafting recipes' : 'Ver recetas'}</button>
+    </div>
+  `;
+}
+
+function selectMiningResource(key) {
+  selectedMineralKey = key;
+  renderMiningList();
+}
+
+function speakMiningResource(key) {
+  const min = MINERAL_DB.find(m => m.key === key);
+  if (!min) return;
+  const live = getMineralLivePrice(min);
+  const spots = lang === 'en' ? min.spotsEn : min.spotsEs;
+  const tip = lang === 'en' ? min.tipEn : min.tipEs;
+  const pTxt = live ? (lang === 'en' ? ` Live price around ${Math.round(live.price)} credits per SCU.` : ` Precio en vivo cerca de ${Math.round(live.price)} créditos por SCU.`) : '';
+  const msg = lang === 'en'
+    ? `${min.name}: mine with ${min.method} at ${spots}.${pTxt} ${tip}`
+    : `${min.name}: se mina con ${min.method} en ${spots}.${pTxt} ${tip}`;
+  addLog('⛏ ' + msg, 'ok');
+  speak(msg);
+}
+
+function renderMiningList() {
+  const listEl = document.getElementById('mp-min-list');
+  if (!listEl) return;
+  const qEl = document.getElementById('mp-search');
+  const q = norm(qEl ? qEl.value : '');
+
+  const rows = MINERAL_DB.map(min => {
+    const badge = getMineralTypeBadge(min);
+    const live = getMineralLivePrice(min);
+    return { min, badge, live, sortPrice: live ? live.price : 0 };
+  }).filter(({ min, badge }) => {
+    if (miningFilter === 'ship' && badge.cls !== 'ship') return false;
+    if (miningFilter === 'roc' && badge.cls === 'ship') return false;
+    const spotsLow = norm(`${min.spotsEs} ${min.spotsEn}`);
+    if (miningFilter === 'stanton' && !/(stanton|lyria|yela|daymar|cellin|aberdeen|arial|wala|clio|euterpe|calliope|aaron|hur|cru|arc|mic|magda|ita|microtech|hurston|arccorp|crusader)/.test(spotsLow)) return false;
+    if (miningFilter === 'pyro' && !/(pyro|terminus|adir|fairo|vuur|bloom|monox)/.test(spotsLow)) return false;
+    if (miningFilter === 'nyx' && !/(nyx|glaciem|levski|delamar|bexalite|lindinium|gold|iron|borase)/.test(spotsLow + ' ' + min.key)) return false;
+    if (q) {
+      const hay = norm(`${min.name} ${min.key} ${(min.aliases || []).join(' ')} ${min.spotsEs} ${min.spotsEn} ${min.tipEs}`);
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  rows.sort((a, b) => b.sortPrice - a.sortPrice);
+
+  const selected = rows.find(r => r.min.key === selectedMineralKey) || rows[0] || null;
+  renderSelectedMineralDetail(selected ? selected.min : null);
+
+  if (!rows.length) {
+    listEl.innerHTML = `<div style="color:var(--muted);font-size:11px;padding:6px;">${lang === 'en' ? 'No minerals match that filter.' : 'Ningún mineral coincide con ese filtro.'}</div>`;
+    return;
+  }
+
+  listEl.innerHTML = rows.map(({ min, badge, live }) => {
+    const isSel = selected && selected.min.key === min.key;
+    const priceLbl = live ? `${Math.round(live.price).toLocaleString()} aUEC` : badge.lbl;
+    return `
+      <div class="min-row ${isSel ? 'selected' : ''}" onclick="selectMiningResource('${escHtml(min.key)}')">
+        <div class="min-row-left">
+          <span class="min-tag ${badge.cls}">${badge.lbl}</span>
+          <span class="min-row-name">${escHtml(min.name)}</span>
+        </div>
+        <span class="min-row-price">${escHtml(priceLbl)}</span>
+      </div>`;
+  }).join('');
+}
+
+function setCraftCat(cat) {
+  craftCat = cat;
+  document.querySelectorAll('#mp-craft-cats .mini-fbtn').forEach(b => b.classList.toggle('active', b.dataset.c === cat));
+  searchCraftBlueprints();
+}
+
+function scheduleCraftSearch() {
+  if (craftSearchTimer) clearTimeout(craftSearchTimer);
+  craftSearchTimer = setTimeout(searchCraftBlueprints, 180);
+}
+
+function openCraftForMineral(oreName) {
+  craftMineralFilter = String(oreName || '').trim();
+  const qEl = document.getElementById('mp-craft-search');
+  if (qEl) qEl.value = '';
+  switchMiningTab('craft');
+}
+
+function clearCraftMineralFilter() {
+  craftMineralFilter = '';
+  searchCraftBlueprints();
+}
+
+function jumpToMineralFromCraft(ingName) {
+  const n = norm(ingName).replace(/quantainium/g, 'quantanium');
+  const hit = MINERAL_DB.find(m =>
+    n.includes(m.key) ||
+    m.key.includes(n) ||
+    (m.aliases && m.aliases.some(a => n.includes(a) || a.includes(n)))
+  );
+  if (hit) {
+    miningFilter = 'all';
+    document.querySelectorAll('#mp-filters .mini-fbtn').forEach(b => b.classList.toggle('active', b.dataset.f === 'all'));
+    const sEl = document.getElementById('mp-search');
+    if (sEl) sEl.value = '';
+    selectedMineralKey = hit.key;
+    switchMiningTab('minerals');
+  } else {
+    const sEl = document.getElementById('mp-search');
+    if (sEl) sEl.value = ingName;
+    switchMiningTab('minerals');
+  }
+}
+
+async function searchCraftBlueprints() {
+  const listEl = document.getElementById('mp-craft-list');
+  const badgeEl = document.getElementById('mp-craft-min-badge');
+  if (!listEl) return;
+  const qEl = document.getElementById('mp-craft-search');
+  const q = qEl ? qEl.value.trim() : '';
+
+  if (badgeEl) {
+    if (craftMineralFilter) {
+      badgeEl.style.display = 'flex';
+      badgeEl.innerHTML = `<span>⛏ Filtrado por recurso: <b>${escHtml(craftMineralFilter)}</b></span><button type="button" class="box-ctrl-btn" onclick="clearCraftMineralFilter()">×</button>`;
+    } else {
+      badgeEl.style.display = 'none';
+    }
+  }
+
+  try {
+    const url = `/api/encyclopedia/craft-search?q=${encodeURIComponent(q)}&cat=${encodeURIComponent(craftCat)}&mineral=${encodeURIComponent(craftMineralFilter)}&limit=28`;
+    const data = await fetch(url).then(r => r.json());
+    if (!data || !data.ok || !Array.isArray(data.items) || !data.items.length) {
+      listEl.innerHTML = `<div style="color:var(--muted);font-size:11px;padding:6px;">${lang === 'en' ? 'No matching blueprints found.' : 'Sin recetas encontradas para ese filtro.'}</div>`;
+      return;
+    }
+    listEl.innerHTML = data.items.map(bp => {
+      const ings = (bp.ingredients || []).map(i => {
+        const qtyTxt = i.unit === 'SCU' ? `${i.qty} SCU` : `${i.qty} u.`;
+        return `<button type="button" class="ing-pill" title="${lang === 'en' ? 'Click to see where to mine' : 'Clic para ver dónde minar este recurso'}" onclick="jumpToMineralFromCraft('${escHtml(i.name)}')">${escHtml(qtyTxt)} ${escHtml(i.name)}</button>`;
+      }).join('');
+      return `
+        <div class="bp-card">
+          <div class="bp-top">
+            <span class="bp-name">${escHtml(bp.name)}</span>
+            ${bp.craftTime ? `<span class="bp-time">⏱ ${escHtml(bp.craftTime)}</span>` : ''}
+          </div>
+          <div class="bp-ings">${ings}</div>
+        </div>`;
+    }).join('');
+  } catch (_) {
+    listEl.innerHTML = `<div style="color:#fca5a5;font-size:11px;padding:6px;">⚠ Error consultando recetas locales.</div>`;
+  }
+}
+
+// --- MINI-SCREEN 3: AUTO-ACTIVATING COMBAT / PvP MONITOR ---
+const COMBAT_COOLDOWN_MS = 25000;
+const combatState = {
+  active: false,
+  manual: false,
+  autoEnabled: panelPrefs.autoPvp !== false,
+  reason: '',
+  startedAt: 0,
+  lastEventAt: 0,
+  shots: 0,
+  hits: 0,
+  lastShotTs: 0,
+  lastHitTs: 0,
+  prevHull: null,
+  prevFaces: [null, null, null, null],
+  prevShipName: '',
+  savedFocus: null,
+  savedCombatCol: false,
+  lastRenderSig: null
+};
+
+function enterCombatMode(reason, isManual = false) {
+  const now = Date.now();
+  const wasActive = combatState.active;
+  combatState.active = true;
+  combatState.manual = isManual ? true : combatState.manual;
+  combatState.reason = reason || (lang === 'en' ? 'COMBAT' : 'COMBATE');
+  combatState.lastEventAt = now;
+  if (!wasActive) {
+    combatState.startedAt = now;
+    combatState.savedFocus = panelPrefs.focus;
+    combatState.savedCombatCol = Boolean(panelPrefs.combat);
+    // Auto-uncollapse and focus Combat PvP panel inside the Monkeys Voice dock
+    panelPrefs.combat = false;
+    panelPrefs.focus = 'combat';
+    applyPanelLayout();
+    addLog(`⚔ ${lang === 'en' ? `Combat PvP mode active (${combatState.reason}).` : `Combate PvP activado automáticamente (${combatState.reason}).`}`, 'err');
+  }
+  const ftab = document.getElementById('ftab-combat');
+  if (ftab) ftab.classList.add('combat-hot');
+}
+
+function exitCombatMode() {
+  if (!combatState.active) return;
+  combatState.active = false;
+  combatState.manual = false;
+  combatState.reason = '';
+  combatState.shots = 0;
+  combatState.hits = 0;
+  if (panelPrefs.focus === 'combat') {
+    panelPrefs.focus = combatState.savedFocus;
+    panelPrefs.combat = combatState.savedCombatCol;
+    applyPanelLayout();
+  }
+  const ftab = document.getElementById('ftab-combat');
+  if (ftab) ftab.classList.remove('combat-hot');
+  combatState.lastRenderSig = null;
+  renderCombatPanel(latestFrame, window.currentActivityContext || null);
+}
+
+function toggleCombatManual() {
+  if (combatState.active) {
+    exitCombatMode();
+    addLog(`⚔ ${lang === 'en' ? 'Combat PvP panel returned to standby.' : 'Panel Combate PvP en standby.'}`, 'ok');
+  } else {
+    enterCombatMode(lang === 'en' ? 'MANUAL / TEST' : 'MANUAL / PRUEBA', true);
+    renderCombatPanel(latestFrame, window.currentActivityContext || null);
+  }
+}
+
+function evaluateCombatAutoState(frame, ctx) {
+  const now = Date.now();
+  const v = frame && frame.vehicle && frame.vehicle.state ? frame.vehicle.state : null;
+  const minBox = document.getElementById('box-mining');
+  const minBadge = document.getElementById('mp-live-badge');
+  const isMiningCtx = Boolean(ctx && ctx.key === 'mining') || Boolean(v && /prospector|mole|golem|\broc\b/i.test(v.name || ''));
+  if (minBox) minBox.classList.toggle('mining-live', isMiningCtx);
+  if (minBadge) minBadge.style.display = isMiningCtx ? '' : 'none';
+
+  if (!v) {
+    combatState.prevShipName = '';
+    combatState.prevHull = null;
+    combatState.prevFaces = [null, null, null, null];
+    if (combatState.active && !combatState.manual && (now - combatState.lastEventAt) > COMBAT_COOLDOWN_MS) {
+      exitCombatMode();
+    }
+    return;
+  }
+
+  const hpVal = v.health != null ? pct(v.health) : null;
+  const faces = v.shields && Array.isArray(v.shields.faces) ? v.shields.faces.map(f => pct(f)) : [];
+  if (combatState.prevShipName !== v.name) {
+    combatState.prevShipName = v.name;
+    combatState.prevHull = hpVal;
+    combatState.prevFaces = [faces[0] ?? null, faces[1] ?? null, faces[2] ?? null, faces[3] ?? null];
+    return;
+  }
+
+  const inGrace = alertState && alertState.boardTs && (now - alertState.boardTs < 4000);
+  if (!inGrace && combatState.autoEnabled) {
+    const ff = frame.force_feedback || {};
+    const ann = v.annunciators || {};
+    const gunfire = Number(ff.gunfire) || 0;
+    let triggerReason = '';
+
+    if (gunfire > 0.04) {
+      if (now - combatState.lastShotTs > 350) {
+        combatState.shots++;
+        combatState.lastShotTs = now;
+      }
+      triggerReason = lang === 'en' ? 'GUNFIRE DETECTED' : 'DISPARO DETECTADO';
+    }
+    if ((ann.misl || 0) >= 3) {
+      triggerReason = (ann.misl >= 4)
+        ? (lang === 'en' ? 'INCOMING MISSILE' : 'MISIL ENTRANTE')
+        : (lang === 'en' ? 'MISSILE LOCK' : 'BLOQUEO MISIL');
+    } else if ((ann.hit || 0) >= 3) {
+      if (now - combatState.lastHitTs > 600) {
+        combatState.hits++;
+        combatState.lastHitTs = now;
+      }
+      triggerReason = lang === 'en' ? 'IMPACT DETECTED' : 'IMPACTO RECIBIDO';
+    } else if ((ann.radr || 0) >= 3) {
+      triggerReason = lang === 'en' ? 'RADAR LOCK' : 'RADAR ENEMIGO';
+    }
+
+    // Shield quadrant or hull damage drop
+    let tookDamage = false;
+    if (faces.length) {
+      for (let i = 0; i < Math.min(4, faces.length); i++) {
+        if (combatState.prevFaces[i] !== null && faces[i] <= combatState.prevFaces[i] - 2) tookDamage = true;
+      }
+    }
+    if (hpVal !== null && combatState.prevHull !== null && hpVal <= combatState.prevHull - 1) tookDamage = true;
+    if (tookDamage) {
+      if (now - combatState.lastHitTs > 600) {
+        combatState.hits++;
+        combatState.lastHitTs = now;
+      }
+      if (!triggerReason) triggerReason = lang === 'en' ? 'SHIELD / HULL HIT' : 'DAÑO EN COMBATE';
+    }
+
+    if (triggerReason) {
+      enterCombatMode(triggerReason, false);
+    }
+  }
+
+  combatState.prevHull = hpVal;
+  for (let i = 0; i < 4; i++) combatState.prevFaces[i] = faces[i] !== undefined ? faces[i] : null;
+
+  if (combatState.active && !combatState.manual && (now - combatState.lastEventAt) > COMBAT_COOLDOWN_MS) {
+    exitCombatMode();
+  }
+}
+
+function renderCombatPanel(frame, ctx) {
+  const box = document.getElementById('box-combat');
+  const banner = document.getElementById('cp-banner');
+  if (!box || !banner) return;
+
+  const v = frame && frame.vehicle && frame.vehicle.state ? frame.vehicle.state : null;
+  const w = frame && frame.weapons ? frame.weapons : null;
+  const inst = v && v.flight && v.flight.instruments ? v.flight.instruments : null;
+  const hpVal = v && v.health != null ? pct(v.health) : null;
+  const facesRaw = v && v.shields && Array.isArray(v.shields.faces) ? v.shields.faces : [];
+  const faces = facesRaw.map(f => pct(f));
+  const shLvl = v && v.shields && v.shields.level != null ? pct(v.shields.level) : null;
+
+  const fVal = faces.length >= 2 ? faces[0] : shLvl;
+  const bVal = faces.length >= 2 ? faces[1] : shLvl;
+  const lVal = faces.length >= 4 ? faces[2] : shLvl;
+  const rVal = faces.length >= 4 ? faces[3] : shLvl;
+
+  const cms = w && Array.isArray(w.countermeasures) ? w.countermeasures : [];
+  const dObj = cms.find(c => c.type === 1);
+  const nObj = cms.find(c => c.type === 2);
+  const wpns = w && Array.isArray(w.weapons) ? w.weapons : [];
+  const readyWpns = wpns.filter(x => x && x.ready_to_fire).length;
+  const ws = w && w.settings ? w.settings : {};
+  const mmCode = v && v.master_mode ? (['—', 'NAV', 'SCM', 'STL'][v.master_mode.mode] || '—') : '—';
+  const gVal = inst && typeof inst.g_meter === 'number' ? Math.abs(inst.g_meter).toFixed(1) : null;
+  const spdVal = inst ? Math.round(inst.speed || 0) : null;
+  const elapsedSec = combatState.active && combatState.startedAt ? Math.floor((Date.now() - combatState.startedAt) / 1000) : 0;
+
+  const sig = `${combatState.active}|${combatState.reason}|${combatState.shots}|${combatState.hits}|${elapsedSec}|${fVal}|${bVal}|${lVal}|${rVal}|${hpVal}|${dObj ? dObj.amount : ''}|${nObj ? nObj.amount : ''}|${readyWpns}/${wpns.length}|${mmCode}|${gVal}|${spdVal}|${ws.gimbals_locked}|${ws.use_lag_pips}|${ws.staggered_fire}|${v ? v.name : ''}|${lang}`;
+  if (combatState.lastRenderSig === sig) return;
+  combatState.lastRenderSig = sig;
+
+  box.classList.toggle('combat-active', combatState.active);
+  banner.classList.toggle('active', combatState.active);
+
+  const stTxt = document.getElementById('cp-status-txt');
+  const tmTxt = document.getElementById('cp-timer');
+  if (stTxt) {
+    stTxt.textContent = combatState.active
+      ? `🔴 ${combatState.reason || (lang === 'en' ? 'COMBAT ACTIVE' : 'COMBATE ACTIVO')}`
+      : (lang === 'en' ? '⚪ STANDBY · Auto-triggers on shot / lock / hit' : '⚪ STANDBY · Auto al disparo / misil / impacto');
+  }
+  if (tmTxt) {
+    const mm = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+    const ss = String(elapsedSec % 60).padStart(2, '0');
+    tmTxt.textContent = combatState.active ? `${mm}:${ss}` : 'READY';
+  }
+
+  const setBar = (txtId, barId, val, isHull = false) => {
+    const te = document.getElementById(txtId);
+    const be = document.getElementById(barId);
+    if (te) te.textContent = val != null ? `${val}%` : '—';
+    if (be) {
+      be.style.width = val != null ? `${Math.max(0, Math.min(100, val))}%` : '0%';
+      be.style.background = isHull ? hullColorForPct(val) : mfdColorForPct(val);
+    }
+  };
+  setBar('cp-sf', 'cp-bf', fVal, false);
+  setBar('cp-sb', 'cp-bb', bVal, false);
+  setBar('cp-sl', 'cp-bl', lVal, false);
+  setBar('cp-sr', 'cp-br', rVal, false);
+  setBar('cp-sh', 'cp-bh', hpVal, true);
+
+  const statsEl = document.getElementById('cp-stats');
+  if (statsEl) {
+    const pills = [];
+    if (dObj) pills.push([`H ${dObj.amount}`, dObj.amount <= 4 ? 'crit' : (dObj.amount <= 10 ? 'warn' : '')]);
+    if (nObj) pills.push([`J ${nObj.amount}`, nObj.amount <= 1 ? 'crit' : (nObj.amount <= 3 ? 'warn' : '')]);
+    if (wpns.length) pills.push([`🔫 ${readyWpns}/${wpns.length}`, readyWpns === 0 ? 'warn' : '']);
+    if (mmCode !== '—') pills.push([mmCode, mmCode === 'NAV' ? 'warn' : '']);
+    if (spdVal !== null) pills.push([`${spdVal} m/s`, '']);
+    if (gVal !== null) pills.push([`${gVal}G`, Number(gVal) >= 6 ? 'crit' : (Number(gVal) >= 4 ? 'warn' : '')]);
+    if (v) {
+      pills.push([ws.gimbals_locked ? 'GIMBAL FIJO' : 'GIMBAL MÓVIL', '']);
+      pills.push([ws.use_lag_pips ? 'LAG PIP' : 'LEAD PIP', '']);
+      if (ws.staggered_fire) pills.push(['ALT FIRE', '']);
+    }
+    if (combatState.active && (combatState.shots > 0 || combatState.hits > 0)) {
+      pills.push([`🔥 ${combatState.shots} · 💥 ${combatState.hits}`, 'crit']);
+    }
+    statsEl.innerHTML = pills.length
+      ? pills.map(([t, c]) => `<span class="combat-pill ${c}">${escHtml(t)}</span>`).join('')
+      : `<span class="combat-pill">${lang === 'en' ? 'Board ship for live combat telemetry' : 'Sube a una nave para telemetría PvP'}</span>`;
+  }
+
+  const advEl = document.getElementById('cp-advice');
+  if (advEl && typeof getShipPvpAdvice === 'function') {
+    advEl.textContent = getShipPvpAdvice(v);
+  }
+}
+
+async function combatQuickAction(act) {
+  try {
+    if (act === 'decoy') {
+      await fetch('/api/countermeasures', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'decoy', count: 1 }) });
+      addLog('🛡 Señuelo lanzado (H).', 'ok');
+    } else if (act === 'noise') {
+      await fetch('/api/countermeasures', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'noise', count: 1 }) });
+      addLog('🌫 Ruido/Chaff desplegado (J).', 'ok');
+    } else if (act === 'hostile') {
+      await fetch('/api/target-lock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'hostile' }) });
+      addLog('🎯 Enemigo más cercano fijado (5).', 'ok');
+    } else if (act === 'max_shields') {
+      await fetch('/api/power-pip', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'F7', alt: false, count: 6, holdMs: 40 }) });
+      addLog('⚡ Escudos priorizados (F7).', 'ok');
+    } else if (act === 'max_weapons') {
+      await fetch('/api/power-pip', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'F5', alt: false, count: 6, holdMs: 40 }) });
+      addLog('🔫 Armas priorizadas (F5).', 'ok');
+    } else if (act === 'reset_pips') {
+      await fetch('/api/power-pip', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'F8', alt: false, count: 1, holdMs: 55 }) });
+      addLog('⚖ Energía equilibrada (F8).', 'ok');
+    } else if (act === 'repair') {
+      await fetch('/api/ship-repair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+      addLog('🔧 Reparación rápida MFD enviada (Alt+F12).', 'ok');
+    }
+  } catch (_) {
+    addLog('⚠ Error enviando acción táctica.', 'err');
+  }
+}
+
+setInterval(() => {
+  if (combatState.active) {
+    if (!combatState.manual && (Date.now() - combatState.lastEventAt) > COMBAT_COOLDOWN_MS) {
+      exitCombatMode();
+    } else {
+      renderCombatPanel(latestFrame, window.currentActivityContext || null);
+    }
+  }
+}, 1000);
+
 // Init
 document.getElementById('chk-wake').checked = requireWake;
 document.getElementById('inp-wake').value = customWake;
@@ -7410,6 +8825,10 @@ document.getElementById('chk-alerts').checked = alertsOn;
 document.getElementById('chk-auto').checked = autoStart;
 updateVoiceTuneUI();
 applyLangUI();
+applyPanelLayout();
+renderShipMonitorPanel(null, null);
+renderMiningList();
+renderCombatPanel(null, null);
 addLog(lang === 'en' ? '🚀 Monkeys Voice ready.' : '🚀 Monkeys Voice listo.', 'ok');
 // Sync backend PTT & weather config on startup
 fetch('/api/config').then(r => r.json()).then(c => {
